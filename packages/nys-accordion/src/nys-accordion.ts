@@ -4,7 +4,9 @@ import styles from "./nys-accordion.styles";
 
 export class NysAccordion extends LitElement {
   @property({ type: String }) id = "";
-  @property({ type: String, reflect: true }) name = "";
+  @property({ type: String }) heading = "";
+  @property({ type: Boolean, reflect: true }) expanded = false;
+  @property({ type: Boolean, reflect: true }) bordered = false;
 
   static styles = styles;
 
@@ -13,7 +15,15 @@ export class NysAccordion extends LitElement {
   }
 
   render() {
-    return html`<div class="nys-accordion"></div>`;
+    return html`<div class="nys-accordion">
+      <div class="nys-accordion__heading">
+        <p>${this.heading}</p>
+        <nys-button></nys-button>
+      </div>
+      <div class="nys-accordion__content">
+        <slot></slot>
+      </div>
+    </div>`;
   }
 }
 
