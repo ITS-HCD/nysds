@@ -52,6 +52,6 @@ export interface NysIconlistProps extends Pick<
  *
  *
  * ### **Slots:**
- *  - _default_ - One or more `<li>` elements, each containing a `<nys-icon>` and one or two `<span>` labels.
+ *  - _default_ - One or more `<nys-iconlistitem>` elements.
  */
 export const NysIconlist: React.ForwardRefExoticComponent<NysIconlistProps>;
