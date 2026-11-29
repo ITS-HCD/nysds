@@ -308,10 +308,10 @@ export class NysCombobox extends NysFormControlElement {
   private _defaultValue = "";
   private _hasResolvedSlottedValue = false;
 
+  /** Shows error message when true. Set by validation or manually. */
   private _showError = false;
   private _errorSetByComponent = false;
 
-  /** Shows error message when true. Set by validation or manually. */
   @property({ type: Boolean, reflect: true })
   get showError(): boolean {
     return this._showError;

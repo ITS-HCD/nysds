@@ -172,9 +172,6 @@ export class NysRadiogroup extends NysFormControlElement {
   /** Shows "Optional" flag. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Shows error message when true. */
-  @property({ type: Boolean, reflect: true }) showError = false;
-
   /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
 
@@ -208,6 +205,22 @@ export class NysRadiogroup extends NysFormControlElement {
   // Guards the value accessor: true while the group syncs `value` from a
   // child selection, so the setter doesn't push the same state back down.
   private _syncingValueFromChildren = false;
+
+  /** Shows error message when true. Set by validation or manually. */
+  private _showError = false;
+  private _errorSetByComponent = false;
+
+  @property({ type: Boolean, reflect: true })
+  get showError(): boolean {
+    return this._showError;
+  }
+
+  set showError(value: boolean) {
+    const oldValue = this._showError;
+    this._showError = Boolean(value);
+    this._errorSetByComponent = false;
+    this.requestUpdate("showError", oldValue);
+  }
 
   /**
    * Value of the selected child radiobutton, or `""` when none is selected.
@@ -301,7 +314,7 @@ export class NysRadiogroup extends NysFormControlElement {
   willUpdate(changedProperties: Map<string | symbol, unknown>) {
     if (
       (changedProperties.has("required") || changedProperties.has("value")) &&
-      !this.showError &&
+      !this._componentErrorShowing &&
       this.querySelector("nys-radiobutton")
     ) {
       this.internalValidationMessage =
@@ -311,7 +324,7 @@ export class NysRadiogroup extends NysFormControlElement {
 
   updated(changedProperties: Map<string | symbol, unknown>) {
     if (changedProperties.has("required") || changedProperties.has("value")) {
-      if (!this.showError) {
+      if (!this._componentErrorShowing) {
         this._manageRequire();
       }
     }
@@ -390,7 +403,7 @@ export class NysRadiogroup extends NysFormControlElement {
           shadowInput ?? firstRadio, // pass the custom element, not shadow input
         );
       } else {
-        this.showError = false;
+        this._setComponentError(false);
         this.internalValidationMessage = "";
         this.clearValidity();
       }
@@ -402,11 +415,237 @@ export class NysRadiogroup extends NysFormControlElement {
   // internals validity is kept current by _manageRequire and
   // _validateOtherAndEmitError.
 
-  // Core Keyboard & Click Logic
   private _getAllRadios() {
     return Array.from(
       this.querySelectorAll("nys-radiobutton"),
     ) as NysRadiobutton[];
+  }
+
+  private _updateGroupTabIndex() {
+    const radios = this._getAllRadios();
+
+    // Pick active: look for what's selected first, otherwise choose the first enabled radiobutton
+    const active =
+      radios.find((radio) => radio.checked && !radio.disabled) ||
+      radios.find((radio) => !radio.disabled);
+
+    radios.forEach((radio) => {
+      const input = this.shadowRoot?.querySelector(
+        `#input-${radio.id}`,
+      ) as HTMLInputElement;
+
+      // Only one radiobutton can be focusable at all times.
+      // Due to this, we calculate logic to determine an active radiobutton and call all other as tabindex="-1"
+      if (input) {
+        input.tabIndex = radio === active ? 0 : -1;
+      }
+    });
+  }
+
+  // This callback is automatically called when the parent form is reset.
+  public formResetCallback() {
+    const radioButtons = this.querySelectorAll("nys-radiobutton");
+    radioButtons.forEach((radio) => {
+      (radio as NysRadiobutton).checked = false;
+    });
+
+    this._setValueFromChild(null);
+    this.setFormValue(null);
+
+    // Reset validation UI. Clears only the component-owned validation text; a
+    // consumer-supplied errorMessage is never overwritten.
+    this.showError = false;
+    this.internalValidationMessage = "";
+    this.clearValidity();
+    this._hasUserInteracted = false;
+    this.requestUpdate();
+  }
+
+  /**
+   * Functions
+   * --------------------------------------------------------------------------
+   */
+
+  private get _componentErrorShowing() {
+    return this._showError && this._errorSetByComponent;
+  }
+
+  private _setComponentError(show: boolean) {
+    if (show) {
+      if (this._showError) return;
+      this.showError = true;
+      this._errorSetByComponent = true;
+    } else if (this._errorSetByComponent) {
+      this.showError = false;
+    }
+  }
+
+  private _handleMobileQuery = () => {
+    this.isMobile = this._mobileQuery.matches;
+  };
+
+  private _handleSlotChange() {
+    this._radios = Array.from(this.querySelectorAll("nys-radiobutton"));
+    this._syncValueFromChildren();
+    this.requestUpdate();
+  }
+
+  // Apply ARIA & initial tabindex to each child radio
+  private _initializeChildAttributes() {
+    const radios = this._getAllRadios();
+    radios.forEach((radio) => {
+      if (radio.getAttribute("tabindex") !== "-1") {
+        radio.setAttribute("tabindex", "-1");
+      }
+    });
+  }
+
+  private _updateRadioButtonsSize() {
+    const radioButtons = this.querySelectorAll("nys-radiobutton");
+    radioButtons.forEach((radioButton) => {
+      if (radioButton.getAttribute("size") !== this.size) {
+        radioButton.setAttribute("size", this.size);
+      }
+    });
+  }
+
+  private _selectRadio(radiobtn: NysRadiobutton) {
+    if (radiobtn.checked || radiobtn.disabled) return;
+
+    const radios = this._getAllRadios();
+    radios.forEach((radio) => {
+      radio.checked = false;
+    });
+
+    radiobtn.checked = true;
+
+    this._showOtherError = false;
+    this._hasUserInteracted = false;
+
+    this.name = radiobtn.name;
+    this._setValueFromChild(radiobtn.value);
+    this.setFormValue(radiobtn.value);
+    this.internalValidationMessage = "";
+    this.clearValidity();
+    this._setComponentError(false);
+
+    this._updateGroupTabIndex();
+    this.requestUpdate();
+
+    dispatchNysEvent<NysRadiogroupChangeDetail>(this, "nys-change", {
+      id: radiobtn.id,
+      checked: radiobtn.checked,
+      name: radiobtn.name,
+      value: radiobtn.value,
+    });
+  }
+
+  // Get the slotted text contents so native VO can attempt to announce it within the legend in the fieldset
+  private _getSlotDescriptionForAria() {
+    const slot = this.shadowRoot?.querySelector(
+      'slot[name="description"]',
+    ) as HTMLSlotElement;
+    const nodes = slot?.assignedNodes({ flatten: true }) || [];
+
+    this._slottedDescriptionText = nodes
+      .map((node) => node.textContent?.trim())
+      .filter(Boolean)
+      .join(", ");
+  }
+
+  private _forwardRadioDescriptions() {
+    // Note to self: future rework to "eat our own dog food"
+    // for the new revamp radiobutton (1.19..4) will render this function useless.
+    this._radios.forEach((radiobtn) => {
+      const slotted = radiobtn.querySelector<HTMLElement>(
+        ':scope > [slot="description"]',
+      );
+      if (!slotted) return;
+
+      const label = this.shadowRoot?.querySelector(`#${radiobtn.id}-label`);
+      if (!label) return;
+
+      // appendChild is a no-op move if it's already there — safe to call every render
+      if (slotted.parentElement !== label) {
+        label.appendChild(slotted);
+      }
+    });
+  }
+
+  /**
+   * Event Handlers
+   * --------------------------------------------------------------------------
+   */
+
+  private async _handleInvalid(event: Event) {
+    event.preventDefault();
+
+    const radios = this._getAllRadios();
+    const otherRadio = radios.find((radio) => radio.other && radio.checked);
+
+    if (otherRadio && otherRadio.value.trim() === "") {
+      this._setComponentError(true);
+      this._hasUserInteracted = true;
+      this._validateOtherAndEmitError(otherRadio);
+
+      await this.updateComplete;
+      const textInput = this.shadowRoot?.querySelector("nys-textinput");
+
+      if (textInput) {
+        await (textInput as any).updateComplete;
+        (textInput as HTMLElement).focus();
+        return;
+      }
+    }
+
+    // Check if the radio group is invalid and set `showError` accordingly
+    this._setComponentError(true);
+    await this._manageRequire(); // Refresh validation message
+
+    const firstEnabledRadio = this._getAllRadios().find(
+      (radio) => !radio.disabled,
+    );
+    if (firstEnabledRadio) {
+      const focusFirstInput = () => {
+        const input = this.shadowRoot?.querySelector<HTMLElement>(
+          `#input-${firstEnabledRadio.id}`,
+        );
+        input?.focus();
+        input?.classList.add("nys-radiobutton__radio--invalid-focus");
+      };
+
+      // Focus only if this is the first invalid element (top-down approach)
+      const form = this.internals?.form;
+      if (form) {
+        const elements = Array.from(form.elements) as Array<
+          HTMLElement & { checkValidity?: () => boolean }
+        >;
+
+        // Find the first element in the form that is invalid. Radiogroups are
+        // evaluated from their children instead of via checkValidity():
+        // checkValidity() consults ElementInternals, which re-dispatches
+        // `invalid` and would re-enter this handler.
+        const firstInvalidElement = elements.find((element) => {
+          if (element.tagName.toLowerCase() === "nys-radiogroup") {
+            const group = element as NysRadiogroup;
+            const radios = Array.from(
+              group.querySelectorAll("nys-radiobutton"),
+            ) as NysRadiobutton[];
+            return group.required && !radios.some((radio) => radio.checked);
+          }
+          return (
+            typeof element.checkValidity === "function" &&
+            !element.checkValidity()
+          );
+        });
+        if (firstInvalidElement === this) {
+          focusFirstInput();
+        }
+      } else {
+        // If not part of a form, simply focus.
+        focusFirstInput();
+      }
+    }
   }
 
   // Arrow / Space / Enter navigation at group level
@@ -466,219 +705,6 @@ export class NysRadiogroup extends NysFormControlElement {
     this.shadowRoot?.querySelector<HTMLElement>(`#input-${target.id}`)?.focus();
   }
 
-  private _updateGroupTabIndex() {
-    const radios = this._getAllRadios();
-
-    // Pick active: look for what's selected first, otherwise choose the first enabled radiobutton
-    const active =
-      radios.find((radio) => radio.checked && !radio.disabled) ||
-      radios.find((radio) => !radio.disabled);
-
-    radios.forEach((radio) => {
-      const input = this.shadowRoot?.querySelector(
-        `#input-${radio.id}`,
-      ) as HTMLInputElement;
-
-      // Only one radiobutton can be focusable at all times.
-      // Due to this, we calculate logic to determine an active radiobutton and call all other as tabindex="-1"
-      if (input) {
-        input.tabIndex = radio === active ? 0 : -1;
-      }
-    });
-  }
-
-  // This callback is automatically called when the parent form is reset.
-  public formResetCallback() {
-    const radioButtons = this.querySelectorAll("nys-radiobutton");
-    radioButtons.forEach((radio) => {
-      (radio as NysRadiobutton).checked = false;
-    });
-
-    this._setValueFromChild(null);
-    this.setFormValue(null);
-
-    // Reset validation UI. Clears only the component-owned validation text; a
-    // consumer-supplied errorMessage is never overwritten.
-    this.showError = false;
-    this.internalValidationMessage = "";
-    this.clearValidity();
-    this._hasUserInteracted = false;
-    this.requestUpdate();
-  }
-
-  /**
-   * Functions
-   * --------------------------------------------------------------------------
-   */
-
-  private _handleMobileQuery = () => {
-    this.isMobile = this._mobileQuery.matches;
-  };
-
-  private _handleSlotChange() {
-    this._radios = Array.from(this.querySelectorAll("nys-radiobutton"));
-    this._syncValueFromChildren();
-    this.requestUpdate();
-  }
-
-  // Apply ARIA & initial tabindex to each child radio
-  private _initializeChildAttributes() {
-    const radios = this._getAllRadios();
-    radios.forEach((radio) => {
-      if (radio.getAttribute("tabindex") !== "-1") {
-        radio.setAttribute("tabindex", "-1");
-      }
-    });
-  }
-
-  private _updateRadioButtonsSize() {
-    const radioButtons = this.querySelectorAll("nys-radiobutton");
-    radioButtons.forEach((radioButton) => {
-      if (radioButton.getAttribute("size") !== this.size) {
-        radioButton.setAttribute("size", this.size);
-      }
-    });
-  }
-
-  private _selectRadio(radiobtn: NysRadiobutton) {
-    if (radiobtn.checked || radiobtn.disabled) return;
-
-    const radios = this._getAllRadios();
-    radios.forEach((radio) => {
-      radio.checked = false;
-    });
-
-    radiobtn.checked = true;
-
-    this._showOtherError = false;
-    this._hasUserInteracted = false;
-
-    this.name = radiobtn.name;
-    this._setValueFromChild(radiobtn.value);
-    this.setFormValue(radiobtn.value);
-    this.internalValidationMessage = "";
-    this.clearValidity();
-    this.showError = false;
-
-    this._updateGroupTabIndex();
-    this.requestUpdate();
-
-    dispatchNysEvent<NysRadiogroupChangeDetail>(this, "nys-change", {
-      id: radiobtn.id,
-      checked: radiobtn.checked,
-      name: radiobtn.name,
-      value: radiobtn.value,
-    });
-  }
-
-  // Get the slotted text contents so native VO can attempt to announce it within the legend in the fieldset
-  private _getSlotDescriptionForAria() {
-    const slot = this.shadowRoot?.querySelector(
-      'slot[name="description"]',
-    ) as HTMLSlotElement;
-    const nodes = slot?.assignedNodes({ flatten: true }) || [];
-
-    this._slottedDescriptionText = nodes
-      .map((node) => node.textContent?.trim())
-      .filter(Boolean)
-      .join(", ");
-  }
-
-  private _forwardRadioDescriptions() {
-    // Note to self: future rework to "eat our own dog food"
-    // for the new revamp radiobutton (1.19..4) will render this function useless.
-    this._radios.forEach((radiobtn) => {
-      const slotted = radiobtn.querySelector<HTMLElement>(
-        ':scope > [slot="description"]',
-      );
-      if (!slotted) return;
-
-      const label = this.shadowRoot?.querySelector(`#${radiobtn.id}-label`);
-      if (!label) return;
-
-      // appendChild is a no-op move if it's already there — safe to call every render
-      if (slotted.parentElement !== label) {
-        label.appendChild(slotted);
-      }
-    });
-  }
-
-  /**
-   * Event Handlers
-   * --------------------------------------------------------------------------
-   */
-
-  private async _handleInvalid(event: Event) {
-    event.preventDefault();
-
-    const radios = this._getAllRadios();
-    const otherRadio = radios.find((radio) => radio.other && radio.checked);
-
-    if (otherRadio && otherRadio.value.trim() === "") {
-      this.showError = true;
-      this._hasUserInteracted = true;
-      this._validateOtherAndEmitError(otherRadio);
-
-      await this.updateComplete;
-      const textInput = this.shadowRoot?.querySelector("nys-textinput");
-
-      if (textInput) {
-        await (textInput as any).updateComplete;
-        (textInput as HTMLElement).focus();
-        return;
-      }
-    }
-
-    // Check if the radio group is invalid and set `showError` accordingly
-    this.showError = true;
-    await this._manageRequire(); // Refresh validation message
-
-    const firstEnabledRadio = this._getAllRadios().find(
-      (radio) => !radio.disabled,
-    );
-    if (firstEnabledRadio) {
-      const focusFirstInput = () => {
-        const input = this.shadowRoot?.querySelector<HTMLElement>(
-          `#input-${firstEnabledRadio.id}`,
-        );
-        input?.focus();
-        input?.classList.add("nys-radiobutton__radio--invalid-focus");
-      };
-
-      // Focus only if this is the first invalid element (top-down approach)
-      const form = this.internals?.form;
-      if (form) {
-        const elements = Array.from(form.elements) as Array<
-          HTMLElement & { checkValidity?: () => boolean }
-        >;
-
-        // Find the first element in the form that is invalid. Radiogroups are
-        // evaluated from their children instead of via checkValidity():
-        // checkValidity() consults ElementInternals, which re-dispatches
-        // `invalid` and would re-enter this handler.
-        const firstInvalidElement = elements.find((element) => {
-          if (element.tagName.toLowerCase() === "nys-radiogroup") {
-            const group = element as NysRadiogroup;
-            const radios = Array.from(
-              group.querySelectorAll("nys-radiobutton"),
-            ) as NysRadiobutton[];
-            return group.required && !radios.some((radio) => radio.checked);
-          }
-          return (
-            typeof element.checkValidity === "function" &&
-            !element.checkValidity()
-          );
-        });
-        if (firstInvalidElement === this) {
-          focusFirstInput();
-        }
-      } else {
-        // If not part of a form, simply focus.
-        focusFirstInput();
-      }
-    }
-  }
-
   private _handleTextInput(radiobtn: NysRadiobutton, event: Event) {
     const input = event.target as HTMLInputElement;
     radiobtn.value = input.value;
@@ -724,11 +750,11 @@ export class NysRadiogroup extends NysFormControlElement {
         this.resolvedErrorMessage(),
         shadowInput ?? (radiobtn as HTMLElement),
       );
-      this.showError = true;
+      this._setComponentError(true);
     } else {
       this.internalValidationMessage = "";
       this.clearValidity();
-      this.showError = false;
+      this._setComponentError(false);
     }
   }
 

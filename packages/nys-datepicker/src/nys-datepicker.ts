@@ -258,6 +258,7 @@ export class NysDatepicker extends NysFormControlElement {
    */
   private _dirtySinceCommit = false;
 
+  /** Shows error message when true. Set by validation or manually. */
   private _showError = false;
   private _errorSetByComponent = false;
 
