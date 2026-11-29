@@ -89,6 +89,7 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
   @property({ type: String }) ariaLabel = "";
   @property({ type: String, reflect: true }) form: string | null = null;
 
+  /** Shows error message when true. Set by validation or manually. */
   private _showError = false;
   private _errorSetByComponent = false;
 

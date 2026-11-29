@@ -264,10 +264,10 @@ export class NysSelect extends NysFormControlElement {
 
   private _hasUserInteracted = false; // need this flag for "eager mode"
 
+  /** Shows error message when true. Set by validation or manually. */
   private _showError = false;
   private _errorSetByComponent = false;
 
-  /** Shows error message when true. Set by validation or manually. */
   @property({ type: Boolean, reflect: true })
   get showError(): boolean {
     return this._showError;
