@@ -11,27 +11,33 @@ import type { FormValue } from "./types";
 export declare class FormControlInterface extends ReflectsAriaInterface {
   /** Form-associated custom element opt-in. */
   static formAssociated: boolean;
+
   /** Push the current value into the owning form. */
   protected setFormValue(value: FormValue): void;
+
   /** Map a set of validity flags to `setValidity` + host `aria-invalid`. */
   protected setValidityFromState(
     flags: ValidityStateFlags,
     message?: string,
     anchor?: HTMLElement,
   ): void;
+
   /** Clear validity and reset `aria-invalid`. */
   protected clearValidity(): void;
+
   /**
    * Consumer-supplied error message. Concrete form controls declare this as a
    * public reactive `@property`; the mixin declares only the type so
    * {@link resolvedErrorMessage} can read it. The mixin never writes it.
    */
   errorMessage?: string;
+
   /**
    * Component-owned validation text. Store validation output here instead of
    * overwriting `errorMessage`. Assigning a new value schedules a re-render.
    */
   protected internalValidationMessage: string;
+
   /**
    * The error text to render: a consumer-supplied `errorMessage` always wins;
    * the component's own validation text fills in otherwise.
@@ -39,13 +45,21 @@ export declare class FormControlInterface extends ReflectsAriaInterface {
   protected resolvedErrorMessage(): string;
   /** Shows error message when true. Set by validation or manually. */
   showError: boolean;
+
   /** True only when the component itself turned `showError` on. */
   protected readonly componentErrorShowing: boolean;
+
   /**
    * The error text to render: a consumer-supplied `errorMessage` always wins;
    * the component's own validation text fills in otherwise.
    */
   protected resolvedErrorMessage(): string;
+
+  /**
+   * Internal validation calls this instead of the `showError` setter, so a
+   * user-set `showError` is never overwritten.
+   */
+  protected setComponentError(show: boolean): void;
   checkValidity(): boolean;
   reportValidity(): boolean;
   formResetCallback(): void;

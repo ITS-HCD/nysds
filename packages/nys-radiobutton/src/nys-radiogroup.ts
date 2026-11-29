@@ -206,22 +206,6 @@ export class NysRadiogroup extends NysFormControlElement {
   // child selection, so the setter doesn't push the same state back down.
   private _syncingValueFromChildren = false;
 
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
-  }
-
   /**
    * Value of the selected child radiobutton, or `""` when none is selected.
    * Setting it programmatically checks the matching child and updates the
@@ -314,7 +298,7 @@ export class NysRadiogroup extends NysFormControlElement {
   willUpdate(changedProperties: Map<string | symbol, unknown>) {
     if (
       (changedProperties.has("required") || changedProperties.has("value")) &&
-      !this._componentErrorShowing &&
+      !this.componentErrorShowing &&
       this.querySelector("nys-radiobutton")
     ) {
       this.internalValidationMessage =
@@ -324,7 +308,7 @@ export class NysRadiogroup extends NysFormControlElement {
 
   updated(changedProperties: Map<string | symbol, unknown>) {
     if (changedProperties.has("required") || changedProperties.has("value")) {
-      if (!this._componentErrorShowing) {
+      if (!this.componentErrorShowing) {
         this._manageRequire();
       }
     }
@@ -403,7 +387,7 @@ export class NysRadiogroup extends NysFormControlElement {
           shadowInput ?? firstRadio, // pass the custom element, not shadow input
         );
       } else {
-        this._setComponentError(false);
+        this.setComponentError(false);
         this.internalValidationMessage = "";
         this.clearValidity();
       }
@@ -466,22 +450,6 @@ export class NysRadiogroup extends NysFormControlElement {
    * --------------------------------------------------------------------------
    */
 
-  // Internal validation uses this instead of the showError setter,
-  // so a user-set showError is never overwritten.
-  private _setComponentError(show: boolean) {
-    if (show) {
-      if (this._showError) return;
-      this.showError = true;
-      this._errorSetByComponent = true;
-    } else if (this._errorSetByComponent) {
-      this.showError = false;
-    }
-  }
-
-  private get _componentErrorShowing() {
-    return this._showError && this._errorSetByComponent;
-  }
-
   private _handleMobileQuery = () => {
     this.isMobile = this._mobileQuery.matches;
   };
@@ -529,7 +497,7 @@ export class NysRadiogroup extends NysFormControlElement {
     this.setFormValue(radiobtn.value);
     this.internalValidationMessage = "";
     this.clearValidity();
-    this._setComponentError(false);
+    this.setComponentError(false);
 
     this._updateGroupTabIndex();
     this.requestUpdate();
@@ -586,7 +554,7 @@ export class NysRadiogroup extends NysFormControlElement {
     const otherRadio = radios.find((radio) => radio.other && radio.checked);
 
     if (otherRadio && otherRadio.value.trim() === "") {
-      this._setComponentError(true);
+      this.setComponentError(true);
       this._hasUserInteracted = true;
       this._validateOtherAndEmitError(otherRadio);
 
@@ -601,7 +569,7 @@ export class NysRadiogroup extends NysFormControlElement {
     }
 
     // Check if the radio group is invalid and set `showError` accordingly
-    this._setComponentError(true);
+    this.setComponentError(true);
     await this._manageRequire(); // Refresh validation message
 
     const firstEnabledRadio = this._getAllRadios().find(
@@ -752,11 +720,11 @@ export class NysRadiogroup extends NysFormControlElement {
         this.resolvedErrorMessage(),
         shadowInput ?? (radiobtn as HTMLElement),
       );
-      this._setComponentError(true);
+      this.setComponentError(true);
     } else {
       this.internalValidationMessage = "";
       this.clearValidity();
-      this._setComponentError(false);
+      this.setComponentError(false);
     }
   }
 
