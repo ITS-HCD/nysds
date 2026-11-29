@@ -1007,7 +1007,7 @@ describe("nys-fileinput", () => {
   // -------------------------------------------------------------------------
   // Manual Error Validation set by user
   // -------------------------------------------------------------------------
-  it("keeps a consumer-set error visible after blur", async () => {
+  it("keeps a user-set error visible after blur", async () => {
     const el = await fixture<NysFileinput>(
       html`<nys-fileinput
         label="Upload a file"

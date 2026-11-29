@@ -526,7 +526,7 @@ it("fires nys-selectionchange with correct detail on selectionchange", async () 
 // Manual Error Validation set by user
 // -------------------------------------------------------------------------
 
-it("keeps a consumer-set error visible after blur", async () => {
+it("keeps a user-set error visible after blur", async () => {
   const el = await fixture<NysTextarea>(
     html`<nys-textarea
       label="Comments"
