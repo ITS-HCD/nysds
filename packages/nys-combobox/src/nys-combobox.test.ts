@@ -1420,7 +1420,7 @@ describe("nys-combobox", () => {
   // -------------------------------------------------------------------------
   // Manual Error Validation set by user
   // -------------------------------------------------------------------------
-  it("keeps a consumer-set error visible after blur", async () => {
+  it("keeps a user-set error visible after blur", async () => {
     const el = await fixture<NysCombobox>(
       html`<nys-combobox label="Fruit" errorMessage="Select a fruit." showError>
         <option value="apple">Apple</option>

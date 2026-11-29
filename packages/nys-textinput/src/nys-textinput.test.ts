@@ -397,7 +397,7 @@ describe("nys-textinput", () => {
     expect(el.value).to.equal("");
     expect(input.value).to.equal("");
     expect(el.showError).to.be.false;
-    // A consumer-set errorMessage survives reset; only the component's own
+    // A user-set errorMessage survives reset; only the component's own
     // validation text is cleared.
     expect(el.errorMessage).to.equal("Error");
     expect((el as any).showPassword).to.be.false;
@@ -686,7 +686,7 @@ describe("nys-textinput", () => {
     expect(inputCount).to.equal(0);
   });
 
-  it("keeps a consumer-set errorMessage through blur validation", async () => {
+  it("keeps a user-set errorMessage through blur validation", async () => {
     const el = await fixture<NysTextinput>(
       html`<nys-textinput
         pattern="\\d+"

@@ -276,7 +276,6 @@ export class NysTextinput extends NysFormControlElement {
   private _showError = false;
   private _errorSetByComponent = false;
 
-  /** Shows error message when true. Set by validation or manually. */
   @property({ type: Boolean, reflect: true })
   get showError(): boolean {
     return this._showError;
@@ -403,7 +402,7 @@ export class NysTextinput extends NysFormControlElement {
     this.internalValidationMessage = message;
 
     if (message) {
-      this.showError = true;
+      this._setComponentError(true);
       this._errorSetByComponent = true;
       this.setValidityFromState(
         { customError: true },
@@ -412,7 +411,7 @@ export class NysTextinput extends NysFormControlElement {
       );
     } else {
       if (this._errorSetByComponent) {
-        this.showError = false;
+        this._setComponentError(false);
         this._errorSetByComponent = false;
       }
       this.clearValidity();
@@ -485,6 +484,18 @@ export class NysTextinput extends NysFormControlElement {
    * Functions
    * --------------------------------------------------------------------------
    */
+
+  // Internal validation uses this instead of the showError setter,
+  // so a user-set showError is never overwritten.
+  private _setComponentError(show: boolean) {
+    if (show) {
+      if (this._showError) return;
+      this.showError = true;
+      this._errorSetByComponent = true;
+    } else if (this._errorSetByComponent) {
+      this.showError = false;
+    }
+  }
 
   // This helper function is called to perform the element's native validation.
   checkValidity(): boolean {

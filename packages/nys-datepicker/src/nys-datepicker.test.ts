@@ -1453,7 +1453,7 @@ describe("nys-datepicker", () => {
   // -------------------------------------------------------------------------
   // Manual Error Validation set by user
   // -------------------------------------------------------------------------
-  it("keeps a consumer-set error visible after blur", async () => {
+  it("keeps a user-set error visible after blur", async () => {
     const el = await fixture<NysDatepicker>(
       html`<nys-datepicker
         label="Start date"

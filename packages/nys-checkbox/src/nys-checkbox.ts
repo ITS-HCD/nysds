@@ -400,6 +400,8 @@ export class NysCheckbox extends NysFormControlElement {
    * --------------------------------------------------------------------------
    */
 
+  // Internal validation uses this instead of the showError setter,
+  // so a user-set showError is never overwritten.
   private _setComponentError(show: boolean) {
     if (show) {
       if (this._showError) return;
