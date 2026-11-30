@@ -41,7 +41,6 @@ export const Basic: Story = {
     resize: "vertical",
     errorMessage: "",
     ariaLabel: "",
-    showError: false,
   },
   argTypes: {
     width: { control: { type: "select" }, options: ["sm", "md", "lg", "full"] },
@@ -66,7 +65,6 @@ export const Basic: Story = {
         resize=${args.resize}
         errorMessage=${args.errorMessage}
         ariaLabel=${args.ariaLabel}
-        ?showError=${args.showError}
       ></nys-textarea>
     `;
   },

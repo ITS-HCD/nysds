@@ -36,7 +36,6 @@ export const Basic: Story = {
     tile: false,
     tooltip: "",
     size: "md",
-    showError: false,
     checked: false,
     disabled: false,
     value: "bronx",
@@ -60,7 +59,6 @@ export const Basic: Story = {
         ?tile=${args.tile}
         tooltip=${args.tooltip}
         size=${args.size}
-        ?showError=${args.showError}
       >
         <nys-radiobutton
           name="borough"

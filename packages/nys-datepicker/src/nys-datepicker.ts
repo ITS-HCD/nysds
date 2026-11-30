@@ -201,9 +201,6 @@ export class NysDatepicker extends NysFormControlElement {
   /** Show "Optional" flag. Use when most fields are required. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Error message text. */
-  @property({ type: String }) errorMessage = "";
-
   /** Form `id` to associate with when input is outside form. */
   @property({ type: String, reflect: true }) form: string | null = null;
 
@@ -231,6 +228,16 @@ export class NysDatepicker extends NysFormControlElement {
   /** Dark background mode. */
   @property({ type: Boolean, reflect: true }) inverted = false;
 
+  /** Error message text. */
+  @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
+
   /** Selected date. Accepts Date object or ISO string (YYYY-MM-DD). */
   @property({
     type: Object,
@@ -257,23 +264,6 @@ export class NysDatepicker extends NysFormControlElement {
    * Setting `value` in code does not set it.
    */
   private _dirtySinceCommit = false;
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  /** Shows error message when true. Set by validation or manually. */
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
-  }
 
   /**
    * Lifecycle methods
@@ -501,18 +491,14 @@ export class NysDatepicker extends NysFormControlElement {
     this.internalValidationMessage = message;
 
     if (message) {
-      this.showError = true;
-      this._errorSetByComponent = true;
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         input,
       );
     } else {
-      if (this._errorSetByComponent) {
-        this.showError = false;
-        this._errorSetByComponent = false;
-      }
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
@@ -556,7 +542,6 @@ export class NysDatepicker extends NysFormControlElement {
 
     this._dirtySinceCommit = false;
     this.showError = false;
-    this._errorSetByComponent = false;
     this.internalValidationMessage = "";
     this.clearValidity();
 

@@ -189,9 +189,6 @@ export class NysFileinput extends NysFormControlElement {
   /** Shows "Optional" flag. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Error message text. Shown only when `showError` is true. */
-  @property({ type: String }) errorMessage = "";
-
   /** Enables drag-and-drop zone UI. */
   @property({ type: Boolean }) dropzone = false;
 
@@ -203,6 +200,16 @@ export class NysFileinput extends NysFormControlElement {
 
   /** Adjusts colors for dark backgrounds. */
   @property({ type: Boolean, reflect: true }) inverted = false;
+
+  /** Error message text. Shown only when `showError` is true. */
+  @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   // Source of truth for the current selection (file + progress + status).
   // The public `files`/`value` accessors below read from and write to this.
@@ -253,23 +260,6 @@ export class NysFileinput extends NysFormControlElement {
 
   set value(file: File | null) {
     this.files = file ? [file] : [];
-  }
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  /** Shows error message when true. Set by validation or manually. */
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
   }
 
   /**
@@ -510,13 +500,7 @@ export class NysFileinput extends NysFormControlElement {
     // always wins at render time via resolvedErrorMessage().
     this.internalValidationMessage = message;
 
-    if (showComponentError) {
-      this.showError = true;
-      this._errorSetByComponent = true;
-    } else if (this._errorSetByComponent) {
-      this.showError = false;
-      this._errorSetByComponent = false;
-    }
+    this.setComponentError(showComponentError);
 
     if (message) {
       this.setValidityFromState(
@@ -569,7 +553,6 @@ export class NysFileinput extends NysFormControlElement {
     // Reset validation UI. Clears only the component's own validation text —
     // a consumer-supplied errorMessage is never overwritten.
     this.showError = false;
-    this._errorSetByComponent = false;
     this.internalValidationMessage = "";
     this.clearValidity();
 

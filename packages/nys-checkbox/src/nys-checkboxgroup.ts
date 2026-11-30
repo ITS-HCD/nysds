@@ -148,9 +148,6 @@ export class NysCheckboxgroup extends NysFormControlElement {
   /** Shows "Optional" flag. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Error message text. Shown only when `showError` is true. */
-  @property({ type: String }) errorMessage = "";
-
   /** Visible label text for the group. */
   @property({ type: String }) label = "";
 
@@ -171,6 +168,16 @@ export class NysCheckboxgroup extends NysFormControlElement {
    * @default "md"
    */
   @property({ type: String, reflect: true }) size: "sm" | "md" = "md";
+
+  /** Error message text. Shown only when `showError` is true. */
+  @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   private _value: string[] = [];
 
@@ -195,22 +202,6 @@ export class NysCheckboxgroup extends NysFormControlElement {
       this._applyValueToChildren();
     }
     this.requestUpdate("value", old);
-  }
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
   }
 
   @state() private _slottedDescriptionText = "";
@@ -287,18 +278,6 @@ export class NysCheckboxgroup extends NysFormControlElement {
    * --------------------------------------------------------------------------
    */
 
-  // Internal validation uses this instead of the showError setter,
-  // so a user-set showError is never overwritten.
-  private _setComponentError(show: boolean) {
-    if (show) {
-      if (this._showError) return;
-      this.showError = true;
-      this._errorSetByComponent = true;
-    } else if (this._errorSetByComponent) {
-      this.showError = false;
-    }
-  }
-
   private _hasAtLeastOneChecked() {
     return Array.from(this.querySelectorAll("nys-checkbox")).some(
       (checkbox: any) => checkbox.checked,
@@ -338,7 +317,7 @@ export class NysCheckboxgroup extends NysFormControlElement {
     if (!this.required) {
       this.clearValidity();
       this.internalValidationMessage = "";
-      this._setComponentError(false);
+      this.setComponentError(false);
       return;
     }
 
@@ -356,7 +335,7 @@ export class NysCheckboxgroup extends NysFormControlElement {
     // Always clear validation first to prevent message lingering
     this.clearValidity();
     this.internalValidationMessage = "";
-    this._setComponentError(false);
+    this.setComponentError(false);
 
     if (!atLeastOneChecked) {
       // Only set valueMissing if there's no active "other" error
@@ -369,18 +348,18 @@ export class NysCheckboxgroup extends NysFormControlElement {
           this.resolvedErrorMessage(),
           firstCheckboxInput ?? this,
         );
-        this._setComponentError(true);
+        this.setComponentError(true);
       } else {
         // Re-set the other error since we just cleared everything
         this._setCustomOtherError();
-        this._setComponentError(true);
+        this.setComponentError(true);
       }
     } else {
       // At least one checkbox is checked
       // If there's an "other" error, reset it since we cleared everything above
       if (this._hasOtherError && this._otherErrorCheckbox) {
         this._setCustomOtherError();
-        this._setComponentError(true);
+        this.setComponentError(true);
       }
     }
   }
@@ -502,7 +481,7 @@ export class NysCheckboxgroup extends NysFormControlElement {
     }
 
     // Priority 2: Handle valueMissing (required validation)
-    this._setComponentError(true);
+    this.setComponentError(true);
     await this._manageRequire(); // Refresh validation message
 
     // Fallback behavior
@@ -603,7 +582,7 @@ export class NysCheckboxgroup extends NysFormControlElement {
     // Track which checkbox has the error
     this._hasOtherError = true;
     this._otherErrorCheckbox = sourceCheckbox;
-    this._setComponentError(true);
+    this.setComponentError(true);
 
     this._setCustomOtherError();
   }
@@ -624,7 +603,7 @@ export class NysCheckboxgroup extends NysFormControlElement {
     this._otherErrorCheckbox = null;
     this.clearValidity();
     this.internalValidationMessage = "";
-    this._setComponentError(false);
+    this.setComponentError(false);
 
     // Then check if we need to set a new required error
     if (this.required && !this._hasAtLeastOneChecked()) {
@@ -724,7 +703,7 @@ export class NysCheckboxgroup extends NysFormControlElement {
           this._hasOtherError = true;
           this._otherErrorCheckbox = checkbox;
           this._setCustomOtherError();
-          this._setComponentError(true);
+          this.setComponentError(true);
           return;
         }
       }
@@ -742,7 +721,7 @@ export class NysCheckboxgroup extends NysFormControlElement {
       } else {
         this.clearValidity();
         this.internalValidationMessage = "";
-        this._setComponentError(false);
+        this.setComponentError(false);
       }
     }
   }

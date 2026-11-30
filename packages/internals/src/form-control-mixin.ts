@@ -1,5 +1,4 @@
 import { LitElement } from "lit";
-import { property } from "lit/decorators.js";
 import {
   ReflectsAriaMixin,
   type Constructor,
@@ -105,7 +104,6 @@ export const FormControlMixin = <T extends Constructor<LitElement>>(
       return this.errorMessage || this.internalValidationMessage;
     }
     /** Shows error message when true. Set by validation or manually. */
-    @property({ type: Boolean, reflect: true })
     get showError(): boolean {
       return this._showError;
     }
