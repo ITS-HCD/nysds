@@ -17,19 +17,35 @@ Jump to the configuration for your assistant:
 - [Cursor](#cursor)
 - [Gemini CLI](#gemini-cli)
 
+### Staying up to date
+
+Every configuration in this README runs `@nysds/mcp-server@latest`, so `npx` checks for a new release each time your assistant starts the server. Without the `@latest` tag, `npx` can keep running an older copy from its cache or from your project's `node_modules`, and your assistant describes components from an older release.
+
+Your assistant starts the server once per session. After a new NYSDS release, restart your assistant to pick it up.
+
+### Pinning a version
+
+The server ships under the same version number as `@nysds/components`. If your project pins an older version of the components, pin the server to the same version so its answers match the components you use:
+
+```json
+"args": ["-y", "@nysds/mcp-server@1.24.0"]
+```
+
 ### Optional: Local Installation
 
-If you prefer to install the server locally — for example, to use the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) or to pin a specific version — you can install it globally:
+If you prefer to install the server locally (for example, to use the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector)), you can install it globally:
 
 ```bash
 npm install -g @nysds/mcp-server
 nysds-mcp
 ```
 
+A global install stays at the version you installed. After each NYSDS release, run `npm update -g @nysds/mcp-server`.
+
 Or run it directly without installing:
 
 ```bash
-npx -y @nysds/mcp-server
+npx -y @nysds/mcp-server@latest
 ```
 
 ## Local Development
@@ -59,7 +75,7 @@ MCP support in GitHub Copilot is available in VS Code. Add to your VS Code setti
   "servers": {
     "nysds": {
       "command": "npx",
-      "args": ["-y", "@nysds/mcp-server"]
+      "args": ["-y", "@nysds/mcp-server@latest"]
     }
   }
 }
@@ -79,7 +95,7 @@ Add to your Claude Desktop configuration:
   "mcpServers": {
     "nysds": {
       "command": "npx",
-      "args": ["-y", "@nysds/mcp-server"]
+      "args": ["-y", "@nysds/mcp-server@latest"]
     }
   }
 }
@@ -94,7 +110,7 @@ Add to your project's `.mcp.json`:
   "mcpServers": {
     "nysds": {
       "command": "npx",
-      "args": ["-y", "@nysds/mcp-server"]
+      "args": ["-y", "@nysds/mcp-server@latest"]
     }
   }
 }
@@ -111,7 +127,7 @@ Add to your Cursor MCP settings (`.cursor/mcp.json`):
   "mcpServers": {
     "nysds": {
       "command": "npx",
-      "args": ["-y", "@nysds/mcp-server"]
+      "args": ["-y", "@nysds/mcp-server@latest"]
     }
   }
 }
@@ -126,7 +142,7 @@ Add to your Gemini CLI settings file (`~/.gemini/settings.json`) or your project
   "mcpServers": {
     "nysds": {
       "command": "npx",
-      "args": ["-y", "@nysds/mcp-server"]
+      "args": ["-y", "@nysds/mcp-server@latest"]
     }
   }
 }
