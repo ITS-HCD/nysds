@@ -55,10 +55,11 @@ export declare class FormControlInterface extends ReflectsAriaInterface {
   protected resolvedErrorMessage(): string;
 
   /**
-   * Internal validation calls this instead of the `showError` setter, so a
-   * user-set `showError` is never overwritten.
+   * Form-related component has internal validation, which sets this flag as true instead of the `showError` setter.
+   * This ensure the user-set `showError` as never overwritten.
    */
   protected setComponentError(show: boolean): void;
+
   checkValidity(): boolean;
   reportValidity(): boolean;
   formResetCallback(): void;
@@ -87,6 +88,7 @@ export const FormControlMixin = <T extends Constructor<LitElement>>(
     declare errorMessage?: string;
 
     private __internalValidationMessage = "";
+
     private _showError = false;
     private _errorSetByComponent = false;
 
