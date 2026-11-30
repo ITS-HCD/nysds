@@ -1004,9 +1004,31 @@ describe("nys-fileinput", () => {
     });
   });
 
-  // Regression: #1764 — aria-errormessage used to receive the error TEXT, which
-  // is an IDREF attribute, so the relation resolved to nothing.
-  describe("nys-fileitem error association", () => {
+  /**************** File Item Tests ****************/
+  describe("nys-fileitem tests", () => {
+    it("exposes a single named progress bar while processing", async () => {
+      const el = await fixture<NysFileItem>(
+        html`<nys-fileitem
+          filename="license.pdf"
+          status="processing"
+          progress="40"
+        ></nys-fileitem>`,
+      );
+
+      const bar = el.shadowRoot!.querySelector(
+        "progress",
+      ) as HTMLProgressElement;
+
+      expect(bar?.tagName.toLowerCase()).to.equal("progress");
+      expect(bar?.getAttribute("aria-label")).to.equal(
+        "Upload progress for license.pdf",
+      );
+      expect(bar?.value).to.equal(40);
+      expect(bar?.max).to.equal(100);
+    });
+
+    // Regression: #1764 — aria-errormessage used to receive the error TEXT, which
+    // is an IDREF attribute, so the relation resolved to nothing.
     it("references the error element by id, not by its text", async () => {
       const el = await fixture(html`
         <nys-fileitem
@@ -1073,6 +1095,37 @@ describe("nys-fileinput", () => {
       const idA = a.shadowRoot!.querySelector(".file-item__error")!.id;
       const idB = b.shadowRoot!.querySelector(".file-item__error")!.id;
       expect(idA).to.not.equal(idB);
+    });
+
+    it("names remove buttons by field when two inputs hold the same file", async () => {
+      const wrapper = await fixture<HTMLDivElement>(html`
+        <div>
+          <nys-fileinput label="Conviction documents"></nys-fileinput>
+          <nys-fileinput label="Disciplinary documents"></nys-fileinput>
+        </div>
+      `);
+      const inputs = wrapper.querySelectorAll<NysFileinput>("nys-fileinput");
+
+      const names = [];
+      for (const input of inputs) {
+        await input.setFiles([
+          new File(["x"], "doc.txt", { type: "text/plain" }),
+        ]);
+        await input.updateComplete;
+        const item = input.shadowRoot!.querySelector("nys-fileitem")!;
+        const button = item.shadowRoot!.querySelector("nys-button") as any;
+        await button.updateComplete;
+        names.push(
+          button.shadowRoot
+            .querySelector(".nys-button__text")
+            .textContent.trim(),
+        );
+      }
+
+      expect(names).to.deep.equal([
+        "Remove file: doc.txt from Conviction documents",
+        "Remove file: doc.txt from Disciplinary documents",
+      ]);
     });
   });
 

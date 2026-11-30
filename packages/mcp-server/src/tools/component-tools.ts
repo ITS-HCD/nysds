@@ -10,8 +10,14 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { isPublicMember } from "@nysds/codegen";
 import { getComponent, getAllComponents } from "../lib/cem-parser.js";
 import { searchComponents } from "../lib/search.js";
+import {
+  getIconNames,
+  iconAttributes,
+  ICON_GUIDE_POINTER,
+} from "../lib/icons.js";
 import {
   buildExampleSnippets,
   type FrameworkFilter,
@@ -19,6 +25,7 @@ import {
 import {
   buildAngularUsageNotes,
   buildReactUsageNotes,
+  buildVueUsageNotes,
 } from "../lib/framework-usage.js";
 
 export function registerComponentTools(server: McpServer): void {
@@ -76,7 +83,7 @@ export function registerComponentTools(server: McpServer): void {
   // get_component - Full documentation for a specific component
   server.tool(
     "get_component",
-    "Get full documentation for a specific NYSDS component including properties, events, slots, and CSS custom properties. Set framework to 'react' or 'angular' to get that framework's import line, event-prop naming, and forms guidance alongside HTML/React/Angular code examples.",
+    "Get full documentation for a specific NYSDS component including properties, events, slots, and CSS custom properties. Set framework to 'react', 'angular', or 'vue' to get that framework's import line, event naming, and forms guidance alongside HTML/React/Angular code examples.",
     {
       tagName: z
         .string()
@@ -88,10 +95,10 @@ export function registerComponentTools(server: McpServer): void {
           "Include code examples from component JSDoc. Set to true when you need usage patterns. Each example carries html, react, and angular snippets.",
         ),
       framework: z
-        .enum(["html", "react", "angular"])
+        .enum(["html", "react", "angular", "vue"])
         .default("html")
         .describe(
-          "Which framework to optimize the response for. 'html' (default) returns plain custom-element usage. 'react' and 'angular' add framework-specific usage notes (import line, event-prop naming, forms binding) and, for a form-control component, transform that framework's example snippets into its idiomatic controlled/reactive-forms pattern.",
+          "Which framework to optimize the response for. 'html' (default) returns plain custom-element usage. 'react', 'angular', and 'vue' add framework-specific usage notes (import line, event naming, forms binding). For a form-control component, 'react' and 'angular' also transform that framework's example snippets into its idiomatic controlled/reactive-forms pattern; Vue templates use the HTML snippets as written.",
         ),
     },
     async ({ tagName, includeExamples, framework }) => {
@@ -109,14 +116,33 @@ export function registerComponentTools(server: McpServer): void {
         };
       }
 
-      // Remove members array to avoid duplication with attributes
-      // Attributes contains the HTML API, members duplicates this plus private methods
-      const {
-        // members: _members,
-        examples,
-        formControl,
-        ...componentWithoutMembers
-      } = component;
+      const { members, examples, formControl, ...rest } = component;
+
+      // Keep only the public API, and describe each attribute once: drop
+      // private, protected, deprecated and Lit-internal members (the same
+      // rule the framework wrappers use), and fields `attributes` already
+      // covers. Public methods such as focus() and property-only fields stay.
+      const attributeFields = new Set(
+        (component.attributes ?? []).map((a) => a.fieldName ?? a.name),
+      );
+      const publicMembers = members?.filter(
+        (m) =>
+          isPublicMember(m) &&
+          !(m.kind === "field" && attributeFields.has(m.name)),
+      );
+
+      // Icon-name attributes get the built-in NYSDS icon set, so agents pick
+      // a name that renders.
+      const iconAttrs = iconAttributes(component);
+      const iconNames = getIconNames();
+      const icons =
+        iconAttrs.length > 0 && iconNames.length > 0
+          ? {
+              attributes: iconAttrs,
+              names: iconNames,
+              note: ICON_GUIDE_POINTER,
+            }
+          : undefined;
 
       const usage: Record<string, unknown> = {};
       if (framework === "react") {
@@ -131,6 +157,8 @@ export function registerComponentTools(server: McpServer): void {
           component.name,
           formControl,
         );
+      } else if (framework === "vue") {
+        usage.vue = buildVueUsageNotes(component.name, formControl);
       }
 
       return {
@@ -139,8 +167,10 @@ export function registerComponentTools(server: McpServer): void {
             type: "text",
             text: JSON.stringify(
               {
-                ...componentWithoutMembers,
+                ...rest,
+                members: publicMembers?.length ? publicMembers : undefined,
                 formControl,
+                icons,
                 examples:
                   includeExamples && examples && examples.length > 0
                     ? buildExampleSnippets(
@@ -150,7 +180,7 @@ export function registerComponentTools(server: McpServer): void {
                       )
                     : undefined,
                 usage: Object.keys(usage).length > 0 ? usage : undefined,
-                resourceUri: `nysds://component/${tagName}`,
+                resourceUri: `nysds://component/${component.tagName}`,
               },
               null,
               2,
