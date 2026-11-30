@@ -37,6 +37,7 @@ export const Basic: Story = {
     tooltip: "",
     inverted: false,
     errorMessage: "",
+    showError: false,
     width: "full",
   },
   argTypes: {
@@ -57,6 +58,7 @@ export const Basic: Story = {
         tooltip=${args.tooltip}
         ?inverted=${args.inverted}
         errorMessage=${args.errorMessage}
+        ?showError=${args.showError}
         width=${args.width}
       >
         <option value="bronx" label="The Bronx"></option>

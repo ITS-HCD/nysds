@@ -40,6 +40,7 @@ export const Basic: Story = {
     rows: 4,
     resize: "vertical",
     errorMessage: "",
+    showError: false,
     ariaLabel: "",
   },
   argTypes: {
@@ -64,6 +65,7 @@ export const Basic: Story = {
         rows=${args.rows}
         resize=${args.resize}
         errorMessage=${args.errorMessage}
+        ?showError=${args.showError}
         ariaLabel=${args.ariaLabel}
       ></nys-textarea>
     `;
