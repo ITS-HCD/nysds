@@ -36,10 +36,11 @@ export const Basic: Story = {
     disabled: false,
     required: false,
     optional: false,
-    errorMessage: "",
     dropzone: false,
     width: "full",
     inverted: false,
+    errorMessage: "",
+    showError: false,
   },
   argTypes: {
     width: { control: { type: "select" }, options: ["lg", "full"] },
@@ -56,10 +57,11 @@ export const Basic: Story = {
         ?disabled=${args.disabled}
         ?required=${args.required}
         ?optional=${args.optional}
-        errorMessage=${args.errorMessage}
         ?dropzone=${args.dropzone}
         width=${args.width}
         ?inverted=${args.inverted}
+        errorMessage=${args.errorMessage}
+        ?showError=${args.showError}
       ></nys-fileinput>
     `;
   },
