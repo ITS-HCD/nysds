@@ -40,7 +40,6 @@ export const Basic: Story = {
     dropzone: false,
     width: "full",
     inverted: false,
-    showError: false,
   },
   argTypes: {
     width: { control: { type: "select" }, options: ["lg", "full"] },
@@ -61,7 +60,6 @@ export const Basic: Story = {
         ?dropzone=${args.dropzone}
         width=${args.width}
         ?inverted=${args.inverted}
-        ?showError=${args.showError}
       ></nys-fileinput>
     `;
   },

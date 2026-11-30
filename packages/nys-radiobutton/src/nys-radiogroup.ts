@@ -172,9 +172,6 @@ export class NysRadiogroup extends NysFormControlElement {
   /** Shows "Optional" flag. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Error message text. Shown only when `showError` is true. */
-  @property({ type: String }) errorMessage = "";
-
   /** Visible label text for the group. */
   @property({ type: String }) label = "";
 
@@ -195,6 +192,16 @@ export class NysRadiogroup extends NysFormControlElement {
    * @default "md"
    */
   @property({ type: String, reflect: true }) size: "sm" | "md" = "md";
+
+  /** Error message text. Shown only when `showError` is true. */
+  @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   // Whether the "other" free-text field is in an error state. Internal
   // coordination state, not a consumer input.

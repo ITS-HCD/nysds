@@ -42,7 +42,6 @@ export const Basic: Story = {
     minDate: "",
     maxDate: "",
     inverted: false,
-    showError: false,
   },
   argTypes: {
     width: { control: { type: "select" }, options: ["md", "lg", "full"] },
@@ -67,7 +66,6 @@ export const Basic: Story = {
         minDate=${args.minDate}
         maxDate=${args.maxDate}
         ?inverted=${args.inverted}
-        ?showError=${args.showError}
       ></nys-datepicker>
     `;
   },

@@ -37,7 +37,6 @@ export const Basic: Story = {
     width: "full",
     inverted: false,
     errorMessage: "",
-    showError: false,
   },
   argTypes: {
     width: { control: { type: "select" }, options: ["md", "lg", "full"] },
@@ -56,7 +55,6 @@ export const Basic: Story = {
         width=${args.width}
         ?inverted=${args.inverted}
         errorMessage=${args.errorMessage}
-        ?showError=${args.showError}
       >
         <option value="apple">Apple</option>
         <option value="banana">Banana</option>

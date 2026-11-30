@@ -30,7 +30,6 @@ export const Basic: Story = {
     name: "",
     required: true,
     optional: false,
-    showError: false,
     errorMessage: "",
     label: "Select landmarks",
     description: "",
@@ -53,7 +52,6 @@ export const Basic: Story = {
         name=${args.name}
         ?required=${args.required}
         ?optional=${args.optional}
-        ?showError=${args.showError}
         errorMessage=${args.errorMessage}
         label=${args.label}
         description=${args.description}

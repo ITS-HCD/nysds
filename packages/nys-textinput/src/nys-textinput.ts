@@ -262,6 +262,13 @@ export class NysTextinput extends NysFormControlElement {
   /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
 
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
+
   @query("input") private _inputEl!: HTMLInputElement;
 
   @state() private showPassword = false;
@@ -271,22 +278,6 @@ export class NysTextinput extends NysFormControlElement {
   private _maskPatterns: Record<string, string> = {
     tel: "(___) ___-____",
   };
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
-  }
 
   /**
    * Lifecycle methods
@@ -402,18 +393,14 @@ export class NysTextinput extends NysFormControlElement {
     this.internalValidationMessage = message;
 
     if (message) {
-      this._setComponentError(true);
-      this._errorSetByComponent = true;
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         input,
       );
     } else {
-      if (this._errorSetByComponent) {
-        this._setComponentError(false);
-        this._errorSetByComponent = false;
-      }
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
@@ -464,7 +451,6 @@ export class NysTextinput extends NysFormControlElement {
     // Reset validation UI. Clears only the component's own validation text; a
     // consumer-supplied errorMessage is never overwritten.
     this.showError = false;
-    this._errorSetByComponent = false;
     this.internalValidationMessage = "";
     this.clearValidity();
 
@@ -484,18 +470,6 @@ export class NysTextinput extends NysFormControlElement {
    * Functions
    * --------------------------------------------------------------------------
    */
-
-  // Internal validation uses this instead of the showError setter,
-  // so a user-set showError is never overwritten.
-  private _setComponentError(show: boolean) {
-    if (show) {
-      if (this._showError) return;
-      this.showError = true;
-      this._errorSetByComponent = true;
-    } else if (this._errorSetByComponent) {
-      this.showError = false;
-    }
-  }
 
   // This helper function is called to perform the element's native validation.
   checkValidity(): boolean {

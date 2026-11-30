@@ -253,6 +253,13 @@ export class NysSelect extends NysFormControlElement {
   @property({ type: String }) errorMessage = "";
 
   /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
+
+  /**
    * Select width: `sm` (88px), `md` (200px), `lg` (384px), `full` (100%, default).
    * @default "full"
    */
@@ -263,22 +270,6 @@ export class NysSelect extends NysFormControlElement {
     | "full" = "full";
 
   private _hasUserInteracted = false; // need this flag for "eager mode"
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
-  }
 
   /**
    * Lifecycle methods
@@ -438,18 +429,14 @@ export class NysSelect extends NysFormControlElement {
     this.internalValidationMessage = message;
 
     if (message) {
-      this.showError = true;
-      this._errorSetByComponent = true;
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         select,
       );
     } else {
-      if (this._errorSetByComponent) {
-        this.showError = false;
-        this._errorSetByComponent = false;
-      }
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
@@ -477,7 +464,6 @@ export class NysSelect extends NysFormControlElement {
     // Reset validation UI. Clears only the component's own validation text;
     // a consumer-supplied errorMessage is never touched.
     this.showError = false;
-    this._errorSetByComponent = false;
     this.internalValidationMessage = "";
     this.clearValidity();
 
@@ -499,8 +485,7 @@ export class NysSelect extends NysFormControlElement {
     event.preventDefault();
     this._hasUserInteracted = true; // Start aggressive mode due to form submission
     this._validate();
-    this.showError = true;
-    this._errorSetByComponent = true;
+    this.setComponentError(true);
 
     const select = this.shadowRoot?.querySelector("select");
     if (select) {
@@ -539,10 +524,7 @@ export class NysSelect extends NysFormControlElement {
 
     // Clear error immediately if value is now valid
     if (this.required && this.value) {
-      if (this._errorSetByComponent) {
-        this.showError = false;
-        this._errorSetByComponent = false;
-      }
+      this.setComponentError(false);
       this.internalValidationMessage = "";
       this.clearValidity();
     }

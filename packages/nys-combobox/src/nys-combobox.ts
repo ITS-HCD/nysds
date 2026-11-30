@@ -292,6 +292,13 @@ export class NysCombobox extends NysFormControlElement {
   /** Error message text. Shown only when `showError` is true. Never overwritten by internal validation. */
   @property({ type: String }) errorMessage = "";
 
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
+
   @state() private _isOpen = false;
   @state() private _filterText = "";
   @state() private _highlightedIndex = -1;
@@ -307,22 +314,6 @@ export class NysCombobox extends NysFormControlElement {
   private _selectedLabel = "";
   private _defaultValue = "";
   private _hasResolvedSlottedValue = false;
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
-  }
 
   /**
    * Lifecycle methods
@@ -505,18 +496,14 @@ export class NysCombobox extends NysFormControlElement {
     this.internalValidationMessage = message;
 
     if (message) {
-      this.showError = true;
-      this._errorSetByComponent = true;
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         this._input,
       );
     } else {
-      if (this._errorSetByComponent) {
-        this.showError = false;
-        this._errorSetByComponent = false;
-      }
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
@@ -558,7 +545,6 @@ export class NysCombobox extends NysFormControlElement {
     // Reset validation UI. Clears only the component's own validation text;
     // a consumer-supplied errorMessage is never touched.
     this.showError = false;
-    this._errorSetByComponent = false;
     this.internalValidationMessage = "";
     this.clearValidity();
 

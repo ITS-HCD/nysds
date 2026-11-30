@@ -214,27 +214,17 @@ export class NysTextarea extends NysFormControlElement {
   /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
 
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
+
   /** Accessible label used only when no visible `label` is provided. */
   @property({ type: String }) ariaLabel = "";
 
   private _hasUserInteracted = false; // need this flag for "eager mode"
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  /** Shows error message when true. Set by validation or manually. */
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
-  }
 
   /**
    * Lifecycle methods
@@ -344,18 +334,14 @@ export class NysTextarea extends NysFormControlElement {
     this.internalValidationMessage = message;
 
     if (message) {
-      this.showError = true;
-      this._errorSetByComponent = true;
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         textarea,
       );
     } else {
-      if (this._errorSetByComponent) {
-        this.showError = false;
-        this._errorSetByComponent = false;
-      }
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
@@ -383,7 +369,6 @@ export class NysTextarea extends NysFormControlElement {
     // Reset validation UI. Clears only the component's own validation text;
     // a consumer-supplied errorMessage is never touched.
     this.showError = false;
-    this._errorSetByComponent = false;
     this.internalValidationMessage = "";
     this.clearValidity();
 

@@ -153,6 +153,13 @@ export class NysCheckbox extends NysFormControlElement {
   @property({ type: String }) errorMessage = "";
 
   /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
+
+  /**
    * Set by the parent `nys-checkboxgroup` (via property) when all checkboxes
    * in the group share a name, so the group owns the combined form value.
    * Internal coordination state. Do not set manually.
@@ -202,22 +209,6 @@ export class NysCheckbox extends NysFormControlElement {
   public async getInputElement(): Promise<HTMLInputElement | null> {
     await this.updateComplete; // Wait for the component to finish rendering
     return this.shadowRoot?.querySelector("input") || null;
-  }
-
-  /** Shows error message when true. Set by validation or manually. */
-  private _showError = false;
-  private _errorSetByComponent = false;
-
-  @property({ type: Boolean, reflect: true })
-  get showError(): boolean {
-    return this._showError;
-  }
-
-  set showError(value: boolean) {
-    const oldValue = this._showError;
-    this._showError = Boolean(value);
-    this._errorSetByComponent = false;
-    this.requestUpdate("showError", oldValue);
   }
 
   /**
@@ -342,7 +333,7 @@ export class NysCheckbox extends NysFormControlElement {
     if (!input) return;
 
     // Toggle the HTML <div> tag error message
-    this._setComponentError(!!message);
+    this.setComponentError(!!message);
     // Store component-owned validation text separately; a consumer-supplied
     // errorMessage always wins via resolvedErrorMessage() and is never
     // overwritten.
@@ -400,18 +391,6 @@ export class NysCheckbox extends NysFormControlElement {
    * --------------------------------------------------------------------------
    */
 
-  // Internal validation uses this instead of the showError setter,
-  // so a user-set showError is never overwritten.
-  private _setComponentError(show: boolean) {
-    if (show) {
-      if (this._showError) return;
-      this.showError = true;
-      this._errorSetByComponent = true;
-    } else if (this._errorSetByComponent) {
-      this.showError = false;
-    }
-  }
-
   // This helper function is called to perform the element's native validation.
   checkValidity(): boolean {
     // If the radiogroup is required but no radio is selected, return false.
@@ -427,7 +406,7 @@ export class NysCheckbox extends NysFormControlElement {
   private _handleInvalid(event: Event) {
     event.preventDefault();
 
-    this._setComponentError(true);
+    this.setComponentError(true);
     this._validate(); // Make sure validation message appears
 
     const input = this.shadowRoot?.querySelector("input");
