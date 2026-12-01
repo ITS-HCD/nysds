@@ -506,8 +506,8 @@ export class NysOnthispage extends NysElement {
   }
 
   /***
-   * Collects the headings, assigns ids where missing, and updates state if changed.
-   * Rebuilds the content in this function.
+   * This function rebuilds the nav contents to account for site changes.
+   * Essentially this function collects the headings, assigns ids where missing, and updates state if changed.
    */
   private _rebuild = () => {
     const scopeEl = this._getScope();
@@ -578,7 +578,7 @@ export class NysOnthispage extends NysElement {
       }
     }
 
-    // a short last section can never scroll up to the trigger line,
+    // Accounting for edge case: a short last section can never scroll up to the trigger line,
     // so at the bottom of the page the last heading counts as active.
     const atBottom =
       window.scrollY > 0 &&
