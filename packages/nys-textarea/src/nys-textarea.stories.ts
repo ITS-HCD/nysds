@@ -39,8 +39,8 @@ export const Basic: Story = {
     width: "full",
     rows: 4,
     resize: "vertical",
-    showError: false,
     errorMessage: "",
+    showError: false,
     ariaLabel: "",
   },
   argTypes: {
@@ -64,8 +64,8 @@ export const Basic: Story = {
         width=${args.width}
         rows=${args.rows}
         resize=${args.resize}
-        ?showError=${args.showError}
         errorMessage=${args.errorMessage}
+        ?showError=${args.showError}
         ariaLabel=${args.ariaLabel}
       ></nys-textarea>
     `;

@@ -84,11 +84,27 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean, reflect: true }) optional = false;
-  @property({ type: Boolean, reflect: true }) showError = false;
   @property({ type: String }) errorMessage = "";
   /** Accessible label used only when no visible `label` is provided. */
   @property({ type: String }) ariaLabel = "";
   @property({ type: String, reflect: true }) form: string | null = null;
+
+  /** Shows error message when true. Set by validation or manually. */
+  private _showError = false;
+  private _errorSetByComponent = false;
+
+  /** Shows error message when true. Set by validation or manually. */
+  @property({ type: Boolean, reflect: true })
+  get showError(): boolean {
+    return this._showError;
+  }
+
+  set showError(value: boolean) {
+    const oldValue = this._showError;
+    this._showError = Boolean(value);
+    this._errorSetByComponent = false;
+    this.requestUpdate("showError", oldValue);
+  }
   {{/if}}
 
   {{#if (ne formControl "none")}}
@@ -152,6 +168,18 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
     this._manageRequire();
   }
 
+  // Every internal validation check will never override
+  // a user-set `showError`. This function is needed to allow user's manual `showError` override.
+  private _setComponentError(show: boolean) {
+    if (show) {
+      if (this._showError) return; // already showing, keep current owner
+      this.showError = true;
+      this._errorSetByComponent = true;
+    } else if (this._errorSetByComponent) {
+      this.showError = false;
+    }
+  }
+
   private _manageRequire() {
     const input = this.shadowRoot?.querySelector("input");
     if (!input) return;
@@ -160,15 +188,23 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
     if (isInvalid) {
       this.setValidityFromState({ valueMissing: true }, message, input);
     } else {
+      this._setComponentError(false);
       this.clearValidity();
     }
   }
 
   private _handleInvalid = (event: Event) => {
     event.preventDefault();
+    this._setComponentError(true);
     this._manageRequire();
     this.shadowRoot?.querySelector("input")?.focus();
   };
+
+  public formResetCallback() {
+    this.showError = false; 
+    this.internalValidationMessage = "";
+    this.clearValidity();
+  }
   {{else}}
   /**
    * Lifecycle methods

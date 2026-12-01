@@ -6,10 +6,11 @@ import {
   dispatchNysEvent,
   dispatchNysFocusBlur,
 } from "@nysds/internals";
-// These internal elements are rendered inside this component's shadow DOM, so
-// they must be registered whenever nys-textarea is used. Importing them here
-// (intentional side effect) guarantees the visible label and error message —
-// which the accessible name/error association depends on — always render.
+/*
+ * These elements are used inside nys-textarea's shadow DOM, so they
+ * need to be registered whenever nys-textarea is used. The label and
+ * error message support accessibility.
+ */
 import "@nysds/nys-label";
 import "@nysds/nys-errormessage";
 // @ts-ignore: SCSS module imported via bundler as inline
@@ -210,11 +211,15 @@ export class NysTextarea extends NysFormControlElement {
   @property({ type: String, reflect: true }) resize: "vertical" | "none" =
     "vertical";
 
-  /** Shows error message when true. Set by validation or manually. */
-  @property({ type: Boolean, reflect: true }) showError = false;
-
   /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   /** Accessible label used only when no visible `label` is provided. */
   @property({ type: String }) ariaLabel = "";
@@ -324,19 +329,19 @@ export class NysTextarea extends NysFormControlElement {
     const textarea = this.shadowRoot?.querySelector("textarea");
     if (!textarea) return;
 
-    // Toggle the HTML <div> tag error message
-    this.showError = !!message;
     // Store the component's own validation text; a consumer-supplied
     // errorMessage always wins via resolvedErrorMessage().
     this.internalValidationMessage = message;
 
     if (message) {
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         textarea,
       );
     } else {
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
