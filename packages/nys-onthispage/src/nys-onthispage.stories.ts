@@ -285,6 +285,12 @@ export const ExcludeAHeading: Story = {
 
           <h2 data-nys-onthispage-ignore>Related links</h2>
           <p>This heading does not appear in the list.</p>
+
+          <div data-nys-onthispage-ignore>
+            <h2>You should not see this heading</h2>
+            <h2>Or this one</h2>
+            <h2>And this</h2>
+          </div>
         </main>
       </div>
     `;
@@ -307,6 +313,12 @@ export const ExcludeAHeading: Story = {
 
     <h2 data-nys-onthispage-ignore>Related links</h2>
     <p>This heading does not appear in the list.</p>
+
+    <div data-nys-onthispage-ignore>
+      <h2>You should not see this heading</h2>
+      <h2>Or this one</h2>
+      <h2>And this</h2>
+    </div>
   </main>
 </div>`,
         type: "auto",
