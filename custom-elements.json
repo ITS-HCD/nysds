@@ -8624,7 +8624,7 @@
                 "text": "string"
               },
               "privacy": "private",
-              "description": "Accessible name for the remove button scope to the field label provided by file input",
+              "description": "Accessible name for the remove button. Includes the field label from `nys-fileinput` when set.",
               "readonly": true
             },
             {
@@ -11401,7 +11401,7 @@
             },
             {
               "title": "Exclude a heading",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2 data-nys-onthispage-ignore>Related links</h2>\n<p>This heading does not appear in the list.</p>\n</main>\n</div>",
+              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2 data-nys-onthispage-ignore>Related links</h2>\n<p>This heading does not appear in the list.</p>\n\n<div data-nys-onthispage-ignore> \n<h2>You should not see this heading</h2>\n<h2>Or this one</h2>\n<h2>And this</h2>\n</div>\n</main>\n</div>",
               "lang": "html"
             },
             {
