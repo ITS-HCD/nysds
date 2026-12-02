@@ -479,3 +479,10 @@ export const DisabledOptions: Story = {
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};

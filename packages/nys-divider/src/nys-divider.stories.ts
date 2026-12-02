@@ -99,3 +99,10 @@ export const Subtle: Story = {
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};

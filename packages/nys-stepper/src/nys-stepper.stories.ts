@@ -209,3 +209,10 @@ export const ActionsSlot: Story = {
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};

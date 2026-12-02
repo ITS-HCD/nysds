@@ -673,3 +673,10 @@ console.log(\`Clicked "\${label}" (#\${id}, position \${index})\`);
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};

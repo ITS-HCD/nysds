@@ -207,3 +207,10 @@ heading. Keep it distinct from nys-unavfooter's ("New York State"). -->
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};
