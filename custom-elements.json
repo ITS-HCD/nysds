@@ -8624,7 +8624,7 @@
                 "text": "string"
               },
               "privacy": "private",
-              "description": "Accessible name for the remove button scope to the field label provided by file input",
+              "description": "Accessible name for the remove button. Includes the field label from `nys-fileinput` when set.",
               "readonly": true
             },
             {
@@ -18522,6 +18522,16 @@
             },
             {
               "kind": "field",
+              "name": "_translateDisclaimer",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "Active translation disclaimer HTML string (null when English or dismissed)."
+            },
+            {
+              "kind": "field",
               "name": "hideTranslate",
               "type": {
                 "text": "boolean"
@@ -19001,6 +19011,11 @@
               },
               "privacy": "private",
               "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "_renderTranslateDisclaimer",
+              "privacy": "private"
             }
           ],
           "events": [
