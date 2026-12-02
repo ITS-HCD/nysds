@@ -8624,7 +8624,7 @@
                 "text": "string"
               },
               "privacy": "private",
-              "description": "Accessible name for the remove button scope to the field label provided by file input",
+              "description": "Accessible name for the remove button. Includes the field label from `nys-fileinput` when set.",
               "readonly": true
             },
             {
