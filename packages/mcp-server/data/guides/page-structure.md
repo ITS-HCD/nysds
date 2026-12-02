@@ -144,6 +144,123 @@ For pages with a sidebar (like a stepper), use the grid system within `<main>`:
 </main>
 ```
 
+## Side Navigation (`nys-verticalnav`, `nys-onthispage`)
+- `nys-verticalnav`: links to other pages. Becomes an accordion below 1024px.
+- `nys-onthispage`: links to headings on the current page. Sticky at 480px and up.
+
+### Placement
+
+| Site | `nys-verticalnav` | `nys-onthispage` (desktop) |
+|---|---|---|
+| No vertical nav | — | Left |
+| Has vertical nav | Left | Right |
+| Has vertical nav, not shown on this page | — | Right |
+
+- `nys-verticalnav` is always on the left (vice versa for RTL languages).
+- `nys-onthispage` is on the left unless the site uses vertical nav. Then it is on the right on every page, including pages without the vertical nav.
+- Below 1024px, both stack above the main content: vertical nav, then on this page, then content. Don't hide them.
+
+### Layout rules
+- Use the grid: `nys-grid-container` > `nys-grid-row` > columns. Requires `nysds-full.min.css`. Columns stack below `nys-desktop` (1024px).
+- Put each side nav in its own `<aside>` before `<main>` in the HTML. Reading and tab order then match its position above the content on mobile and tablet.
+- Put the page `<h1>` above the grid so the side navs sit below it on mobile and tablet.
+- Add `nys-order-first` to each `<aside>` so the mobile order follows the HTML. Add `nys-desktop:nys-order-last` to the `nys-onthispage` `<aside>` to move it to the right on desktop.
+- Place `nys-onthispage` directly in the `<aside>`. A wrapper `<div>` breaks sticky. Don't add `position: sticky`.
+- `offset` sets the sticky top and scroll offset (default `80`). Raise it for a fixed header. `disableSticky` turns sticky off.
+- `nys-onthispage` tracks `h2` in `<main>` by default. Set `headingTracker` to `h3`–`h6` for another level. `h1` is never tracked. Use `scope` if headings are outside `<main>`.
+- Headings are skipped when hidden, empty, inside `nys-accordion`, or marked `data-nys-onthispage-ignore`. The attribute also works on a container and excludes every heading inside it.
+- `nys-onthispage` doesn't render with fewer than two headings. Keep the column anyway.
+- `nys-verticalnav` has no outer spacing. Pad its column.
+- Both render their own `<nav>`. Don't wrap them in another.
+
+### Vertical nav only
+ 
+```html
+<h1>Fishing Licenses</h1>
+ 
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <aside class="nys-desktop:nys-grid-col-auto nys-order-first">
+      <nys-verticalnav heading="Freshwater Fishing" headingLevel="h2">
+        <ul>
+          <li><a href="/fishing">Overview</a></li>
+          <li><a href="/fishing/licenses" aria-current="page">Licenses</a></li>
+          <li>
+            <nys-verticalnavgroup label="Regulations">
+              <ul>
+                <li><a href="/fishing/regulations/seasons">Seasons</a></li>
+                <li><a href="/fishing/regulations/limits">Size and Catch Limits</a></li>
+              </ul>
+            </nys-verticalnavgroup>
+          </li>
+        </ul>
+      </nys-verticalnav>
+    </aside>
+ 
+    <main id="main-content" class="nys-desktop:nys-grid-col-fill">
+      <p>Content...</p>
+    </main>
+  </div>
+</div>
+```
+ 
+### On this page only (no vertical nav on site)
+ 
+Left column on desktop, above the content on mobile.
+ 
+```html
+<h1>Apply for a Permit</h1>
+ 
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <aside class="nys-desktop:nys-grid-col-auto nys-order-first">
+      <nys-onthispage></nys-onthispage>
+    </aside>
+ 
+    <main id="main-content" class="nys-desktop:nys-grid-col-fill">
+      <h2>Eligibility</h2>
+      <h2>How to apply</h2>
+      <h2>What happens next</h2>
+    </main>
+  </div>
+</div>
+```
+ 
+### Vertical nav and on this page
+ 
+Vertical nav left, on this page right. On mobile, both stack above `<main>` in HTML order.
+ 
+```html
+<h1>Fishing Licenses</h1>
+ 
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <aside class="nys-desktop:nys-grid-col-2 nys-order-first">
+      <nys-verticalnav heading="Freshwater Fishing" headingLevel="h2">
+        <ul>
+          <li><a href="/fishing">Overview</a></li>
+          <li><a href="/fishing/licenses" aria-current="page">Licenses</a></li>
+          <li><a href="/fishing/places">Places to Fish</a></li>
+        </ul>
+      </nys-verticalnav>
+    </aside>
+ 
+    <aside class="nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last">
+      <nys-onthispage offset="24"></nys-onthispage>
+    </aside>
+ 
+    <main id="main-content" class="nys-desktop:nys-grid-col-fill">
+      <h2>Who needs a license</h2>
+      <h2>License types and fees</h2>
+      <h2>How to buy a license</h2>
+    </main>
+  </div>
+</div>
+```
+ 
+On a vertical nav site page that doesn't show the vertical nav, drop the first `<aside>`. Keep the classes on the `nys-onthispage` `<aside>` so it stays on the right.
+
+
 ## Accessibility Requirements
 
 1. **Skip Navigation**: `nys-skipnav` must be the first focusable element
@@ -151,6 +268,7 @@ For pages with a sidebar (like a stepper), use the grid system within `<main>`:
 3. **Footer Landmark**: Wrap footer components in `<footer>` element
 4. **Language**: Set `lang` attribute on `<html>` element
 5. **Page Title**: Include descriptive `<title>` with page name and agency
+6. **Side nav on mobile**: Keep `nys-verticalnav` and `nys-onthispage` visible, each in an `<aside>` before `<main>`
 
 ## Common Mistakes to Avoid
 
@@ -159,3 +277,11 @@ For pages with a sidebar (like a stepper), use the grid system within `<main>`:
 - Do not omit the `<main>` landmark element
 - Do not place `nys-backtotop` inside the `<footer>` element
 - Do not omit `<footer>` wrapper around footer components
+- Do not put `nys-verticalnav` on the right (unless the site is RTL)
+- Do not put `nys-onthispage` on the right unless the site uses vertical nav
+- Do not switch `nys-onthispage` sides between pages
+- Do not hide side navigation on mobile or tablet
+- Do not put the side nav `<aside>` elements after `<main>` in the HTML
+- Do not wrap `nys-onthispage` in a `<div>` or add `position: sticky`
+- Do not use `nys-onthispage` to link to other pages
+- Do not wrap either component in a `<nav>`
