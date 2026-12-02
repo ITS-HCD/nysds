@@ -248,10 +248,3 @@ Keep it distinct from nys-unavheader's ("New York State"). -->
     },
   },
 };
-
-export const Rtl: Story = {
-  ...Basic,
-  globals: {
-    addonRtl: "rtl",
-  },
-};

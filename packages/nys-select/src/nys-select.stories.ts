@@ -454,10 +454,3 @@ export const ErrorMessage: Story = {
     },
   },
 };
-
-export const Rtl: Story = {
-  ...Basic,
-  globals: {
-    addonRtl: "rtl",
-  },
-};

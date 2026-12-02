@@ -117,10 +117,3 @@ export const Inverted: Story = {
     },
   },
 };
-
-export const Rtl: Story = {
-  ...Basic,
-  globals: {
-    addonRtl: "rtl",
-  },
-};
