@@ -220,3 +220,10 @@ svg.setAttribute("fill", "currentColor");
     },
   },
 };
+
+export const Rtl: Story = {
+  ...RegisterAFontAwesomeLibraryWithACustomResolver,
+  globals: {
+    addonRtl: "rtl",
+  },
+};

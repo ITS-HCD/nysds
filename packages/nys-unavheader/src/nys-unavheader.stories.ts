@@ -200,3 +200,10 @@ const selectedLanguage = event.detail.language.label;
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};

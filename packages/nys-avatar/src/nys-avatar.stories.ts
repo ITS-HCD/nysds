@@ -199,3 +199,10 @@ export const LazyLoading: Story = {
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};

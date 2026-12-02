@@ -56,3 +56,10 @@ export const CustomTarget: Story = {
     },
   },
 };
+
+export const Rtl: Story = {
+  ...Basic,
+  globals: {
+    addonRtl: "rtl",
+  },
+};
