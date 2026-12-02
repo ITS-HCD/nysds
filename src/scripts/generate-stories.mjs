@@ -581,20 +581,6 @@ ${sourceCode}\`,
 };`;
 }
 
-/**
- * Builds an RTL variant of an existing story. Spreads the base story so args,
- * argTypes, render and docs source are inherited, then forces the RTL global.
- * Must be emitted after the base story (const ordering).
- */
-function buildRtlStory(baseStoryName, rtlStoryName) {
-  return `export const ${rtlStoryName}: Story = {
-  ...${baseStoryName},
-  globals: {
-    addonRtl: "rtl",
-  },
-};`;
-}
-
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -857,17 +843,6 @@ type Story = StoryObj;`;
       }
       return buildStaticStory(example, name);
     });
-
-    // RTL story (storybook-addon-rtl): reuses the first story (args, render,
-    // docs source) and pins the addon's global to "rtl". Note: setting globals
-    // at story level disables the toolbar toggle for this story, which is the
-    // intent here — the toolbar toggle still works on every other story.
-    const firstStoryName = [...usedNames][0];
-    let rtlName = "Rtl";
-    while (usedNames.has(rtlName)) rtlName += "Alt";
-    storyBlocks.push(
-      buildRtlStory(firstStoryName, rtlName),
-    );
 
     const output = [
       importsBlock,

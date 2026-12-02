@@ -517,10 +517,3 @@ export const SortableNumbers: Story = {
     },
   },
 };
-
-export const Rtl: Story = {
-  ...Basic,
-  globals: {
-    addonRtl: "rtl",
-  },
-};
