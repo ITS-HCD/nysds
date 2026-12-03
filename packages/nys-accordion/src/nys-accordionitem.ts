@@ -239,6 +239,7 @@ export class NysAccordionItem extends NysElement {
         <!-- Plain container on purpose: aria-expanded already conveys the
              state, so no region role or extra ARIA is needed. -->
         <div
+          id=${contentId}
           class="nys-accordionitem__content ${this.expanded
             ? "expanded"
             : "collapsed"}"
