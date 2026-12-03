@@ -3,7 +3,7 @@
  * NYSDS MCP Server Entry Point
  *
  * Starts the MCP server with stdio transport for local execution.
- * Run via: npx @nysds/mcp-server
+ * Run via: npx -y @nysds/mcp-server@latest
  */
 
 import { createServer } from "./server.js";
