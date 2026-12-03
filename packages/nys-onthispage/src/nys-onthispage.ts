@@ -61,10 +61,12 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *
  * @example Basic
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
- *   <nys-onthispage style="flex: 0 0 220px;"></nys-onthispage>
- *
- *   <main style="flex: 1; min-width: 0;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
+ *   <nys-onthispage></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *     <h1>Apply for a permit</h1>
  *     <p>Use this guide to find out if you qualify and how to apply.</p>
  *
@@ -88,6 +90,7 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <p>You may be contacted if additional information is needed.</p>
  *     <p>You will receive a notification when a decision has been made.</p>
  *   </main>
+ * </div>
  * </div>
  * ```
  *

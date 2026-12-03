@@ -8624,7 +8624,7 @@
                 "text": "string"
               },
               "privacy": "private",
-              "description": "Accessible name for the remove button scope to the field label provided by file input",
+              "description": "Accessible name for the remove button. Includes the field label from `nys-fileinput` when set.",
               "readonly": true
             },
             {
@@ -11381,7 +11381,7 @@
           "examples": [
             {
               "title": "Basic",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage style=\"flex: 0 0 220px;\"></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n<p>Use this guide to find out if you qualify and how to apply.</p>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n<p>Additional eligibility requirements may apply.</p>\n<p>Review the requirements before submitting your application.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n<p>Make sure all information is accurate before submitting.</p>\n<p>Keep a copy of your application for your records.</p>\n\n<h2>Required documents</h2>\n<p>Bring a valid proof of identity, proof of address, and any other supporting documentation.</p>\n<p>Additional documents may be requested during review.</p>\n<p>Ensure your documents are current and legible.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n<p>You may be contacted if additional information is needed.</p>\n<p>You will receive a notification when a decision has been made.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n<p>Use this guide to find out if you qualify and how to apply.</p>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n<p>Additional eligibility requirements may apply.</p>\n<p>Review the requirements before submitting your application.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n<p>Make sure all information is accurate before submitting.</p>\n<p>Keep a copy of your application for your records.</p>\n\n<h2>Required documents</h2>\n<p>Bring a valid proof of identity, proof of address, and any other supporting documentation.</p>\n<p>Additional documents may be requested during review.</p>\n<p>Ensure your documents are current and legible.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n<p>You may be contacted if additional information is needed.</p>\n<p>You will receive a notification when a decision has been made.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
