@@ -323,19 +323,6 @@
               "privacy": "private"
             },
             {
-              "kind": "method",
-              "name": "_handleKeydown",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
-            },
-            {
               "kind": "field",
               "name": "_contentContainer",
               "type": {
