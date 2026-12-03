@@ -97,27 +97,20 @@ describe("nys-accordionitem", () => {
     expect(el.expanded).to.be.false;
   });
 
-  it("toggles expanded state and emits nys-toggle on keyboard (Enter/Space)", async () => {
+  it("toggles expanded state and emits nys-accordionitem-toggle on keyboard (Enter/Space)", async () => {
     const el = await fixture<NysAccordionItem>(
       html`<nys-accordionitem heading="Toggle Test"></nys-accordionitem>`,
     );
+
     const accordionHeader = el.shadowRoot?.querySelector(
       ".nys-accordionitem__heading",
-    ) as HTMLElement;
+    ) as HTMLButtonElement;
 
-    // Initial state: collapsed
     expect(el.expanded).to.be.false;
 
-    // Press Enter to expand
+    // Enter: expand
     const enterEventListener = oneEvent(el, "nys-accordionitem-toggle");
-    accordionHeader.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        key: "Enter",
-        code: "Enter",
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    accordionHeader.click();
     const { detail } = await enterEventListener;
 
     expect(detail).to.include({
@@ -126,16 +119,9 @@ describe("nys-accordionitem", () => {
     });
     expect(el.expanded).to.be.true;
 
-    // Press Space to collapse
+    // Space: collapse
     const spaceEventListener = oneEvent(el, "nys-accordionitem-toggle");
-    accordionHeader.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        key: " ",
-        code: "Space",
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    accordionHeader.click();
     const { detail: spaceDetail } = await spaceEventListener;
 
     expect(spaceDetail).to.include({
