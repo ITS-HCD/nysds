@@ -130,7 +130,7 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  * <div class="nys-grid-container">
  * <div class="nys-grid-row nys-grid-gap">
  * <div class="nys-desktop:nys-grid-col-3">
-*   <nys-onthispage
+ *   <nys-onthispage
  *     heading="In this guide"
  *   ></nys-onthispage>
  * </div>
