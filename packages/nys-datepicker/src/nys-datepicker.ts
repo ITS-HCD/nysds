@@ -6,12 +6,13 @@ import {
   dispatchNysEvent,
   dispatchNysFocusBlur,
 } from "@nysds/internals";
-// These internal elements are rendered inside this component's shadow DOM, so
-// they must be registered whenever nys-datepicker is used. Importing them here
-// (intentional side effect) guarantees the visible label and error message —
-// which the accessible name/error association depends on — always render.
-// nys-icon renders the calendar trigger and nav arrows; nys-button renders
-// the "Today"/"Clear" calendar-popup actions.
+/*
+ * These elements are used inside nys-datepicker's shadow DOM, so they
+ * need to be registered whenever nys-datepicker is used. The label and
+ * error message support accessibility, nys-icon renders the calendar
+ * trigger and navigation arrows, and nys-button provides the "Today"
+ * and "Clear" actions.
+ */
 import "@nysds/nys-label";
 import "@nysds/nys-errormessage";
 import "@nysds/nys-icon";
@@ -200,12 +201,6 @@ export class NysDatepicker extends NysFormControlElement {
   /** Show "Optional" flag. Use when most fields are required. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Show error state. */
-  @property({ type: Boolean, reflect: true }) showError = false;
-
-  /** Error message text. */
-  @property({ type: String }) errorMessage = "";
-
   /** Form `id` to associate with when input is outside form. */
   @property({ type: String, reflect: true }) form: string | null = null;
 
@@ -233,6 +228,16 @@ export class NysDatepicker extends NysFormControlElement {
   /** Dark background mode. */
   @property({ type: Boolean, reflect: true }) inverted = false;
 
+  /** Error message text. */
+  @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
+
   /** Selected date. Accepts Date object or ISO string (YYYY-MM-DD). */
   @property({
     type: Object,
@@ -251,11 +256,13 @@ export class NysDatepicker extends NysFormControlElement {
   @state() private datepickerIsOpen = false;
 
   private readonly DATEPICKER_GAP = 4;
-  // private _calendarResizeObserver: ResizeObserver | null = null;
   private _hasUserInteracted = false; // need this flag for "eager mode"
-  // True when the user edited the value (typing) since the last committed
-  // nys-change; lets blur commit typed dates exactly once. Never set by
-  // programmatic `value` writes.
+
+  /**
+   * Set when the user types a new date.
+   * On blur, fires nys-change once, then resets.
+   * Setting `value` in code does not set it.
+   */
   private _dirtySinceCommit = false;
 
   /**
@@ -479,22 +486,19 @@ export class NysDatepicker extends NysFormControlElement {
     const input = this.shadowRoot?.querySelector("input");
     if (!input) return;
 
-    // Keep a manually-forced error visible when validation passes.
-    if (!message && this.showError && this.errorMessage?.trim()) return;
-
-    // Toggle the HTML <div> tag error message
-    this.showError = !!message;
     // Store the component's own validation text; a consumer-supplied
     // errorMessage always wins via resolvedErrorMessage().
     this.internalValidationMessage = message;
 
     if (message) {
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         input,
       );
     } else {
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
@@ -527,6 +531,21 @@ export class NysDatepicker extends NysFormControlElement {
         innerInput.focus();
       }
     }
+  }
+
+  public formResetCallback() {
+    this.value = undefined;
+    this.setFormValue("");
+
+    const input = this.shadowRoot?.querySelector("input");
+    if (input) input.value = "";
+
+    this._dirtySinceCommit = false;
+    this.showError = false;
+    this.internalValidationMessage = "";
+    this.clearValidity();
+
+    this.requestUpdate();
   }
 
   /**

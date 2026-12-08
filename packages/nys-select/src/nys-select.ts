@@ -7,11 +7,12 @@ import {
   dispatchNysFocusBlur,
 } from "@nysds/internals";
 import { NysOption } from "./nys-option";
-// These internal elements are rendered inside this component's shadow DOM, so
-// they must be registered whenever nys-select is used. Importing them here
-// (intentional side effect) guarantees the visible label and error message —
-// which the accessible name/error association depends on — always render.
-// nys-icon renders the chevron-down indicator.
+/*
+ * These elements are rendered inside nys-select's shadow DOM, so they need
+ * to be registered whenever nys-select is used. Importing them here ensures
+ * the label and error message render correctly for accessibility, and
+ * nys-icon provides the dropdown chevron.
+ */
 import "@nysds/nys-label";
 import "@nysds/nys-errormessage";
 import "@nysds/nys-icon";
@@ -248,11 +249,15 @@ export class NysSelect extends NysFormControlElement {
   /** Adjusts colors for dark backgrounds. */
   @property({ type: Boolean, reflect: true }) inverted = false;
 
-  /** Shows error message when true. Set by validation or manually. */
-  @property({ type: Boolean, reflect: true }) showError = false;
-
   /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   /**
    * Select width: `sm` (88px), `md` (200px), `lg` (384px), `full` (100%, default).
@@ -419,19 +424,19 @@ export class NysSelect extends NysFormControlElement {
     const select = this.shadowRoot?.querySelector("select");
     if (!select) return;
 
-    // Toggle the HTML <div> tag error message
-    this.showError = !!message;
     // Store the component's own validation text; a consumer-supplied
     // errorMessage always wins via resolvedErrorMessage().
     this.internalValidationMessage = message;
 
     if (message) {
+      this.setComponentError(true);
       this.setValidityFromState(
         { customError: true },
         this.resolvedErrorMessage(),
         select,
       );
     } else {
+      this.setComponentError(false);
       this.clearValidity();
     }
   }
@@ -480,7 +485,7 @@ export class NysSelect extends NysFormControlElement {
     event.preventDefault();
     this._hasUserInteracted = true; // Start aggressive mode due to form submission
     this._validate();
-    this.showError = true;
+    this.setComponentError(true);
 
     const select = this.shadowRoot?.querySelector("select");
     if (select) {
@@ -519,7 +524,7 @@ export class NysSelect extends NysFormControlElement {
 
     // Clear error immediately if value is now valid
     if (this.required && this.value) {
-      this.showError = false;
+      this.setComponentError(false);
       this.internalValidationMessage = "";
       this.clearValidity();
     }

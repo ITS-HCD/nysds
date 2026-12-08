@@ -10,32 +10,56 @@ import type { FormValue } from "./types";
 export declare class FormControlInterface extends ReflectsAriaInterface {
   /** Form-associated custom element opt-in. */
   static formAssociated: boolean;
+
   /** Push the current value into the owning form. */
   protected setFormValue(value: FormValue): void;
+
   /** Map a set of validity flags to `setValidity` + host `aria-invalid`. */
   protected setValidityFromState(
     flags: ValidityStateFlags,
     message?: string,
     anchor?: HTMLElement,
   ): void;
+
   /** Clear validity and reset `aria-invalid`. */
   protected clearValidity(): void;
+
   /**
    * Consumer-supplied error message. Concrete form controls declare this as a
    * public reactive `@property`; the mixin declares only the type so
    * {@link resolvedErrorMessage} can read it. The mixin never writes it.
    */
   errorMessage?: string;
+
   /**
    * Component-owned validation text. Store validation output here instead of
    * overwriting `errorMessage`. Assigning a new value schedules a re-render.
    */
   protected internalValidationMessage: string;
+
   /**
    * The error text to render: a consumer-supplied `errorMessage` always wins;
    * the component's own validation text fills in otherwise.
    */
   protected resolvedErrorMessage(): string;
+  /** Shows error message when true. Set by validation or manually. */
+  showError: boolean;
+
+  /** True only when the component itself turned `showError` on. */
+  protected readonly componentErrorShowing: boolean;
+
+  /**
+   * The error text to render: a consumer-supplied `errorMessage` always wins;
+   * the component's own validation text fills in otherwise.
+   */
+  protected resolvedErrorMessage(): string;
+
+  /**
+   * Form-related component has internal validation, which sets this flag as true instead of the `showError` setter.
+   * This ensure the user-set `showError` as never overwritten.
+   */
+  protected setComponentError(show: boolean): void;
+
   checkValidity(): boolean;
   reportValidity(): boolean;
   formResetCallback(): void;
@@ -65,6 +89,9 @@ export const FormControlMixin = <T extends Constructor<LitElement>>(
 
     private __internalValidationMessage = "";
 
+    private _showError = false;
+    private _errorSetByComponent = false;
+
     protected get internalValidationMessage(): string {
       return this.__internalValidationMessage;
     }
@@ -77,6 +104,33 @@ export const FormControlMixin = <T extends Constructor<LitElement>>(
 
     protected resolvedErrorMessage(): string {
       return this.errorMessage || this.internalValidationMessage;
+    }
+    /** Shows error message when true. Set by validation or manually. */
+    get showError(): boolean {
+      return this._showError;
+    }
+
+    set showError(value: boolean) {
+      const oldValue = this._showError;
+      this._showError = Boolean(value);
+      this._errorSetByComponent = false;
+      this.requestUpdate("showError", oldValue);
+    }
+
+    protected get componentErrorShowing(): boolean {
+      return this._showError && this._errorSetByComponent;
+    }
+
+    // Internal validation uses this instead of the showError setter,
+    // so a user-set showError is never overwritten.
+    protected setComponentError(show: boolean): void {
+      if (show) {
+        if (this._showError) return;
+        this.showError = true;
+        this._errorSetByComponent = true;
+      } else if (this._errorSetByComponent) {
+        this.showError = false;
+      }
     }
 
     protected setFormValue(value: FormValue): void {
@@ -113,6 +167,7 @@ export const FormControlMixin = <T extends Constructor<LitElement>>(
     }
 
     formResetCallback(): void {
+      this.showError = false;
       this.internalValidationMessage = "";
       this.clearValidity();
     }

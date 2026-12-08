@@ -7,11 +7,12 @@ import {
   dispatchNysFocusBlur,
 } from "@nysds/internals";
 import type { NysRadiobutton } from "./nys-radiobutton";
-// These internal elements are rendered inside this component's shadow DOM, so
-// they must be registered whenever nys-radiogroup is used. Importing them here
-// (intentional side effect) guarantees the visible label and error message —
-// which the accessible name/error association depends on — always render.
-// nys-textinput renders the "other" free-text field for a checked "other" radio.
+/*
+ * These elements are used inside nys-radiogroup's shadow DOM, so they
+ * need to be registered whenever nys-radiogroup is used. The label and
+ * error message support accessibility, and nys-textinput provides the
+ * "other" text field when that option is selected.
+ */
 import "@nysds/nys-label";
 import "@nysds/nys-errormessage";
 import "@nysds/nys-textinput";
@@ -181,12 +182,6 @@ export class NysRadiogroup extends NysFormControlElement {
   /** Shows "Optional" flag. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Shows error message when true. */
-  @property({ type: Boolean, reflect: true }) showError = false;
-
-  /** Error message text. Shown only when `showError` is true. */
-  @property({ type: String }) errorMessage = "";
-
   /** Visible label text for the group. */
   @property({ type: String }) label = "";
 
@@ -207,6 +202,16 @@ export class NysRadiogroup extends NysFormControlElement {
    * @default "md"
    */
   @property({ type: String, reflect: true }) size: "sm" | "md" = "md";
+
+  /** Error message text. Shown only when `showError` is true. */
+  @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   // Whether the "other" free-text field is in an error state. Internal
   // coordination state, not a consumer input.
@@ -310,7 +315,7 @@ export class NysRadiogroup extends NysFormControlElement {
   willUpdate(changedProperties: Map<string | symbol, unknown>) {
     if (
       (changedProperties.has("required") || changedProperties.has("value")) &&
-      !this.showError &&
+      !this.componentErrorShowing &&
       this.querySelector("nys-radiobutton")
     ) {
       this.internalValidationMessage =
@@ -320,7 +325,7 @@ export class NysRadiogroup extends NysFormControlElement {
 
   updated(changedProperties: Map<string | symbol, unknown>) {
     if (changedProperties.has("required") || changedProperties.has("value")) {
-      if (!this.showError) {
+      if (!this.componentErrorShowing) {
         this._manageRequire();
       }
     }
@@ -399,7 +404,7 @@ export class NysRadiogroup extends NysFormControlElement {
           shadowInput ?? firstRadio, // pass the custom element, not shadow input
         );
       } else {
-        this.showError = false;
+        this.setComponentError(false);
         this.internalValidationMessage = "";
         this.clearValidity();
       }
@@ -411,68 +416,10 @@ export class NysRadiogroup extends NysFormControlElement {
   // internals validity is kept current by _manageRequire and
   // _validateOtherAndEmitError.
 
-  // Core Keyboard & Click Logic
   private _getAllRadios() {
     return Array.from(
       this.querySelectorAll("nys-radiobutton"),
     ) as NysRadiobutton[];
-  }
-
-  // Arrow / Space / Enter navigation at group level
-  private async _handleKeyDown(event: KeyboardEvent) {
-    const keys = [
-      "ArrowUp",
-      "ArrowDown",
-      "ArrowLeft",
-      "ArrowRight",
-      " ",
-      "Enter",
-    ];
-
-    if (!keys.includes(event.key)) return;
-    // Prevent arrow left/right from switching to next radiobutton when focus is within "other" textinput
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      const inTextInput = event
-        .composedPath()
-        .some((el) => (el as HTMLElement).tagName === "NYS-TEXTINPUT");
-      if (inTextInput) return;
-    }
-
-    event.preventDefault();
-
-    const radioBtns = this._getAllRadios().filter((radio) => !radio.disabled);
-    const focusedInput = event.target as HTMLElement;
-    const currentRadio =
-      radioBtns.find(
-        (radio) =>
-          this.shadowRoot?.querySelector(`#input-${radio.id}`) === focusedInput,
-      ) ||
-      radioBtns.find((radio) => radio.checked) ||
-      radioBtns[0];
-
-    let increment = 0;
-    if (["ArrowUp", "ArrowLeft"].includes(event.key)) {
-      increment = -1;
-    } else if (["ArrowDown", "ArrowRight"].includes(event.key)) {
-      increment = 1;
-    }
-
-    let index = radioBtns.indexOf(currentRadio) + increment;
-
-    // Handles the wrap around ends if user is at first or last radiobutton
-    if (index < 0) {
-      index = radioBtns.length - 1;
-    }
-    if (index >= radioBtns.length) {
-      index = 0;
-    }
-
-    const target = radioBtns[index];
-
-    this._selectRadio(target);
-    await this.updateComplete;
-    this._updateGroupTabIndex();
-    this.shadowRoot?.querySelector<HTMLElement>(`#input-${target.id}`)?.focus();
   }
 
   private _updateGroupTabIndex() {
@@ -567,7 +514,7 @@ export class NysRadiogroup extends NysFormControlElement {
     this.setFormValue(radiobtn.value);
     this.internalValidationMessage = "";
     this.clearValidity();
-    this.showError = false;
+    this.setComponentError(false);
 
     this._updateGroupTabIndex();
     this.requestUpdate();
@@ -624,7 +571,7 @@ export class NysRadiogroup extends NysFormControlElement {
     const otherRadio = radios.find((radio) => radio.other && radio.checked);
 
     if (otherRadio && otherRadio.value.trim() === "") {
-      this.showError = true;
+      this.setComponentError(true);
       this._hasUserInteracted = true;
       this._validateOtherAndEmitError(otherRadio);
 
@@ -639,7 +586,7 @@ export class NysRadiogroup extends NysFormControlElement {
     }
 
     // Check if the radio group is invalid and set `showError` accordingly
-    this.showError = true;
+    this.setComponentError(true);
     await this._manageRequire(); // Refresh validation message
 
     const firstEnabledRadio = this._getAllRadios().find(
@@ -688,6 +635,63 @@ export class NysRadiogroup extends NysFormControlElement {
     }
   }
 
+  // Arrow / Space / Enter navigation at group level
+  private async _handleKeyDown(event: KeyboardEvent) {
+    const keys = [
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      " ",
+      "Enter",
+    ];
+
+    if (!keys.includes(event.key)) return;
+    // Prevent arrow left/right from switching to next radiobutton when focus is within "other" textinput
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const inTextInput = event
+        .composedPath()
+        .some((el) => (el as HTMLElement).tagName === "NYS-TEXTINPUT");
+      if (inTextInput) return;
+    }
+
+    event.preventDefault();
+
+    const radioBtns = this._getAllRadios().filter((radio) => !radio.disabled);
+    const focusedInput = event.target as HTMLElement;
+    const currentRadio =
+      radioBtns.find(
+        (radio) =>
+          this.shadowRoot?.querySelector(`#input-${radio.id}`) === focusedInput,
+      ) ||
+      radioBtns.find((radio) => radio.checked) ||
+      radioBtns[0];
+
+    let increment = 0;
+    if (["ArrowUp", "ArrowLeft"].includes(event.key)) {
+      increment = -1;
+    } else if (["ArrowDown", "ArrowRight"].includes(event.key)) {
+      increment = 1;
+    }
+
+    let index = radioBtns.indexOf(currentRadio) + increment;
+
+    // Handles the wrap around ends if user is at first or last radiobutton
+    if (index < 0) {
+      index = radioBtns.length - 1;
+    }
+    if (index >= radioBtns.length) {
+      index = 0;
+    }
+
+    const target = radioBtns[index];
+
+    this._selectRadio(target);
+    await this.updateComplete;
+    this._updateGroupTabIndex();
+    this.shadowRoot?.querySelector<HTMLElement>(`#input-${target.id}`)?.focus();
+  }
+
   private _handleTextInput(radiobtn: NysRadiobutton, event: Event) {
     const input = event.target as HTMLInputElement;
     radiobtn.value = input.value;
@@ -733,11 +737,11 @@ export class NysRadiogroup extends NysFormControlElement {
         this.resolvedErrorMessage(),
         shadowInput ?? (radiobtn as HTMLElement),
       );
-      this.showError = true;
+      this.setComponentError(true);
     } else {
       this.internalValidationMessage = "";
       this.clearValidity();
-      this.showError = false;
+      this.setComponentError(false);
     }
   }
 
