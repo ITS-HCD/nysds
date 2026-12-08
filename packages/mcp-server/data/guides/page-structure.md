@@ -161,11 +161,10 @@ For pages with a sidebar (like a stepper), use the grid system within `<main>`:
 - Below 1024px, both stack above the main content: vertical nav, then on this page, then content. Don't hide them.
 
 ### Layout rules
-- Use the grid: `nys-grid-container` > `nys-grid-row` > columns. Requires `nysds-full.min.css`. Columns stack below `nys-desktop` (1024px).
+- Use the grid: `nys-grid-container` > `nys-grid-row` > nys-grid-col-{N}. Requires `nysds-full.min.css`.
 - Put each side nav in its own `<aside>` before `<main>` in the HTML. Reading and tab order then match its position above the content on mobile and tablet.
-- Put the page `<h1>` above the grid so the side navs sit below it on mobile and tablet.
 - Add `nys-order-first` to each `<aside>` so the mobile order follows the HTML. Add `nys-desktop:nys-order-last` to the `nys-onthispage` `<aside>` to move it to the right on desktop.
-- Place `nys-onthispage` directly in the `<aside>`. A wrapper `<div>` breaks sticky. Don't add `position: sticky`.
+- Place `nys-onthispage` directly in the `<aside>`. A wrapper `<div>` breaks sticky. **Don't add `position: sticky`**.
 - `offset` sets the sticky top and scroll offset (default `80`). Raise it for a fixed header. `disableSticky` turns sticky off.
 - `nys-onthispage` tracks `h2` in `<main>` by default. Set `headingTracker` to `h3`–`h6` for another level. `h1` is never tracked. Use `scope` if headings are outside `<main>`.
 - Headings are skipped when hidden, empty, inside `nys-accordion`, or marked `data-nys-onthispage-ignore`. The attribute also works on a container and excludes every heading inside it.
