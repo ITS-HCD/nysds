@@ -126,40 +126,45 @@ export const Basic: Story = {
 export const TurnOffSticky: Story = {
   render: () => {
     return html`
-      <div style="display: flex; gap: 2rem; align-items: flex-start">
-        <nys-onthispage disableSticky offset="24"></nys-onthispage>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage disableSticky offset="24"></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9">
+            <h1>Apply for a permit</h1>
+            <p>Use this guide to find out if you qualify and how to apply.</p>
 
-        <main style="flex: 1; min-width: 0">
-          <h1>Apply for a permit</h1>
-          <p>Use this guide to find out if you qualify and how to apply.</p>
+            <h2>Eligibility</h2>
+            <p>You must be a New York State resident aged 18 or older.</p>
+            <p style="min-height: 60vh">
+              Review the requirements before submitting your application.
+            </p>
 
-          <h2>Eligibility</h2>
-          <p>You must be a New York State resident aged 18 or older.</p>
-          <p style="min-height: 60vh">
-            Review the requirements before submitting your application.
-          </p>
+            <h2>How to apply</h2>
+            <p>
+              Complete the online form and upload your supporting documents.
+            </p>
+            <p style="min-height: 60vh">
+              Keep a copy of your application for your records.
+            </p>
 
-          <h2>How to apply</h2>
-          <p>Complete the online form and upload your supporting documents.</p>
-          <p style="min-height: 60vh">
-            Keep a copy of your application for your records.
-          </p>
+            <h2>Required documents</h2>
+            <p>
+              Bring a valid proof of identity, proof of address, and any other
+              supporting documentation.
+            </p>
+            <p style="min-height: 60vh">
+              Ensure your documents are current and legible.
+            </p>
 
-          <h2>Required documents</h2>
-          <p>
-            Bring a valid proof of identity, proof of address, and any other
-            supporting documentation.
-          </p>
-          <p style="min-height: 60vh">
-            Ensure your documents are current and legible.
-          </p>
-
-          <h2>What happens next</h2>
-          <p>We review applications within 10 business days.</p>
-          <p style="min-height: 60vh">
-            You will receive a notification when a decision has been made.
-          </p>
-        </main>
+            <h2>What happens next</h2>
+            <p>We review applications within 10 business days.</p>
+            <p style="min-height: 60vh">
+              You will receive a notification when a decision has been made.
+            </p>
+          </main>
+        </div>
       </div>
     `;
   },
@@ -167,31 +172,34 @@ export const TurnOffSticky: Story = {
     docs: {
       source: {
         code: `
-<div style="display: flex; gap: 2rem; align-items: flex-start">
-  <nys-onthispage disableSticky offset="24"></nys-onthispage>
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <div class="nys-desktop:nys-grid-col-3">
+      <nys-onthispage disableSticky offset="24"></nys-onthispage>
+    </div>
+    <main class="nys-desktop:nys-grid-col-9">
+      <h1>Apply for a permit</h1>
+      <p>Use this guide to find out if you qualify and how to apply.</p>
 
-  <main style="flex: 1; min-width: 0">
-    <h1>Apply for a permit</h1>
-    <p>Use this guide to find out if you qualify and how to apply.</p>
+      <h2>Eligibility</h2>
+      <p>You must be a New York State resident aged 18 or older.</p>
+      <p style="min-height: 60vh">Review the requirements before submitting your application.</p>
 
-    <h2>Eligibility</h2>
-    <p>You must be a New York State resident aged 18 or older.</p>
-    <p style="min-height: 60vh">Review the requirements before submitting your application.</p>
+      <h2>How to apply</h2>
+      <p>Complete the online form and upload your supporting documents.</p>
+      <p style="min-height: 60vh">Keep a copy of your application for your records.</p>
 
-    <h2>How to apply</h2>
-    <p>Complete the online form and upload your supporting documents.</p>
-    <p style="min-height: 60vh">Keep a copy of your application for your records.</p>
+      <h2>Required documents</h2>
+      <p>
+        Bring a valid proof of identity, proof of address, and any other supporting documentation.
+      </p>
+      <p style="min-height: 60vh">Ensure your documents are current and legible.</p>
 
-    <h2>Required documents</h2>
-    <p>
-      Bring a valid proof of identity, proof of address, and any other supporting documentation.
-    </p>
-    <p style="min-height: 60vh">Ensure your documents are current and legible.</p>
-
-    <h2>What happens next</h2>
-    <p>We review applications within 10 business days.</p>
-    <p style="min-height: 60vh">You will receive a notification when a decision has been made.</p>
-  </main>
+      <h2>What happens next</h2>
+      <p>We review applications within 10 business days.</p>
+      <p style="min-height: 60vh">You will receive a notification when a decision has been made.</p>
+    </main>
+  </div>
 </div>`,
         type: "auto",
       },
@@ -202,21 +210,26 @@ export const TurnOffSticky: Story = {
 export const CustomHeading: Story = {
   render: () => {
     return html`
-      <div style="display: flex; gap: 2rem; align-items: flex-start">
-        <nys-onthispage heading="In this guide"></nys-onthispage>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage heading="In this guide"></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9">
+            <h1>Apply for a permit</h1>
 
-        <main style="flex: 1; min-width: 0">
-          <h1>Apply for a permit</h1>
+            <h2>Eligibility</h2>
+            <p>You must be a New York State resident aged 18 or older.</p>
 
-          <h2>Eligibility</h2>
-          <p>You must be a New York State resident aged 18 or older.</p>
+            <h2>How to apply</h2>
+            <p>
+              Complete the online form and upload your supporting documents.
+            </p>
 
-          <h2>How to apply</h2>
-          <p>Complete the online form and upload your supporting documents.</p>
-
-          <h2>What happens next</h2>
-          <p>We review applications within 10 business days.</p>
-        </main>
+            <h2>What happens next</h2>
+            <p>We review applications within 10 business days.</p>
+          </main>
+        </div>
       </div>
     `;
   },
@@ -224,21 +237,24 @@ export const CustomHeading: Story = {
     docs: {
       source: {
         code: `
-<div style="display: flex; gap: 2rem; align-items: flex-start">
-  <nys-onthispage heading="In this guide"></nys-onthispage>
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <div class="nys-desktop:nys-grid-col-3">
+      <nys-onthispage heading="In this guide"></nys-onthispage>
+    </div>
+    <main class="nys-desktop:nys-grid-col-9">
+      <h1>Apply for a permit</h1>
 
-  <main style="flex: 1; min-width: 0">
-    <h1>Apply for a permit</h1>
+      <h2>Eligibility</h2>
+      <p>You must be a New York State resident aged 18 or older.</p>
 
-    <h2>Eligibility</h2>
-    <p>You must be a New York State resident aged 18 or older.</p>
+      <h2>How to apply</h2>
+      <p>Complete the online form and upload your supporting documents.</p>
 
-    <h2>How to apply</h2>
-    <p>Complete the online form and upload your supporting documents.</p>
-
-    <h2>What happens next</h2>
-    <p>We review applications within 10 business days.</p>
-  </main>
+      <h2>What happens next</h2>
+      <p>We review applications within 10 business days.</p>
+    </main>
+  </div>
 </div>`,
         type: "auto",
       },
@@ -249,28 +265,38 @@ export const CustomHeading: Story = {
 export const TrackADifferentHeadingLevel: Story = {
   render: () => {
     return html`
-      <nys-onthispage headingTracker="h3" scope="#guide"></nys-onthispage>
-
-      <article id="guide">
-        <h1>Part 1 (h1 tag)</h1>
-        <h2>Part 2 (h2 tag)</h2>
-        <h3>Eligibility (h3 tag)</h3>
-        <h3>How to apply (h3 tag)</h3>
-      </article>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage headingTracker="h3" scope="#guide"></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9" id="guide">
+            <h1>Part 1 (h1 tag)</h1>
+            <h2>Part 2 (h2 tag)</h2>
+            <h3>Eligibility (h3 tag)</h3>
+            <h3>How to apply (h3 tag)</h3>
+          </main>
+        </div>
+      </div>
     `;
   },
   parameters: {
     docs: {
       source: {
         code: `
-<nys-onthispage headingTracker="h3" scope="#guide"></nys-onthispage>
-
-<article id="guide">
-  <h1>Part 1 (h1 tag)</h1>
-  <h2>Part 2 (h2 tag)</h2>
-  <h3>Eligibility (h3 tag)</h3>
-  <h3>How to apply (h3 tag)</h3>
-</article>`,
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <div class="nys-desktop:nys-grid-col-3">
+      <nys-onthispage headingTracker="h3" scope="#guide"></nys-onthispage>
+    </div>
+    <main class="nys-desktop:nys-grid-col-9" id="guide">
+      <h1>Part 1 (h1 tag)</h1>
+      <h2>Part 2 (h2 tag)</h2>
+      <h3>Eligibility (h3 tag)</h3>
+      <h3>How to apply (h3 tag)</h3>
+    </main>
+  </div>
+</div>`,
         type: "auto",
       },
     },
@@ -280,21 +306,26 @@ export const TrackADifferentHeadingLevel: Story = {
 export const ExcludeAHeading: Story = {
   render: () => {
     return html`
-      <div style="display: flex; gap: 2rem; align-items: flex-start">
-        <nys-onthispage></nys-onthispage>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9">
+            <h1>Apply for a permit</h1>
 
-        <main style="flex: 1; min-width: 0">
-          <h1>Apply for a permit</h1>
+            <h2>Eligibility</h2>
+            <p>You must be a New York State resident aged 18 or older.</p>
 
-          <h2>Eligibility</h2>
-          <p>You must be a New York State resident aged 18 or older.</p>
+            <h2>How to apply</h2>
+            <p>
+              Complete the online form and upload your supporting documents.
+            </p>
 
-          <h2>How to apply</h2>
-          <p>Complete the online form and upload your supporting documents.</p>
-
-          <h2 data-nys-onthispage-ignore>Related links</h2>
-          <p>This heading does not appear in the list.</p>
-        </main>
+            <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
+            <p>This heading does not appear in the list.</p>
+          </main>
+        </div>
       </div>
     `;
   },
@@ -302,21 +333,24 @@ export const ExcludeAHeading: Story = {
     docs: {
       source: {
         code: `
-<div style="display: flex; gap: 2rem; align-items: flex-start">
-  <nys-onthispage></nys-onthispage>
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <div class="nys-desktop:nys-grid-col-3">
+      <nys-onthispage></nys-onthispage>
+    </div>
+    <main class="nys-desktop:nys-grid-col-9">
+      <h1>Apply for a permit</h1>
 
-  <main style="flex: 1; min-width: 0">
-    <h1>Apply for a permit</h1>
+      <h2>Eligibility</h2>
+      <p>You must be a New York State resident aged 18 or older.</p>
 
-    <h2>Eligibility</h2>
-    <p>You must be a New York State resident aged 18 or older.</p>
+      <h2>How to apply</h2>
+      <p>Complete the online form and upload your supporting documents.</p>
 
-    <h2>How to apply</h2>
-    <p>Complete the online form and upload your supporting documents.</p>
-
-    <h2 data-nys-onthispage-ignore>Related links</h2>
-    <p>This heading does not appear in the list.</p>
-  </main>
+      <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
+      <p>This heading does not appear in the list.</p>
+    </main>
+  </div>
 </div>`,
         type: "auto",
       },
@@ -327,21 +361,26 @@ export const ExcludeAHeading: Story = {
 export const UseYourOwnHeadingIds: Story = {
   render: () => {
     return html`
-      <div style="display: flex; gap: 2rem; align-items: flex-start">
-        <nys-onthispage style="flex: 0 0 220px"></nys-onthispage>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9">
+            <h1>Apply for a permit</h1>
 
-        <main style="flex: 1; min-width: 0">
-          <h1>Apply for a permit</h1>
+            <h2 id="eligibility">Eligibility</h2>
+            <p>The link uses your id: #eligibility.</p>
 
-          <h2 id="eligibility">Eligibility</h2>
-          <p>The link uses your id: #eligibility.</p>
+            <h2>How to apply</h2>
+            <p>No id set, so one is generated: #how-to-apply.</p>
 
-          <h2>How to apply</h2>
-          <p>No id set, so one is generated: #how-to-apply.</p>
-
-          <h2>How to apply</h2>
-          <p>Same text, so the generated id gets a suffix: #how-to-apply-2.</p>
-        </main>
+            <h2>How to apply</h2>
+            <p>
+              Same text, so the generated id gets a suffix: #how-to-apply-2.
+            </p>
+          </main>
+        </div>
       </div>
     `;
   },
@@ -349,21 +388,24 @@ export const UseYourOwnHeadingIds: Story = {
     docs: {
       source: {
         code: `
-<div style="display: flex; gap: 2rem; align-items: flex-start">
-  <nys-onthispage style="flex: 0 0 220px"></nys-onthispage>
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <div class="nys-desktop:nys-grid-col-3">
+      <nys-onthispage></nys-onthispage>
+    </div>
+    <main class="nys-desktop:nys-grid-col-9">
+      <h1>Apply for a permit</h1>
 
-  <main style="flex: 1; min-width: 0">
-    <h1>Apply for a permit</h1>
+      <h2 id="eligibility">Eligibility</h2>
+      <p>The link uses your id: #eligibility.</p>
 
-    <h2 id="eligibility">Eligibility</h2>
-    <p>The link uses your id: #eligibility.</p>
+      <h2>How to apply</h2>
+      <p>No id set, so one is generated: #how-to-apply.</p>
 
-    <h2>How to apply</h2>
-    <p>No id set, so one is generated: #how-to-apply.</p>
-
-    <h2>How to apply</h2>
-    <p>Same text, so the generated id gets a suffix: #how-to-apply-2.</p>
-  </main>
+      <h2>How to apply</h2>
+      <p>Same text, so the generated id gets a suffix: #how-to-apply-2.</p>
+    </main>
+  </div>
 </div>`,
         type: "auto",
       },
@@ -374,26 +416,28 @@ export const UseYourOwnHeadingIds: Story = {
 export const UpdateTheURLHash: Story = {
   render: () => {
     return html`
-      <div style="display: flex; gap: 2rem; align-items: flex-start">
-        <nys-onthispage
-          hashBehavior="replace"
-          style="flex: 0 0 220px"
-        ></nys-onthispage>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage hashBehavior="replace"></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9" id="guide">
+            <h1>Apply for a permit</h1>
 
-        <main style="flex: 1; min-width: 0">
-          <h1>Apply for a permit</h1>
+            <h2>Eligibility</h2>
+            <p style="min-height: 80vh">
+              You must be a New York State resident.
+            </p>
 
-          <h2>Eligibility</h2>
-          <p style="min-height: 80vh">You must be a New York State resident.</p>
+            <h2>How to apply</h2>
+            <p style="min-height: 80vh">Complete the online form.</p>
 
-          <h2>How to apply</h2>
-          <p style="min-height: 80vh">Complete the online form.</p>
-
-          <h2>What happens next</h2>
-          <p style="min-height: 80vh">
-            We review applications within 10 business days.
-          </p>
-        </main>
+            <h2>What happens next</h2>
+            <p style="min-height: 80vh">
+              We review applications within 10 business days.
+            </p>
+          </main>
+        </div>
       </div>
     `;
   },
@@ -401,21 +445,24 @@ export const UpdateTheURLHash: Story = {
     docs: {
       source: {
         code: `
-<div style="display: flex; gap: 2rem; align-items: flex-start">
-  <nys-onthispage hashBehavior="replace" style="flex: 0 0 220px"></nys-onthispage>
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <div class="nys-desktop:nys-grid-col-3">
+      <nys-onthispage hashBehavior="replace"></nys-onthispage>
+    </div>
+    <main class="nys-desktop:nys-grid-col-9" id="guide">
+      <h1>Apply for a permit</h1>
 
-  <main style="flex: 1; min-width: 0">
-    <h1>Apply for a permit</h1>
+      <h2>Eligibility</h2>
+      <p style="min-height: 80vh">You must be a New York State resident.</p>
 
-    <h2>Eligibility</h2>
-    <p style="min-height: 80vh">You must be a New York State resident.</p>
+      <h2>How to apply</h2>
+      <p style="min-height: 80vh">Complete the online form.</p>
 
-    <h2>How to apply</h2>
-    <p style="min-height: 80vh">Complete the online form.</p>
-
-    <h2>What happens next</h2>
-    <p style="min-height: 80vh">We review applications within 10 business days.</p>
-  </main>
+      <h2>What happens next</h2>
+      <p style="min-height: 80vh">We review applications within 10 business days.</p>
+    </main>
+  </div>
 </div>`,
         type: "auto",
       },
@@ -426,26 +473,28 @@ export const UpdateTheURLHash: Story = {
 export const TurnOffSmoothScrolling: Story = {
   render: () => {
     return html`
-      <div style="display: flex; gap: 2rem; align-items: flex-start">
-        <nys-onthispage
-          disableSmoothScroll
-          style="flex: 0 0 220px"
-        ></nys-onthispage>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage disableSmoothScroll></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9">
+            <h1>Apply for a permit</h1>
 
-        <main style="flex: 1; min-width: 0">
-          <h1>Apply for a permit</h1>
+            <h2>Eligibility</h2>
+            <p style="min-height: 80vh">
+              You must be a New York State resident.
+            </p>
 
-          <h2>Eligibility</h2>
-          <p style="min-height: 80vh">You must be a New York State resident.</p>
+            <h2>How to apply</h2>
+            <p style="min-height: 80vh">Complete the online form.</p>
 
-          <h2>How to apply</h2>
-          <p style="min-height: 80vh">Complete the online form.</p>
-
-          <h2>What happens next</h2>
-          <p style="min-height: 80vh">
-            We review applications within 10 business days.
-          </p>
-        </main>
+            <h2>What happens next</h2>
+            <p style="min-height: 80vh">
+              We review applications within 10 business days.
+            </p>
+          </main>
+        </div>
       </div>
     `;
   },
@@ -453,21 +502,24 @@ export const TurnOffSmoothScrolling: Story = {
     docs: {
       source: {
         code: `
-<div style="display: flex; gap: 2rem; align-items: flex-start">
-  <nys-onthispage disableSmoothScroll style="flex: 0 0 220px"></nys-onthispage>
+<div class="nys-grid-container">
+  <div class="nys-grid-row nys-grid-gap">
+    <div class="nys-desktop:nys-grid-col-3">
+      <nys-onthispage disableSmoothScroll></nys-onthispage>
+    </div>
+    <main class="nys-desktop:nys-grid-col-9">
+      <h1>Apply for a permit</h1>
 
-  <main style="flex: 1; min-width: 0">
-    <h1>Apply for a permit</h1>
+      <h2>Eligibility</h2>
+      <p style="min-height: 80vh">You must be a New York State resident.</p>
 
-    <h2>Eligibility</h2>
-    <p style="min-height: 80vh">You must be a New York State resident.</p>
+      <h2>How to apply</h2>
+      <p style="min-height: 80vh">Complete the online form.</p>
 
-    <h2>How to apply</h2>
-    <p style="min-height: 80vh">Complete the online form.</p>
-
-    <h2>What happens next</h2>
-    <p style="min-height: 80vh">We review applications within 10 business days.</p>
-  </main>
+      <h2>What happens next</h2>
+      <p style="min-height: 80vh">We review applications within 10 business days.</p>
+    </main>
+  </div>
 </div>`,
         type: "auto",
       },
@@ -625,21 +677,26 @@ export const PageLayout: Story = {
 export const ListenForLinkActivation: Story = {
   render: () => {
     return html`
-      <div style="display: flex; gap: 2rem; align-items: flex-start;">
-        <nys-onthispage id="toc" style="flex: 0 0 220px;"></nys-onthispage>
+      <div class="nys-grid-container">
+        <div class="nys-grid-row nys-grid-gap">
+          <div class="nys-desktop:nys-grid-col-3">
+            <nys-onthispage id="toc" style="flex: 0 0 220px;"></nys-onthispage>
+          </div>
+          <main class="nys-desktop:nys-grid-col-9">
+            <h1>Apply for a permit</h1>
 
-        <main style="flex: 1; min-width: 0;">
-          <h1>Apply for a permit</h1>
+            <h2>Eligibility</h2>
+            <p>You must be a New York State resident aged 18 or older.</p>
 
-          <h2>Eligibility</h2>
-          <p>You must be a New York State resident aged 18 or older.</p>
+            <h2>How to apply</h2>
+            <p>
+              Complete the online form and upload your supporting documents.
+            </p>
 
-          <h2>How to apply</h2>
-          <p>Complete the online form and upload your supporting documents.</p>
-
-          <h2>What happens next</h2>
-          <p>We review applications within 10 business days.</p>
-        </main>
+            <h2>What happens next</h2>
+            <p>We review applications within 10 business days.</p>
+          </main>
+        </div>
       </div>
 
       <script>
@@ -654,10 +711,13 @@ export const ListenForLinkActivation: Story = {
     docs: {
       source: {
         code: `
-<div style="display: flex; gap: 2rem; align-items: flex-start;">
+<div class="nys-grid-container">
+<div class="nys-grid-row nys-grid-gap">
+<div class="nys-desktop:nys-grid-col-3">
 <nys-onthispage id="toc" style="flex: 0 0 220px;"></nys-onthispage>
+</div>
+<main class="nys-desktop:nys-grid-col-9">
 
-<main style="flex: 1; min-width: 0;">
 <h1>Apply for a permit</h1>
 
 <h2>Eligibility</h2>
@@ -669,6 +729,7 @@ export const ListenForLinkActivation: Story = {
 <h2>What happens next</h2>
 <p>We review applications within 10 business days.</p>
 </main>
+</div>
 </div>
 
 <script>
