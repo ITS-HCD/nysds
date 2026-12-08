@@ -159,7 +159,9 @@ The following NYSDS components support `showError` and `errorMessage`:
 - `nys-radiogroup` - Radio button groups
 - `nys-checkbox` - Checkboxes
 - `nys-checkboxgroup` - Checkbox groups
-- `nys-date` - Date pickers
+- `nys-combobox` - Searchable dropdowns
+- `nys-datepicker` - Date pickers
+- `nys-fileinput` - File inputs
 
 ## Accessibility Considerations
 
