@@ -50,6 +50,16 @@ export type NysTabBlurEvent = CustomEvent<NysTabBlurDetail>;
  *
  * @slot - No slots; content is derived from the `label` property.
  *
+ * @usage
+ * - Use to organize related content into distinct sections within the same context (e.g., Overview, Specs, Reviews), especially when a page would otherwise be overwhelmingly long.
+ * - Keep tab labels short and clear, limited to 2–9 tabs and one row. Avoid wrapping.
+ * - Only one tab should ever be in the active state.
+ * - Don't use when users need to compare information across sections simultaneously. Tabs require clicking back and forth.
+ * - Don't use for linear, step-by-step processes. Use a stepper instead.
+ * - Don't use when you only have two small pieces of content. Display them consecutively instead.
+ * - Don't nest tabs inside other tabs.
+ * - Don't use tabs for page navigation.
+ *
  * @example Disabled
  * ```html
  * <nys-tabgroup name="Account Settings">

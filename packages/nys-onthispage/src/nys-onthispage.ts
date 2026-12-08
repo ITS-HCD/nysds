@@ -61,10 +61,12 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *
  * @example Basic
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
- *   <nys-onthispage style="flex: 0 0 220px;"></nys-onthispage>
- *
- *   <main style="flex: 1; min-width: 0;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
+ *   <nys-onthispage></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *     <h1>Apply for a permit</h1>
  *     <p>Use this guide to find out if you qualify and how to apply.</p>
  *
@@ -89,14 +91,17 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <p>You will receive a notification when a decision has been made.</p>
  *   </main>
  * </div>
+ * </div>
  * ```
  *
  * @example Turn off sticky
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
  *   <nys-onthispage disableSticky offset="24"></nys-onthispage>
- *
- *   <main style="flex: 1; min-width: 0;">
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *     <h1>Apply for a permit</h1>
  *     <p>Use this guide to find out if you qualify and how to apply.</p>
  *
@@ -117,16 +122,19 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <p style="min-height: 60vh;">You will receive a notification when a decision has been made.</p>
  *   </main>
  * </div>
+ * </div>
  * ```
  *
  * @example Custom heading
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
  *   <nys-onthispage
  *     heading="In this guide"
  *   ></nys-onthispage>
- *
- *   <main style="flex: 1; min-width: 0;">
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *     <h1>Apply for a permit</h1>
  *
  *     <h2>Eligibility</h2>
@@ -139,26 +147,35 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <p>We review applications within 10 business days.</p>
  *   </main>
  * </div>
+ * </div>
  * ```
  *
  * @example Track a different heading level
  * ```html
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
  * <nys-onthispage headingTracker="h3" scope="#guide"></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9" id="guide">
  *
- * <article id="guide">
  *   <h1>Part 1 (h1 tag)</h1>
  *   <h2>Part 2 (h2 tag)</h2>
  *   <h3>Eligibility (h3 tag)</h3>
  *   <h3>How to apply (h3 tag)</h3>
- * </article>
+ * </main>
+ * </div>
+ * </div>
  * ```
  *
  * @example Exclude a heading
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
- *   <nys-onthispage></nys-onthispage>
- *
- *   <main style="flex: 1; min-width: 0;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
+ * <nys-onthispage></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *     <h1>Apply for a permit</h1>
  *
  *     <h2>Eligibility</h2>
@@ -167,18 +184,21 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <h2>How to apply</h2>
  *     <p>Complete the online form and upload your supporting documents.</p>
  *
- *     <h2 data-nys-onthispage-ignore>Related links</h2>
+ *     <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
  *     <p>This heading does not appear in the list.</p>
  *   </main>
+ * </div>
  * </div>
  * ```
  *
  * @example Use your own heading ids
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
- *   <nys-onthispage style="flex: 0 0 220px;"></nys-onthispage>
- *
- *   <main style="flex: 1; min-width: 0;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
+ * <nys-onthispage></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *     <h1>Apply for a permit</h1>
  *
  *     <h2 id="eligibility">Eligibility</h2>
@@ -191,17 +211,20 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <p>Same text, so the generated id gets a suffix: #how-to-apply-2.</p>
  *   </main>
  * </div>
+ * </div>
  * ```
  *
  * @example Update the URL hash
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
  *   <nys-onthispage
  *     hashBehavior="replace"
- *     style="flex: 0 0 220px;"
  *   ></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9" id="guide">
  *
- *   <main style="flex: 1; min-width: 0;">
  *     <h1>Apply for a permit</h1>
  *
  *     <h2>Eligibility</h2>
@@ -214,6 +237,7 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <p style="min-height: 80vh;">We review applications within 10 business days.</p>
  *   </main>
  * </div>
+ * </div>
  * ```
  * Clicking a link updates the URL to `#how-to-apply`, for example.
  * `hash` adds a history entry per click, `replace` does not, and `none`
@@ -221,13 +245,15 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *
  * @example Turn off smooth scrolling
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
  *   <nys-onthispage
  *     disableSmoothScroll
- *     style="flex: 0 0 220px;"
  *   ></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *
- *   <main style="flex: 1; min-width: 0;">
  *     <h1>Apply for a permit</h1>
  *
  *     <h2>Eligibility</h2>
@@ -239,6 +265,7 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <h2>What happens next</h2>
  *     <p style="min-height: 80vh;">We review applications within 10 business days.</p>
  *   </main>
+ * </div>
  * </div>
  * ```
  * Smooth scrolling is also turned off automatically for visitors who have
@@ -307,10 +334,13 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *
  * @example Listen for link activation
  * ```html
- * <div style="display: flex; gap: 2rem; align-items: flex-start;">
+ * <div class="nys-grid-container">
+ * <div class="nys-grid-row nys-grid-gap">
+ * <div class="nys-desktop:nys-grid-col-3">
  *   <nys-onthispage id="toc" style="flex: 0 0 220px;"></nys-onthispage>
+ * </div>
+ *   <main class="nys-desktop:nys-grid-col-9">
  *
- *   <main style="flex: 1; min-width: 0;">
  *     <h1>Apply for a permit</h1>
  *
  *     <h2>Eligibility</h2>
@@ -322,6 +352,7 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *     <h2>What happens next</h2>
  *     <p>We review applications within 10 business days.</p>
  *   </main>
+ * </div>
  * </div>
  *
  * <script>
