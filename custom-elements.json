@@ -194,6 +194,11 @@
               "title": "Heading level",
               "code": "<h2>Fishing licenses</h2>\n<nys-accordion headingLevel=\"h3\">\n<nys-accordionitem heading=\"Who needs a license?\">\n<p>Anyone 16 or older fishing in New York State freshwater.</p>\n</nys-accordionitem>\n<nys-accordionitem heading=\"How long is a license valid?\">\n<p>Annual licenses are valid for 365 days from the date of purchase.</p>\n</nys-accordionitem>\n</nys-accordion>",
               "lang": "html"
+            },
+            {
+              "title": "Testing",
+              "code": "<nys-accordion singleselect=\"\" id=\"nys-accordion-1794982429589-2\" headinglevel=\"h3\">\n<nys-accordionitem heading=\"FAQ 1\" id=\"nys-accordionitem-1794982429588-0\">Answer 1</nys-accordionitem>\n<nys-accordionitem heading=\"FAQ 2\" id=\"nys-accordionitem-1794982429589-1\" expanded=\"\">Answer 2</nys-accordionitem>\n</nys-accordion>",
+              "lang": "html"
             }
           ],
           "usage": [
@@ -316,19 +321,6 @@
               "kind": "method",
               "name": "_handleExpand",
               "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_handleKeydown",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
             },
             {
               "kind": "field",
