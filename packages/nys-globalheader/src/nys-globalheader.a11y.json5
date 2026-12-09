@@ -1,0 +1,326 @@
+// Accessibility tests for the global header component. Format and rules: src/_data/a11yTests/README.md
+//
+// MCP documents no search field or translate menu in nys-globalheader; those live in
+// nys-unavheader, so its tests cover them.
+{
+  // REVIEW: MCP doesn't document which nys-* packages the global header renders.
+  // nys-icon is inferred from the mobile menu button.
+  "watch": [
+    "nys-globalheader",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN the header has a <code>homepageLink</code> and I use <kbd>Tab</kbd> to move from the universal header into the global header",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the app or agency name link"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN the screen is wide and I use <kbd>Tab</kbd> to move through the header",
+      "requirements": [
+        "THEN I see focus moves through the name link, navigation links, and user actions, such as <q>Sign out</q>, in visual order",
+        "THEN I see focus is strongly visually indicated on each one"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN the screen is narrow, the menu is closed, and I use <kbd>Tab</kbd> to move through the header",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the menu button",
+        "THEN I see focus never lands on a hidden navigation link"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN the menu is closed, focus is on the menu button, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the menu opens",
+        "THEN I see focus stays on the menu button"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN the menu is open and focus is on the menu button, and I use <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the first navigation link in the menu"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN the menu is open, focus is on the menu button, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the menu closes"
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over the name link, a navigation link, or the menu button",
+      "requirements": [
+        "THEN I see hover is strongly visually indicated"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN the screen is narrow and I press the menu button without activating it (mouse down, slide off, mouse up)",
+      "requirements": [
+        "THEN I see the menu does <strong>not</strong> open"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN the screen is narrow, the menu is closed, and I click the menu button",
+      "requirements": [
+        "THEN I see the menu opens"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN a page has the universal header and a global header with <code>appName=\"Unemployment Insurance\"</code>, and I list landmarks with a desktop screen reader",
+      "requirements": [
+        "THEN I hear a banner landmark named <q>Unemployment Insurance</q>",
+        "THEN I hear a second banner landmark named <q>New York State</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN the header has <code>landmarkLabel=\"Unemployment benefits\"</code> and I list the page's landmarks",
+      "requirements": [
+        "THEN I hear the global header's banner landmark named <q>Unemployment benefits</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN the header has no <code>appName</code>, <code>agencyName</code>, or <code>landmarkLabel</code>, and I list the page's landmarks",
+      "requirements": [
+        "THEN I hear the global header's banner landmark named <q>Site</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN the header has a <code>homepageLink</code> and I move focus to the app or agency name link",
+      "requirements": [
+        "THEN I hear the app and agency name, such as <q>Unemployment Insurance, Department of Labor</q>",
+        "THEN I hear it identifies its role of link"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I use <kbd>Tab</kbd> or an <kbd>Arrow</kbd> key to move into the navigation links",
+      "requirements": [
+        "THEN I hear I am within a navigation landmark",
+        "THEN I hear a list and the number of links in it"
+      ],
+      // REVIEW: MCP doesn't document whether the header renders a <nav> landmark or how it's named.
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I move to the link for the page I'm on, such as <q>Payments</q>",
+      "requirements": [
+        "THEN I hear it announced as <q>current page</q>"
+      ],
+      // REVIEW: MCP says active links are "auto-highlighted" but doesn't say it sets aria-current="page".
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN the screen is narrow and I move focus to the menu button",
+      "requirements": [
+        "THEN I hear its name, such as <q>Menu</q>",
+        "THEN I hear it identifies its role of button",
+        "THEN I hear its state is collapsed"
+      ],
+      // REVIEW: MCP doesn't document the mobile menu button's accessible name or aria-expanded.
+      "status": "todo"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN focus is on the menu button and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I hear the state has toggled"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-9",
+      "scenario": "WHEN the header has <code>nysLogo</code> and I use <kbd>Arrow</kbd> to read the header",
+      "requirements": [
+        "THEN I hear the brand mark once, as an image named <q>New York State</q>"
+      ],
+      // REVIEW: MCP doesn't document the brand mark's text alternative.
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I use the landmarks rotor or menu",
+      "requirements": [
+        "THEN I hear the global header listed with the app or agency name"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I swipe to focus on the menu button",
+      "requirements": [
+        "THEN I hear the button's name",
+        "THEN I hear its state is collapsed"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I double-tap with the menu button in focus",
+      "requirements": [
+        "THEN I hear the state has toggled"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-4",
+      "scenario": "WHEN I swipe through the open menu to the link for the page I'm on",
+      "requirements": [
+        "THEN I hear it announced as <q>current page</q>"
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN the screen is narrow and I use a voice control system to command, <q>Click Menu</q>",
+      "requirements": [
+        "THEN I see the menu opens"
+      ],
+      // REVIEW: MCP doesn't document the menu button's visible label.
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the app name, agency name, and links scale and are readable",
+        "THEN I see a long agency name, such as <q>Office of Temporary and Disability Assistance</q>, wraps instead of being cut off"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%",
+      "requirements": [
+        "THEN I see the navigation collapses into a menu button",
+        "THEN I see the page does not scroll horizontally"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN the mobile menu is open at 400%",
+      "requirements": [
+        "THEN I see I can reach every link by scrolling vertically"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-4",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and use <kbd>Tab</kbd> to move through the header",
+      "requirements": [
+        "THEN I see the current page indicator",
+        "THEN I see the focus indicator on each link and the menu button"
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Set appName or agencyName so the header's banner landmark has a name distinct from the universal header's New York State",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Give each control in the user-actions slot, such as a profile button, a visible label",
+        "sc": "4.1.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Keep navigation links in the same order on every page",
+        "sc": "3.2.3"
+      },
+      {
+        "text": "Use the same appName, agencyName, and navigation labels on every page",
+        "sc": "3.2.4"
+      },
+      {
+        "text": "Navigation link text wraps, not truncates, when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "The current page indicator uses a visual cue other than color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "The app name, agency name, and link text meet 4.5:1 against the header background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The current page indicator and menu button icon meet 3:1 against the header background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Header text resizes to 200% without being cut off",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The header reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "Each link and the menu button is no smaller than 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "If you make the header sticky, make sure it doesn't hide a focused element below it",
+        "sc": "2.4.11"
+      },
+      {
+        "text": "Header links and the menu button show a visible focus indicator",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus indicator meets 3:1 against the header background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

@@ -1,0 +1,436 @@
+// Accessibility tests for the radio button component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-radiobutton",
+    "nys-label",
+    "nys-errormessage",
+    "nys-icon",
+    "nys-tooltip",
+    "nys-textinput"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus into a radio group",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the selected radio button.",
+        "<mark>If no radio button is selected</mark>",
+        "THEN I see focus lands on the first radio button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on a radio button and I use <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus leaves the radio group and moves to the next focusable element, because the group is one tab stop."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on a radio button and I use <kbd>Down Arrow</kbd> or <kbd>Right Arrow</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the next radio button.",
+        "THEN I see the radio button that receives focus is selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN focus is on a radio button and I use <kbd>Up Arrow</kbd> or <kbd>Left Arrow</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the previous radio button.",
+        "THEN I see the radio button that receives focus is selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN focus is on the last radio button and I use <kbd>Down Arrow</kbd> or <kbd>Right Arrow</kbd>",
+      "requirements": [
+        "THEN I see focus wraps to the first radio button.",
+        "THEN I see the first radio button is selected.",
+        "<mark>And if focus is on the first radio button and I use <kbd>Up Arrow</kbd> or <kbd>Left Arrow</kbd></mark>",
+        "THEN I see focus wraps to the last radio button.",
+        "THEN I see the last radio button is selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN focus is on a radio button that isn't selected and I use <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the radio button is selected.",
+        "THEN I see focus remains on the radio button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-7",
+      "scenario": "WHEN a radio group contains a disabled radio button and I use <kbd>Arrow</kbd> keys to move through the group",
+      "requirements": [
+        "THEN I see focus skips the disabled radio button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-8",
+      "scenario": "WHEN I use <kbd>Arrow</kbd> keys to select a radio button that has <code>other</code>",
+      "requirements": [
+        "THEN I see a text input appears after the radio button.",
+        "<mark>And if I use <kbd>Tab</kbd></mark>",
+        "THEN I see focus moves to the new text input."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-9",
+      "scenario": "WHEN I select the <q>Other</q> radio button, leave its text input empty, and use <kbd>Tab</kbd> to move focus away",
+      "requirements": [
+        "THEN I see an error message appears next to the text input.",
+        "THEN I see the error message has an error icon, so the error isn't shown by color alone."
+      ],
+      // REVIEW: MCP lists showOtherError but doesn't document when it is set or what message it shows.
+      "status": "todo"
+    },
+    {
+      "id": "kb-10",
+      "scenario": "WHEN I leave a required radio group without a selection and use <kbd>Tab</kbd> to move focus out of the group",
+      "requirements": [
+        "THEN I see an error message appears next to the radio group.",
+        "THEN I see the error message has an error icon, so the error isn't shown by color alone."
+      ],
+      // REVIEW: MCP doesn't document when a radio group runs its required check.
+      "status": "todo"
+    },
+    {
+      "id": "kb-11",
+      "scenario": "WHEN I activate an error summary link that targets the radio group's <code>id</code>",
+      "requirements": [
+        "THEN I see focus moves to the selected radio button.",
+        "<mark>If no radio button is selected</mark>",
+        "THEN I see focus moves to the first radio button."
+      ],
+      // REVIEW: MCP doesn't document that the host element passes focus to its inner control.
+      "status": "todo"
+    },
+    {
+      "id": "kb-12",
+      "scenario": "WHEN a script calls <code>focus()</code> on the <code>nys-radiogroup</code> element",
+      "requirements": [
+        "THEN I see focus moves to the selected radio button.",
+        "<mark>If no radio button is selected</mark>",
+        "THEN I see focus moves to the first radio button."
+      ],
+      // REVIEW: MCP doesn't document that the host element passes focus to its inner control.
+      "status": "todo"
+    },
+    {
+      "id": "kb-13",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through a form that contains a disabled radio group",
+      "requirements": [
+        "THEN I see focus skips the disabled radio group.",
+        "THEN I see the disabled radio group looks unavailable by more than color alone."
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over the radio button",
+      "requirements": [
+        "THEN I see the hover is strongly visually indicated."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I click the radio button's visible label",
+      "requirements": [
+        "THEN I see the radio button is selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I use a mouse and I click anywhere on a tile radio button",
+      "requirements": [
+        "THEN I see the radio button is selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN I use a mouse and I press on a radio button that isn't selected, slide off, and release",
+      "requirements": [
+        "THEN I see the radio button is <strong>not</strong> selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-5",
+      "scenario": "WHEN I measure the target of a radio button that has <code>size=\"sm\"</code>",
+      "requirements": [
+        "THEN I see the radio button is at least 24 by 24 CSS pixels."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Tab</kbd> to move focus into a radio group",
+      "requirements": [
+        "THEN I hear the group label, such as <q>Preferred contact method</q>, as with a native <code class='element'>fieldset</code> and <code class='element'>legend</code>.",
+        "THEN I hear the focused radio button's visible label as its name.",
+        "THEN I hear it identifies its role of radio button.",
+        "THEN I hear its state (selected or not selected).",
+        "THEN I hear its position in the group, such as <q>2 of 3</q>.",
+        "THEN I hear the group's hint text.",
+        "<mark>If the radio group is required</mark>",
+        "THEN I hear <q>required</q>."
+      ],
+      // REVIEW: MCP doesn't document the group role, fieldset and legend semantics, or position-in-set announcement of nys-radiogroup.
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN focus is on a radio button and I use <kbd>Arrow</kbd> keys",
+      "requirements": [
+        "THEN I hear the newly focused radio button's label.",
+        "THEN I hear it is selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I move focus to a standalone radio button in a table row that has <code>hideLabel</code> and uses <code>labelledby</code> to point to the row header",
+      "requirements": [
+        "THEN I hear the row header text, such as <q>Saratoga County office</q>, as its name."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I move focus to a radio button that has <code>hideLabel</code> and no <code>labelledby</code>",
+      "requirements": [
+        "THEN I hear the <code>label</code> text as its name."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I select an <q>Other</q> radio button and move focus to the text input that appears",
+      "requirements": [
+        "THEN I hear a name that says what to enter, such as <q>Other contact method</q>.",
+        "THEN I hear it identifies its role of edit text."
+      ],
+      // REVIEW: MCP doesn't document the accessible name of the "other" text input.
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I move focus to an <q>Other</q> text input that shows an error from <code>showOtherError</code>",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the error message text."
+      ],
+      // REVIEW: MCP lists showOtherError but doesn't document how its error is tied to the text input.
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN I use a desktop screen reader and I move focus to a radio group that shows an error message",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the error message text."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN an error message appears after I move focus away from the radio group",
+      "requirements": [
+        "THEN I hear the error message text once."
+      ],
+      // REVIEW: MCP doesn't document whether an error message is announced when it appears.
+      "status": "todo"
+    },
+    {
+      "id": "sr-9",
+      "scenario": "WHEN I use screen reader browse mode with <kbd>Arrow</kbd> keys to reach a disabled radio button",
+      "requirements": [
+        "THEN I hear its label.",
+        "THEN I hear its disabled state, such as <q>unavailable</q> or <q>dimmed</q>."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to the radio button",
+      "requirements": [
+        "THEN I hear its visible label as its name.",
+        "THEN I hear it identifies its role of radio button.",
+        "THEN I hear its state (selected or not selected).",
+        "THEN I hear the group label.",
+        "<mark>If the radio button is required</mark>",
+        "THEN I hear <q>required</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with the radio button in focus",
+      "requirements": [
+        "THEN I hear the radio button is selected."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to a radio group that shows an error message",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the error message text."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>label text</em></q>, such as <q>Click Email</q>",
+      "requirements": [
+        "<mark>If <em>label text</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see the radio button is selected."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a radio button is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the entire label, hint text, and radio button without horizontal scrolling.",
+        "THEN I see no text is clipped, truncated, or overlapping."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "GIVEN the browser is configured to test Reflow; WHEN a radio group shows an error message",
+      "requirements": [
+        "THEN I see the label, hint text, radio group, and error message without horizontal scrolling.",
+        "THEN I see the error message stays next to the radio group."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view selected, unselected, and focused radio buttons",
+      "requirements": [
+        "THEN I see each radio button's border.",
+        "THEN I see the dot in the selected radio button.",
+        "THEN I see the focus indicator on the focused radio button."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Each radio button exposes its label as its name, its role of radio button, and its selected state",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "The label, hint text, and error message are programmatically tied to the radio button",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "A radio group exposes its label as the group's name",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "When a standalone radio button has no visible label, such as in a table row, use labelledby to point to the text that names it",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Errors are identified in text next to the radio button",
+        "sc": "3.3.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Give every radio button a visible label, and put format rules or instructions in the description",
+        "sc": "3.3.2"
+      },
+      {
+        "text": "Write error messages that say how to fix the problem, such as \"Select how you want us to contact you\"",
+        "sc": "3.3.3"
+      },
+      {
+        "text": "If you disable a radio button, explain why in nearby text"
+      },
+      {
+        "text": "The label, hint text, and error message stay readable when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "The dot, not color alone, shows the selected state",
+        "sc": "1.4.1"
+      },
+      {
+        "text": "Required, optional, and error states are shown with text or an icon, not by color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "The label, hint text, and error message text meet 4.5:1 contrast against the background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The radio button border and dot meet 3:1 contrast against the background in selected, unselected, and error states",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "The label, hint text, and radio button resize to 200% without loss of content",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The radio button, its label, and its error message reflow at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The radio button's accessible name contains its visible label text",
+        "sc": "2.5.3"
+      },
+      {
+        "text": "The radio button target is at least 24 by 24 CSS pixels, including size sm",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "Pressing and sliding off a radio button doesn't select it",
+        "sc": "2.5.2"
+      },
+      {
+        "text": "The radio button shows a visible focus indicator",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus indicator meets 3:1 contrast against the background and the radio button's border",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

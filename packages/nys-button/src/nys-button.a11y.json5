@@ -1,0 +1,348 @@
+// Accessibility tests for the button component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-button",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to a button",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the button by outline."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on a button, such as <q>Save draft</q>, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the button's click action runs."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on a <code>type=\"submit\"</code> button inside a form, such as <q>Submit application</q>, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the form submits."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through a page that contains a <code>disabled</code> button",
+      "requirements": [
+        "THEN I see focus moves past the disabled button to the next focusable element."
+      ],
+      // REVIEW: MCP doesn't document whether a disabled nys-button stays in the tab order.
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN focus is on a button with <code>ariaExpanded</code> that shows or hides content, such as <q>Show eligibility requirements</q>, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see focus remains on the button."
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a button",
+      "requirements": [
+        "THEN I see the hover is strongly visually indicated."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I click a button",
+      "requirements": [
+        "THEN I see the active state is visually indicated while I press.",
+        "THEN I see the button's click action runs."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I use a mouse and I click a <code>disabled</code> button",
+      "requirements": [
+        "THEN I see the button's click action doesn't run."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN I measure a <code>size=\"sm\"</code> button, a <code>size=\"sm\"</code> <code>circle</code> button, and a <code>text</code> variant button",
+      "requirements": [
+        "THEN I see each click target is at least 24 by 24 CSS pixels."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Tab</kbd> to move to a button, such as <q>Renew your license</q>",
+      "requirements": [
+        "THEN I hear its label.",
+        "THEN I hear it identifies its role of button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move to a button that has an <code>href</code>, such as <q>Find a DMV office</q>",
+      "requirements": [
+        "THEN I hear it identifies its role of link."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I move to a <code>circle</code> button with <code>icon=\"print\"</code> and <code>label=\"Print this page\"</code>",
+      "requirements": [
+        "THEN I hear <q>Print this page</q>.",
+        "THEN I don't hear the icon name or <q>image</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I move to a button that has a <code>prefixIcon</code> or <code>suffixIcon</code>",
+      "requirements": [
+        "THEN I hear the label once, without the icon name or <q>image</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I read a <code>disabled</code> button with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear it identifies its state as dimmed or unavailable."
+      ],
+      // REVIEW: MCP doesn't document how the disabled state is exposed (disabled attribute or aria-disabled).
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I move to a button with <code>ariaExpanded=\"false\"</code>",
+      "requirements": [
+        "THEN I hear it expresses its state as collapsed.",
+        "<mark>And when I activate it and the page sets <code>ariaExpanded=\"true\"</code></mark>",
+        "THEN I hear it expresses its state as expanded."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN I move to a button with <code>ariaCurrent=\"page\"</code>, such as page 2 in a list of search results",
+      "requirements": [
+        "THEN I hear it announced as <q>current page</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN I move to a button with <code>ariaDescription</code>, such as <q>Saves your progress for 30 days</q>",
+      "requirements": [
+        "THEN I hear the description after the label and role."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-9",
+      "scenario": "WHEN a script calls <code>focus()</code> on the <code>nys-button</code> element, such as after a dialog closes",
+      "requirements": [
+        "THEN I hear the button's label and role."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to focus on a button",
+      "requirements": [
+        "THEN I hear its label.",
+        "THEN I hear it identifies its role of button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with the button in focus",
+      "requirements": [
+        "THEN I hear the button's click action runs."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>button label</em></q>",
+      "requirements": [
+        "<mark>If <em>button label</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see the button's click action runs."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click print this page</q> for a <code>circle</code> button with <code>label=\"Print this page\"</code>",
+      "requirements": [
+        "THEN I see the button's click action runs."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-3",
+      "scenario": "WHEN I use a voice control system and I command, <q>Show numbers</q> on a page with a <code>circle</code> button",
+      "requirements": [
+        "THEN I see a number on the circle button.",
+        "<mark>And when I say that number</mark>",
+        "THEN I see the button's click action runs."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a button is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the entire label without truncation or overlap."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I magnify the screen to 400% at 1280 pixels wide",
+      "requirements": [
+        "THEN I see the button and its full label without horizontal scrolling."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view each variant",
+      "requirements": [
+        "THEN I see the border of filled and outline buttons.",
+        "THEN I see the focus indicator on the focused button.",
+        "THEN I see disabled buttons look different from enabled buttons."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-4",
+      "scenario": "WHEN I view <code>inverted</code> buttons in each variant on a dark background",
+      "requirements": [
+        "THEN I see the label text meets a 4.5:1 contrast ratio against its background.",
+        "THEN I see the focus outline meets a 3:1 contrast ratio against the dark background."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Every button has a label, including circle buttons, where the label is the only name",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Decorative icons inside a button are hidden from screen readers",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "Use href for buttons that navigate, so they render as links, and leave it off for buttons that act",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Set ariaExpanded, ariaControls, and ariaCurrent on the component, not aria-* on the nys-button host",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Button labels describe the action, such as \"Submit application\" instead of \"Click here\"",
+        "sc": "2.4.6"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Labels are short, action-oriented, and use sentence case",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Buttons with the same action use the same label across pages",
+        "sc": "3.2.4"
+      },
+      {
+        "text": "A disabled button has nearby text that explains why it's unavailable"
+      },
+      {
+        "text": "A button with target=\"_blank\" uses suffixIcon=\"open_in_new\" to show it opens a new tab"
+      },
+      {
+        "text": "Button labels don't clip or overlap with increased text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Hover, active, and disabled states change more than color alone",
+        "sc": "1.4.1"
+      },
+      {
+        "text": "Ghost and text variants are identifiable as buttons by label, icon, or position, not color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Label text has a 4.5:1 minimum contrast ratio in every variant, default and inverted",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "Outline button borders and circle button icons have a 3:1 minimum contrast ratio against the background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Button labels resize to 200% without truncation",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "Buttons, including fullWidth buttons, reflow at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The accessible name contains the visible label text",
+        "sc": "2.5.3"
+      },
+      {
+        "text": "The click or tap target area is no smaller than 24 by 24 pixels at every size, including circle and text variants",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "Buttons work with Enter and Space, and href buttons work with Enter",
+        "sc": "2.1.1"
+      },
+      {
+        "text": "Every variant, default and inverted, shows a visible focus outline",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus outline has a 3:1 minimum contrast ratio against the button and the page background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "The focused button is not entirely hidden by sticky headers or other content",
+        "sc": "2.4.11"
+      }
+    ]
+  }
+}

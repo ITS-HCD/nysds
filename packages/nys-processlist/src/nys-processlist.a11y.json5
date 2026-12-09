@@ -1,0 +1,111 @@
+// Accessibility tests for the process list component. Format and rules: src/_data/a11yTests/README.md
+// nys-processlist is static and never takes focus, so keyboard, mouse, and
+// voice tests are left out. Links placed in a step are covered by link testing.
+{
+  // nys-processlistitem ships in the nys-processlist package.
+  "watch": [
+    "nys-processlist"
+  ],
+  "lastTested": null,
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I move into a process list, such as the steps to apply for SNAP benefits",
+      "requirements": [
+        "THEN I hear it identifies its role of list.",
+        "THEN I hear the number of steps in the list."
+      ],
+      // REVIEW: MCP calls it "an ordered list" but doesn't document the list role or whether it renders an <ol>.
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I read each step with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear the step number once, followed by the label, such as <q>1, Create an account</q>.",
+        "THEN I hear the description after the label, within the same list item."
+      ],
+      // REVIEW: MCP doesn't document whether the visual step number is exposed as text, hidden, or announced by the list (risk of hearing it twice).
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I read the first step of a process list with <code>initialStep=\"4\"</code>",
+      "requirements": [
+        "THEN I hear it announced as step 4, not step 1."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a process list is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see each step number stays next to its label.",
+        "THEN I see the label and description wrap without overlapping the number."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I magnify the screen to 400% at 1280 pixels wide",
+      "requirements": [
+        "THEN I see every step without horizontal scrolling."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "The list is exposed as an ordered list, and each step as a list item",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Each step number is announced once, and matches the visible number",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Reading order follows the step order",
+        "sc": "1.3.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Step labels start with a verb and describe one action, such as \"Upload your proof of residency\""
+      },
+      {
+        "text": "Set initialStep on later lists when you split one process across several lists, so the numbering continues"
+      },
+      {
+        "text": "Step labels and descriptions don't overlap the step number with increased text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Step order is conveyed by numbers, not color",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Step numbers have a 4.5:1 minimum contrast ratio against their marker in default, strong, and neutral styles, at both sizes",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "Step labels and descriptions have a 4.5:1 minimum contrast ratio against the page background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "Step numbers, labels, and descriptions resize to 200% without clipping",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The list reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ]
+  }
+}

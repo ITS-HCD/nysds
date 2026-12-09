@@ -20,7 +20,8 @@
       "import": "./dist/nysds.es.js",
       "require": "./dist/nysds.js"
     },
-    "./custom-elements.json": "./dist/custom-elements.json"
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./a11y-tests.json": "./dist/a11y-tests.json"
   },
   "customElements": "custom-elements.json",
   "scripts": {
@@ -33,7 +34,7 @@
     "tsc:packages": "tsc -b tsconfig.build.json",
     "build:packages": "npm run tsc:packages && turbo run build --filter='./packages/*' --filter='!@nysds/codegen' --filter='!@nysds/react' --filter='!@nysds/angular' --filter='!@nysds/vue' --log-order=grouped",
     "build:root": "cross-env NODE_ENV=production npm run build && cross-env NODE_ENV=production npm run build:umd",
-    "build:all": "npm run clean:dist && npm run lit-analyze || true && cross-env NODE_ENV=production npm run build:packages && npm run build:root && npm run cem && npm run build:frameworks && node src/scripts/generate-stories.mjs && npm run build:mcp && npm run lint:fix",
+    "build:all": "npm run clean:dist && npm run lit-analyze || true && cross-env NODE_ENV=production npm run build:packages && npm run build:root && npm run cem && npm run build:a11y-tests && npm run build:frameworks && node src/scripts/generate-stories.mjs && npm run build:mcp && npm run lint:fix",
     "build:frameworks": "cross-env NODE_ENV=production turbo run build --filter=@nysds/codegen --filter=@nysds/react --filter=@nysds/angular --filter=@nysds/vue --only",
     "build:examples": "npm run build -w framework-examples/react-vite -w framework-examples/vue-vite -w framework-examples/next-app -w framework-examples/angular-app -w framework-examples/angular-ngmodule",
     "build:mcp": "cross-env NODE_ENV=production npm run build -w @nysds/mcp-server",
@@ -61,7 +62,6 @@
     "test:all": "npm run test && npm run test:examples",
     "test:review": "node --test src/scripts/nysds-review/testing-issue.test.mjs",
     "a11y:issue": "node src/scripts/nysds-review/testing-issue.mjs",
-    "a11y:check": "node src/scripts/nysds-review/testing-issue.mjs --check",
     "storybook": "cross-env NODE_ENV=production storybook dev -p 6006",
     "storybook:build:all": "cross-env NODE_ENV=production npm run build:all && npm run storybook",
     "build-storybook": "npm run build:packages && storybook build",
@@ -75,6 +75,9 @@
     "code-connect": "dotenv -- npx figma connect publish",
     "cem": "npx cem analyze --config src/scripts/custom-elements-manifest.config.mjs && node src/scripts/verify-form-contract.mjs && mkdir -p dist && cp ./custom-elements.json dist/",
     "verify:a11y-names": "node src/scripts/verify-a11y-names.mjs",
+    "a11y:check": "node src/scripts/a11y-tests/check.mjs",
+    "build:a11y-tests": "node src/scripts/a11y-tests/build.mjs",
+    "a11y:scope": "node src/scripts/a11y-tests/release-scope.mjs",
     "verify:utility-docs": "npm run build:mcp && node src/scripts/verify-utility-docs.mjs",
     "preview:a11y": "node src/scripts/nysds-review/build-preview.mjs",
     "preview:a11y:serve": "vite preview --outDir .preview/dist --port 4310 --strictPort",

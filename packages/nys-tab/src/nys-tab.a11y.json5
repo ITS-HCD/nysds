@@ -1,0 +1,280 @@
+// Accessibility tests for the tab component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-tab"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus into a tablist from <em>before</em> the tablist",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the active tab"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on a tab and I use <kbd>left arrow</kbd> and <kbd>right arrow</kbd>",
+      "requirements": [
+        "THEN I see focus moves to other tabs"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on a tab and I use <kbd>left arrow</kbd> and <kbd>right arrow</kbd> and focus moves past the last tab in either direction",
+      "requirements": [
+        "THEN I see focus is contained within the tabs; focus moves to the first tab, if using the right arrow, or the last tab, if using the left arrow"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN focus is on a tab and I use <kbd>Spacebar</kbd> or <kbd>Enter</kbd> to activate the tab",
+      "requirements": [
+        "THEN I see the tab is focused and active and its associated tabpanel is displayed"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN focus is on a tab and I use <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the activated tabpanel"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN I use the <kbd>Shift</kbd> + <kbd>Tab</kbd> keys to move focus into a tablist from <em>after</em> the tablist",
+      "requirements": [
+        "<mark>If there is no focusable element in the active tabpanel</mark>",
+        "THEN I see focus is strongly visually indicated on the tabpanel boundary"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-7",
+      "scenario": "WHEN I use the <kbd>Shift</kbd> + <kbd>Tab</kbd> keys to move focus from the active tabpanel boundary",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the active tab"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-8",
+      "scenario": "WHEN I use the <kbd>Shift</kbd> + <kbd>Tab</kbd> keys to move focus from the active tab",
+      "requirements": [
+        "THEN I see focus moves to the previous focusable element before the tablist on the page"
+      ],
+      "status": "pass"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a tab",
+      "requirements": [
+        "THEN I see the hover is strongly visually indicated"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I give focus to a tab without activating it (mouse down, slide off, mouse up)",
+      "requirements": [
+        "THEN I see the focus is strongly visually indicated on that tab but the associated tabpanel is <em>not</em> shown"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I use a mouse and I click a tab",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on that tab",
+        "THEN I see the content of the associated tabpanel"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I enter it with <kbd>Arrow</kbd> key navigation or <kbd>Tab</kbd> from a position <em>before</em> the tablist",
+      "requirements": [
+        "THEN I should hear the name of the tablist",
+        "THEN I must hear it announce itself as a tab",
+        "THEN I should hear it announce its number in the list of tabs and the total number of tabs",
+        "<mark>And if it is the active tab</mark>",
+        "THEN I must hear it announce its state as selected"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN a tab has either cursor or browser focus and I use <kbd>left arrow</kbd> and <kbd>right arrow</kbd>",
+      "requirements": [
+        "THEN I must hear focus moves to other tabs"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I use <kbd>Spacebar</kbd> or <kbd>Enter</kbd> to activate a tab",
+      "requirements": [
+        "THEN I should hear the tab is activated"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN focus is on a tab and I activate <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I should hear focus move to the active tabpanel boundary"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN focus is within the tabpanel or after the tablist and I activate <kbd>Shift</kbd> + <kbd>Tab</kbd>",
+      "requirements": [
+        "<mark>If there is no focusable element within the active tabpanel</mark>",
+        "THEN I should hear focus move to the active tabpanel"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN focus is on the tabpanel boundary and I activate <kbd>Shift</kbd> + <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I should hear focus move to the active tab"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN focus is on the tabpanel boundary and I activate back-<kbd>Arrow</kbd>",
+      "requirements": [
+        "THEN I should hear focus move to the final tab in the set of tabs"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to focus on a tab",
+      "requirements": [
+        "THEN I hear its label and purpose is clear (name)",
+        "THEN I hear it identifies its role of tab",
+        "THEN I hear it expresses its state (selected, pressed, or checked)"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with the tab in focus",
+      "requirements": [
+        "THEN I hear the tab is activated"
+      ],
+      "status": "pass"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>tab label</em></q>",
+      "requirements": [
+        "<mark>If <em>tab label</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see focus is strongly visually indicated on that tab",
+        "THEN I see the content of the associated tabpanel"
+      ],
+      "status": "pass"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a tablist is in view at the top and start reading order of my browser, and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see all tabs",
+        "<mark>If I do not see all tabs</mark>",
+        "THEN I see indication that some tabs are off-screen"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN some tabs are off-screen",
+      "requirements": [
+        "THEN I see there is at least one means to bring them into view",
+        "THEN I see they may be brought into view without horizontal scrolling the entire page"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN a tab has focus",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zoom-4",
+      "scenario": "WHEN I activate a tab",
+      "requirements": [
+        "THEN I see the tab is activated",
+        "THEN I see its tabpanel content without horizontal scrolling"
+      ],
+      "status": "pass"
+    }
+  ],
+  "checklist": {
+    "cognitive": [
+      {
+        "text": "Users' adjustments to text spacing do not result in loss of content or functionality",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Color is not used as the only means of conveying state (selected or unselected)",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Color is not used as the only means of conveying state (selected or unselected)",
+        "sc": "1.4.1"
+      },
+      {
+        "text": "Text has a 4.5:1 minimum contrast ratio",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "Text can resize up to 200% with no loss of information",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The selected state indication has a 3:1 minimum contrast ratio",
+        "sc": "1.4.11"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The click or tap target area includes the label and is no smaller than 24 pixels square",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "The selected and focus states have a 3:1 minimum contrast ratio against default",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "The focus indication has a 3:1 minimum contrast ratio against default and adjacent elements",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

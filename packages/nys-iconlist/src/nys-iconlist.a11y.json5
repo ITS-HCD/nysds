@@ -1,0 +1,110 @@
+// Accessibility tests for the icon list component. Format and rules: src/_data/a11yTests/README.md
+// nys-iconlist is static and never takes focus, so keyboard, mouse, and voice
+// tests are left out. Links placed in an item are covered by link testing.
+{
+  // nys-iconlistitem ships in the nys-iconlist package.
+  "watch": [
+    "nys-iconlist",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I move into an icon list, such as the contact details for a county DMV office",
+      "requirements": [
+        "THEN I hear it identifies its role of list.",
+        "THEN I hear the number of items in the list."
+      ],
+      // REVIEW: MCP says items render as list items; it doesn't document the list role on nys-iconlist.
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I read each item with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear the primary text, such as <q>Office hours: 9 a.m. to 5 p.m.</q>.",
+        "THEN I don't hear the icon, its name, or <q>image</q>."
+      ],
+      // REVIEW: MCP doesn't document whether item icons are hidden from assistive tech.
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I read an item that has a <code>secondary</code> line",
+      "requirements": [
+        "THEN I hear the primary text and then the secondary text, within the same list item."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I read an icon list that has <code>divider</code> set",
+      "requirements": [
+        "THEN I don't hear a separator between items."
+      ],
+      // REVIEW: MCP doesn't document whether the item dividers are hidden from assistive tech.
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN an icon list is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see each icon stays next to its text.",
+        "THEN I see the text wraps without overlapping the icon."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I magnify the screen to 400% at 1280 pixels wide",
+      "requirements": [
+        "THEN I see the entire list without horizontal scrolling."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "The list is exposed as a list, and each item as a list item",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Item icons are decorative and hidden from screen readers, so the text carries the meaning",
+        "sc": "1.1.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Each icon matches the meaning of its text, such as a phone icon for a phone number"
+      },
+      {
+        "text": "Primary and secondary text don't overlap the icon with increased text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Icon color doesn't carry meaning on its own",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Primary and secondary text have a 4.5:1 minimum contrast ratio, default and inverted",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "Primary and secondary text resize to 200% without clipping",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The list reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ]
+  }
+}

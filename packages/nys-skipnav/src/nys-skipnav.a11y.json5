@@ -1,0 +1,165 @@
+// Accessibility tests for the skip navigation component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-skipnav"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN a page loads and I use <kbd>Tab</kbd> once",
+      "requirements": [
+        "THEN I see the <q>Skip to main content</q> link is the first element to get focus",
+        "THEN I see the link appears on screen",
+        "THEN I see focus is strongly visually indicated on the link"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on the skip link and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see the page scrolls to the main content",
+        "THEN I see my next <kbd>Tab</kbd> moves focus to the first focusable element in the main content"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on the skip link and I use <kbd>Tab</kbd> without activating it",
+      "requirements": [
+        "THEN I see the skip link hides again",
+        "THEN I see focus moves to the first focusable element in the header"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Tab</kbd> once after a page loads",
+      "requirements": [
+        "THEN I hear <q>Skip to main content</q>",
+        "THEN I hear it identifies its role of link"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN focus is on the skip link and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I hear focus moves to the target element, the main content"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I use <kbd>Arrow</kbd> to read from the top of the page",
+      "requirements": [
+        "THEN I hear the skip link before the header content"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to the first element on the page",
+      "requirements": [
+        "THEN I hear <q>Skip to main content</q>",
+        "THEN I hear it identifies its role of link"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with the skip link in focus",
+      "requirements": [
+        "THEN I hear focus moves to the main content",
+        "THEN I hear my next swipe read the main content"
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Press Tab</q> after a page loads, then <q>Click Skip to main content</q>",
+      "requirements": [
+        "THEN I see the skip link appears",
+        "THEN I see the page moves to the main content"
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I magnify the screen to 200% and use <kbd>Tab</kbd> to show the skip link",
+      "requirements": [
+        "THEN I see the link text scales and is not cut off",
+        "THEN I see the link is not hidden behind the header or other sticky elements"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%, and show the skip link",
+      "requirements": [
+        "THEN I see the link text wraps instead of being cut off",
+        "THEN I see the page does not scroll horizontally"
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "A skip link lets users bypass repeated header content",
+        "sc": "2.4.1"
+      },
+      {
+        "text": "Give the main content container the id main-content, or set href to the id it has",
+        "sc": "1.3.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "The link text says where it goes",
+        "sc": "2.4.4"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "The visible skip link text meets 4.5:1 against its background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The skip link text resizes to 200% without being cut off",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The skip link is visible when it has focus",
+        "sc": "2.4.7"
+      }
+    ],
+    "motor": [
+      {
+        "text": "Place the skip link as the first focusable element on the page, before nys-unavheader",
+        "sc": "2.4.3"
+      },
+      {
+        "text": "Activating the skip link moves keyboard focus, not only the scroll position",
+        "sc": "2.4.1"
+      },
+      {
+        "text": "The focused skip link is not hidden by sticky content",
+        "sc": "2.4.11"
+      },
+      {
+        "text": "The skip link's focus indicator meets 3:1 against the link and the header behind it",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+// Accessibility tests for the accordion component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-accordion",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to an accordion",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the header by outline and background color."
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN I use <kbd>Spacebar</kbd> or <kbd>Enter</kbd> to activate the header",
+      "requirements": [
+        "THEN I see focus remains on the header.",
+        "THEN I see the visibility state has toggled."
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use either <kbd>Tab</kbd> or an <kbd>Arrow</kbd> to move focus to the header",
+      "requirements": [
+        "THEN I hear its purpose is clear (name).",
+        "THEN I hear it identifies its role of button or summary.",
+        "THEN I hear it expresses its state (expanded or collapsed)."
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I use <kbd>Spacebar</kbd> or <kbd>Enter</kbd> to activate the header",
+      "requirements": [
+        "THEN I hear the state has toggled.",
+        "THEN I hear focus remains on the header."
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a screen reader AND I swipe to focus on a button",
+      "requirements": [
+        "THEN I hear its purpose is clear (name).",
+        "THEN I hear it identifies its role of button or summary.",
+        "THEN I hear it expresses its state (expanded or collapsed)."
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with the button in focus",
+      "requirements": [
+        "THEN I hear the intended action occurs."
+      ],
+      "status": "pass"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>header text</em></q>",
+      "requirements": [
+        "<mark>If <em>header text</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see focus is strongly visually indicated on the header.",
+        "THEN I see the visibility state has toggled."
+      ],
+      "status": "pass"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a closed accordion is in view at the top and start reading order of my browser, and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see a graphic (adjacent to the header text) that indicates the component discloses content.",
+        "THEN I see the entire header text without horizontal scrolling."
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN the header has focus",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated by background color.",
+        "<mark>And if that focus was set by keyboard</mark>",
+        "THEN I see focus is strongly visually indicated by outline."
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I activate the header",
+      "requirements": [
+        "THEN I see the entire header text without horizontal scrolling."
+      ],
+      "status": "pass"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "All non-text content that is purely for decoration or which repeats existing on-screen text nearby should be ignored and skipped over by screen readers",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "Conveys the correct name, role, state",
+        "sc": "4.1.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Users' adjustments to text spacing do not result in loss of content or functionality",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Color is not used as the only means of conveying state (expanded or collapsed)",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Text has a 4.5:1 minimum contrast ratio",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The expanded or collapsed indicator has a 3:1 minimum contrast ratio",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "The expanded or collapsed indicator is in visual proximity to label",
+        "sc": "3.3.2"
+      },
+      {
+        "text": "Text can resize up to 200% with no loss of information",
+        "sc": "1.4.4"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The accessible name contains the visible label text",
+        "sc": "2.5.3"
+      },
+      {
+        "text": "The click or tap target area includes the label and is no smaller than 24 by 24 pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "The focus indication is visible (in some way)",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus indication has a 3:1 minimum contrast ratio against default and adjacent elements",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}
