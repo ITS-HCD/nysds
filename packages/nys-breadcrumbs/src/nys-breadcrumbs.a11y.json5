@@ -1,0 +1,237 @@
+// Accessibility tests for the breadcrumbs component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-breadcrumbs",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to a link",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on that link"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN I use <kbd>Enter</kbd> to activate a link",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on that button"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN the Breadcrumb is in a collapsed state and I use <kbd>Tab</kbd> to move focus to the revealer button",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on that button"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN I use <kbd>Spacebar</kbd> or <kbd>Enter</kbd> to activate the button",
+      "requirements": [
+        "THEN I see intermediate links appear and focus is strongly visually indicated on the first of them"
+      ],
+      "status": "pass"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a link",
+      "requirements": [
+        "THEN I see hover is strongly visually indicated"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I focus a link without activating it (mouse down, slide off, mouse up)",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated and the link is <strong>not</strong> followed"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN the breadcrumb is collapsed and I focus the revealer button without activating it (mouse down, slide off, mouse up)",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated and intermediate links are <strong>not</strong> shown"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN I click a link",
+      "requirements": [
+        "THEN I see my browser navigates"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Tab</kbd> to move focus to, or an <kbd>Arrow</kbd> key to navigate into, a Breadcrumb component",
+      "requirements": [
+        "THEN I hear I am within a navigation landmark that is unique on this page",
+        "THEN I hear a link identify as a link"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I use <kbd>Tab</kbd> or an <kbd>Arrow</kbd> key to navigate between Breadcrumb items",
+      "requirements": [
+        "THEN I hear link names correspond to their destinations"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I use <kbd>Tab</kbd> or an <kbd>Arrow</kbd> key to navigate to the final Breadcrumb item",
+      "requirements": [
+        "THEN I hear either the plain text name of the current page or a link to the parent page",
+        "<mark>And if I hear it is a link to the current page</mark>",
+        "THEN I hear it announced as <q>current</q>"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I use <kbd>Tab</kbd> or an <kbd>Arrow</kbd> key to navigate to the revealer button",
+      "requirements": [
+        "THEN I hear the button identify as <q>show more links</q>"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN focus is on the revealer button and I activate it with <kbd>Spacebar</kbd> or <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN focus is moved to the first revealed link and I hear its name"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I use <kbd>Enter</kbd> to activate a link",
+      "requirements": [
+        "THEN I hear my browser navigates"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe up or down to focus on a link",
+      "requirements": [
+        "THEN I hear the component is discoverable with screen reader shortcuts as a navigation landmark",
+        "THEN I hear the link names correspond to their destinations"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with a link in focus",
+      "requirements": [
+        "THEN I hear my browser navigates"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I swipe left or right to focus on the revealer button",
+      "requirements": [
+        "THEN I hear the button announces as <q>show more links</q>"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-4",
+      "scenario": "WHEN I double-tap with the revealer button in focus",
+      "requirements": [
+        "THEN I hear focus has moved to the first revealed link and its name"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-5",
+      "scenario": "WHEN I swipe left or right to focus on the final Breadcrumb item",
+      "requirements": [
+        "THEN I hear either the plain text name of the current page or a link to the parent page",
+        "<mark>And if I hear it is a link to the current page</mark>",
+        "THEN I hear it announced as <q>current</q>"
+      ],
+      "status": "pass"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>link text</em></q>",
+      "requirements": [
+        "<mark>And if that <em>link text</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see my browser navigates"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN the Breadcrumb is collapsed, and there is a visible revealer button, and I activate that button",
+      "requirements": [
+        "THEN I see the button disappears",
+        "THEN I see one or more intermediate links appear",
+        "THEN I see focus is strongly indicated on the first intermediate link"
+      ],
+      "status": "pass"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a Breadcrumb is in view at the top and start reading order of my browser, and I magnify the screen to 200%",
+      "requirements": [
+        "THEN I see links (and if present, a revealer button) scale and are readable and legible",
+        "<mark>And if the list of links exceeds horizontal space either on page load or after activating the revealer button</mark>",
+        "THEN I see links wrap",
+        "<mark>And if scrolling is necessary</mark>",
+        "THEN I see scrolling is in one dimension (preferably vertical)"
+      ],
+      "status": "pass"
+    }
+  ],
+  "checklist": {
+    "cognitive": [
+      {
+        "text": "Users' adjustments to text spacing do not result in loss of content or functionality",
+        "sc": "1.4.12"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Text can resize up to 200% with no loss of information",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "Text has a 4.5:1 minimum contrast ratio",
+        "sc": "1.4.3"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The focus indication is visible (in some way)",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus indication has a 3:1 minimum contrast ratio against default and adjacent elements",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

@@ -39,6 +39,13 @@ Before submitting a contribution, you’ll just need to create a GitHub account 
 - Submit a pull request
 - Link your pull request to the issue you created
 
+### Updating accessibility tests
+
+Each component's accessibility tests live in its package, in `packages/nys-{name}/src/nys-{name}.a11y.json5`. When you change how a component behaves, update its tests in the same pull request, and run `npm run a11y:check`.
+
+- [Accessibility test data](ACCESSIBILITY-TESTS.md): the file format and rules
+- [Accessibility testing for each release](ACCESSIBILITY-RELEASE-SCOPING.md): how a release's tests are chosen and recorded
+
 ## How we prioritize
 
 Once you've submitted a contribution, we'll triage it based on the following considerations:

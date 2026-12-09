@@ -1,0 +1,361 @@
+// Accessibility tests for the stepper component. Format and rules: src/_data/a11yTests/README.md
+{
+  // nys-step ships in the nys-stepper package. nys-button renders in the actions slot,
+  // and the stepper resizes those buttons.
+  // REVIEW: MCP doesn't document whether steps render nys-icon (for example, a check mark on completed steps).
+  "watch": [
+    "nys-stepper",
+    "nys-button"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus into the stepper",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the first completed or current step"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through the steps",
+      "requirements": [
+        "THEN I see focus moves through completed steps and the current step in order",
+        "THEN I see focus never lands on a future step"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on a completed step without an <code>href</code>, such as <q>Personal information</q>, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see <code>nys-step-click</code> fires with the step's label",
+        "THEN I see the step shows as selected",
+        "THEN I see the current step still shows as current",
+        "THEN I see focus stays on the step I activated"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN the stepper is in its compact view and I use <kbd>Tab</kbd> to move focus to the <q>Step 2 of 4</q> counter",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the counter"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN the compact step list is closed, focus is on the counter, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the full step list opens",
+        "THEN I see the counter text changes to <q>Back to Form</q>",
+        "THEN I see focus stays on the counter"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN the compact step list is open, focus is on the <q>Back to Form</q> counter, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the step list closes",
+        "THEN I see the counter text changes back to <q>Step 2 of 4</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-7",
+      "scenario": "WHEN the stepper has buttons in its actions slot, such as <q>Save and exit</q>, and I use <kbd>Tab</kbd> to move past the last navigable step",
+      "requirements": [
+        "THEN I see focus moves to the first actions button"
+      ],
+      // REVIEW: MCP doesn't document where the actions slot renders relative to the step list.
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a completed or current step",
+      "requirements": [
+        "THEN I see hover is strongly visually indicated"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I hover over a future step",
+      "requirements": [
+        "THEN I see no hover effect that suggests I can open it"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I click a completed step without an <code>href</code>",
+      "requirements": [
+        "THEN I see <code>nys-step-click</code> fires with the step's label",
+        "THEN I see the step shows as selected"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN I click a future step",
+      "requirements": [
+        "THEN I see <code>nys-step-click</code> does <strong>not</strong> fire"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-5",
+      "scenario": "WHEN the stepper is in its compact view, the step list is closed, and I click the counter",
+      "requirements": [
+        "THEN I see the full step list opens"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Arrow</kbd> to read into the stepper",
+      "requirements": [
+        "THEN I hear the stepper's label, such as <q>Apply for SNAP benefits</q>",
+        "THEN I hear a list and the number of steps in it"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move to a completed step",
+      "requirements": [
+        "THEN I hear its name and position, such as <q>Household information, step 2</q>",
+        "THEN I hear it identifies its role of button"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I move to the current step",
+      "requirements": [
+        "THEN I hear it announced as <q>current step</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I move to a completed step",
+      "requirements": [
+        "THEN I hear it is completed, not only that it comes before the current step"
+      ],
+      // REVIEW: MCP doesn't document how a completed step is announced. aria-current covers only the current step.
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I use <kbd>Arrow</kbd> to move to a future step",
+      "requirements": [
+        "THEN I hear its name and position as plain text",
+        "THEN I do <strong>not</strong> hear it identifies its role of button"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I have gone back to review a completed step and I move to it in the stepper",
+      "requirements": [
+        "THEN I hear it's the step being displayed"
+      ],
+      // REVIEW: MCP doesn't document how the selected step (the one being displayed) is announced when it differs from the current step.
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN the stepper is in its compact view and I move focus to the counter",
+      "requirements": [
+        "THEN I hear <q>Expand step navigation. You are on Step 2 of 4</q>",
+        "THEN I hear it identifies its role of button",
+        "THEN I hear its state is collapsed"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN focus is on the compact counter and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I hear the state has toggled",
+        "THEN I hear focus remains on the counter"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to move through the steps",
+      "requirements": [
+        "THEN I hear each step's name and position, such as <q>Household information, step 2</q>",
+        "THEN I hear the current step identify as <q>current step</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I swipe to the compact counter",
+      "requirements": [
+        "THEN I hear <q>Expand step navigation. You are on Step 2 of 4</q>",
+        "THEN I hear it identifies its role of button",
+        "THEN I hear its state is collapsed"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I double-tap with the compact counter in focus",
+      "requirements": [
+        "THEN I hear the state has toggled"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-4",
+      "scenario": "WHEN I double-tap with a completed step in focus",
+      "requirements": [
+        "THEN I hear focus stays on that step"
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>step label</em></q>, such as <q>Click Personal information</q>",
+      "requirements": [
+        "<mark>If <em>step label</em> is a completed step</mark>",
+        "THEN I see the step shows as selected"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN the stepper is in its compact view and I command, <q>Click Step 2 of 4</q>",
+      "requirements": [
+        "THEN I see the full step list opens"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-3",
+      "scenario": "WHEN the compact step list is open and I command, <q>Click Back to Form</q>",
+      "requirements": [
+        "THEN I see the step list closes"
+      ],
+      // REVIEW: MCP gives the counter's accessible name for the collapsed state only. When open, its name must still contain the visible "Back to Form".
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I magnify the screen to 200%",
+      "requirements": [
+        "THEN I see step labels scale and are readable",
+        "THEN I see long step labels, such as <q>Household income and expenses</q>, wrap instead of being cut off"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%",
+      "requirements": [
+        "THEN I see the stepper switches to its compact view with a <q>Step 2 of 4</q> counter",
+        "THEN I see the page does not scroll horizontally"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN the compact step list is open at 400%",
+      "requirements": [
+        "THEN I see I can reach every step by scrolling vertically"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-4",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and use <kbd>Tab</kbd> to move through the steps",
+      "requirements": [
+        "THEN I see the step number markers",
+        "THEN I see which step is current",
+        "THEN I see the focus indicator"
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Place the stepper outside the form element, with the form fields in the main content beside it",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Mark exactly one step as current, and update it when the user advances",
+        "sc": "4.1.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Step labels describe the section of the form, such as Household information",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Set the stepper label to the task, such as Apply for SNAP benefits",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Step labels wrap, not truncate, when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Current, completed, and future steps differ by more than color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Step labels, step numbers, and the compact counter meet 4.5:1 against their backgrounds",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "Step markers and the compact progress bar meet 3:1 against the background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Step labels resize to 200% without being cut off",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The compact view reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "Each navigable step and the compact counter is no smaller than 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "When nys-step-click fires, move focus to the heading of the section you display",
+        "sc": "2.4.3"
+      },
+      {
+        "text": "The step focus indicator meets 3:1 against the stepper background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+// Accessibility tests for the icon component. Format and rules: src/_data/a11yTests/README.md
+// nys-icon is static and never takes focus, so keyboard, mouse, and voice
+// tests are left out. Icons inside buttons and links are covered by those
+// components' tests.
+{
+  "watch": [
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I read past an icon without <code>ariaLabel</code>, such as a phone icon beside <q>518-555-0100</q>",
+      "requirements": [
+        "THEN I hear only the nearby text, and not the icon, its name, or <q>image</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I read an icon that has <code>ariaLabel=\"Warning\"</code>",
+      "requirements": [
+        "THEN I hear <q>Warning</q> once.",
+        "THEN I hear it identifies its role of image."
+      ],
+      // REVIEW: MCP says ariaLabel adds aria-label to the SVG but doesn't document whether the SVG gets an image role.
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I read an icon without <code>ariaLabel</code> from a library registered with <code>registerIconLibrary()</code>",
+      "requirements": [
+        "THEN I don't hear the icon, its name, or <q>image</q>."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe through content that contains an icon without <code>ariaLabel</code>",
+      "requirements": [
+        "THEN I hear the screen reader move from the text before the icon straight to the text after it."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view icons with and without a <code>color</code>",
+      "requirements": [
+        "THEN I see each icon in the system text color."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Leave ariaLabel unset on decorative icons and icons next to text that says the same thing",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "Set ariaLabel on icons that convey meaning on their own, stating the meaning, not the icon name",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "When you rotate or flip an icon, its ariaLabel matches the new meaning, such as \"Next\" for a flipped back arrow",
+        "sc": "1.1.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Icons are paired with visible text when their meaning might not be clear"
+      },
+      {
+        "text": "The same icon means the same thing across the site",
+        "sc": "3.2.4"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Icon color is not the only way meaning is conveyed, such as red for an error",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Icons that convey meaning have a 3:1 minimum contrast ratio against their background, including a custom color",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Icons that convey meaning stay visible and next to their text when text resizes to 200%",
+        "sc": "1.4.4"
+      }
+    ]
+  }
+}

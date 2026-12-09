@@ -1,0 +1,313 @@
+// Accessibility tests for the dropdown menu component. Format and rules: src/_data/a11yTests/README.md
+//
+// MCP says the menu renders as <ul role="menu"> named by `label` (falling back to "Menu"),
+// and that nys-dropdownmenuitem renders a link when `href` is set and a button when it's empty.
+// These tests cover only what the WAI-ARIA Authoring Practices menu button pattern requires,
+// not its optional behavior (wrapping, Home and End, typeahead).
+{
+  // nys-dropdownmenuitem ships in the nys-dropdownmenu package. The trigger is usually
+  // a nys-button, and items can show nys-icon prefix and suffix icons.
+  "watch": [
+    "nys-dropdownmenu",
+    "nys-button",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN focus is on the trigger button, such as <q>Account</q>, and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the menu opens",
+        "THEN I see focus is strongly visually indicated on the first menu item"
+      ],
+      // REVIEW: MCP doesn't document the menu's keyboard support or where focus goes when it opens.
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is in the open menu and I use <kbd>Down Arrow</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the next item"
+      ],
+      // REVIEW: MCP doesn't document arrow key support in the menu.
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is in the open menu and I use <kbd>Up Arrow</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the previous item"
+      ],
+      // REVIEW: MCP doesn't document arrow key support in the menu.
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN the menu is open and I use <kbd>Escape</kbd>",
+      "requirements": [
+        "THEN I see the menu closes",
+        "THEN I see focus is strongly visually indicated on the trigger button"
+      ],
+      // REVIEW: MCP doesn't document Escape or focus return to the trigger.
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN focus is on a menu item and I use <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see the menu closes"
+      ],
+      // REVIEW: MCP doesn't document Tab behavior. The site docs say Tab closes the menu only when leaving the last item.
+      "status": "todo"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN focus is on a button item, such as <q>Print renewal notice</q>, and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see <code>nys-click</code> fires with the item's label",
+        "THEN I see the menu closes"
+      ],
+      // REVIEW: MCP doesn't document that activating an item closes the menu.
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a menu item",
+      "requirements": [
+        "THEN I see hover is strongly visually indicated"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN the menu is closed and I click the trigger button",
+      "requirements": [
+        "THEN I see the menu opens next to the trigger"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I click a disabled item",
+      "requirements": [
+        "THEN I see <code>nys-click</code> does <strong>not</strong> fire"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN the menu is open and I click outside it",
+      "requirements": [
+        "THEN I see the menu closes"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I move focus to the trigger button",
+      "requirements": [
+        "THEN I hear its name, such as <q>Account</q>",
+        "THEN I hear it identifies its role of button.",
+        "THEN I hear it has a menu pop-up.",
+        "THEN I hear its state is collapsed"
+      ],
+      // REVIEW: MCP doesn't document aria-haspopup or aria-expanded on the trigger.
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN the dropdown menu has <code>label=\"Account options\"</code> and I open it",
+      "requirements": [
+        "THEN I hear I am in a menu named <q>Account options</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN the dropdown menu has no <code>label</code> and I open it",
+      "requirements": [
+        "THEN I hear I am in a menu named <q>Menu</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN focus is in the open menu and I use <kbd>Down Arrow</kbd>",
+      "requirements": [
+        "THEN I hear the next item's name, such as <q>Renew a registration</q>",
+        "THEN I hear it identifies its role of menu item"
+      ],
+      // REVIEW: MCP doesn't document the item role (menuitem).
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I move to an item with a <code>prefixIcon</code> or <code>suffixIcon</code>",
+      "requirements": [
+        "THEN I hear only the item's label, not an icon name"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I move to a disabled item",
+      "requirements": [
+        "THEN I hear it announced as dimmed or unavailable"
+      ],
+      // REVIEW: MCP doesn't document how a disabled item exposes its state, or whether it stays focusable.
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN the menu is open and I use <kbd>Escape</kbd>",
+      "requirements": [
+        "THEN I hear focus is back on the trigger button",
+        "THEN I hear its state is collapsed"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to focus on the trigger button",
+      "requirements": [
+        "THEN I hear its name",
+        "THEN I hear its state is collapsed"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with the trigger button in focus",
+      "requirements": [
+        "THEN I hear the menu opens"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I swipe through the open menu",
+      "requirements": [
+        "THEN I hear each item's name, and that it's a menu item"
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>trigger label</em></q>, such as <q>Click Account</q>",
+      "requirements": [
+        "THEN I see the menu opens"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN the menu is open and I command, <q>Click <em>item label</em></q>, such as <q>Click Print renewal notice</q>",
+      "requirements": [
+        "<mark>If <em>item label</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see <code>nys-click</code> fires with the item's label"
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I magnify the screen to 200% and open the menu",
+      "requirements": [
+        "THEN I see long item labels, such as <q>Notification and contact preferences</q>, wrap instead of being cut off"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%, and open the menu",
+      "requirements": [
+        "THEN I see the menu stays within the screen and I can reach every item",
+        "THEN I see the page does not scroll horizontally"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and open the menu with the keyboard",
+      "requirements": [
+        "THEN I see the menu border",
+        "THEN I see the focus indicator on the focused item"
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Point the menu's for attribute at the trigger's id, and give the trigger a visible label",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Set label when the page has more than one dropdown menu, so each menu has a distinct name",
+        "sc": "2.4.6"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Item labels describe the action or destination, such as Print renewal notice",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Moving focus through items does not trigger an action",
+        "sc": "3.2.1"
+      },
+      {
+        "text": "Long item labels wrap, not truncate, when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Disabled items are conveyed by more than color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Item labels meet 4.5:1 against the menu background in default, hover, and focus states",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The menu border meets 3:1 against the page behind it",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "The open menu reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "Focus can always leave the open menu with Tab or Escape",
+        "sc": "2.1.2"
+      },
+      {
+        "text": "The trigger and each item are no smaller than 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "Choose a position that keeps the open menu clear of sticky headers, so a focused item isn't hidden",
+        "sc": "2.4.11"
+      },
+      {
+        "text": "The item focus indicator meets 3:1 against the menu background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

@@ -28,6 +28,10 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - name: Install dependencies
       run: npm i # default is `npm ci` but that causes issues ALL THE TIME, so we're reverting back to `npm i` this should NOT be changed back to npm ci.
+    # Fails the PR when a packages/nys-*/src/nys-*.a11y.json5 file breaks a
+    # rule in ACCESSIBILITY-TESTS.md. Runs before the build so it fails fast.
+    - name: Check accessibility test data
+      run: npm run a11y:check
     # Playwright browsers are cached per Playwright version, so they're only
     # downloaded when Playwright is upgraded. Their system libraries are
     # installed with apt, which can't be cached, so install-deps runs on a hit.

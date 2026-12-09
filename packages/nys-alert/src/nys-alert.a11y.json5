@@ -1,0 +1,276 @@
+// Accessibility tests for the alert component. Format and rules: src/_data/a11yTests/README.md
+{
+  // nys-button: the dismiss button. The MCP documents the close button but not
+  // which component renders it; confirm before release scoping relies on it.
+  "watch": [
+    "nys-alert",
+    "nys-icon",
+    "nys-button"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to an action link in an alert, such as <q>Learn more</q>",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the link."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to the dismiss button of a <code>dismissible</code> alert",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the dismiss button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on the dismiss button and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the alert closes.",
+        "THEN I see focus moves to the first focusable element after the alert."
+      ],
+      // REVIEW: MCP doesn't document where focus goes after the alert is dismissed.
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN an alert is added to the page while focus is on a form field",
+      "requirements": [
+        "THEN I see focus stays on the form field."
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over an action link or the dismiss button",
+      "requirements": [
+        "THEN I see the hover is strongly visually indicated."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I click the dismiss button",
+      "requirements": [
+        "THEN I see the alert closes."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and a <code>base</code>, <code>info</code>, or <code>success</code> alert is added to the page, such as <q>Your application was submitted</q>",
+      "requirements": [
+        "THEN I hear the heading and text announced once, after the screen reader finishes what it's reading."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN a <code>warning</code>, <code>danger</code>, or <code>emergency</code> alert is added to the page, such as <q>State offices in Albany close at noon</q>",
+      "requirements": [
+        "THEN I hear the heading and text announced once, right away, interrupting what the screen reader is reading."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN an alert is present when the page loads and I read through it with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear the alert's type, such as <q>Warning</q>, as text before the heading."
+      ],
+      // REVIEW: MCP doesn't document whether the type icon has an accessible name or whether the type is announced in text.
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move to an action link that has a <code>primaryLabel</code>, such as <q>Find your nearest DMV office</q>",
+      "requirements": [
+        "THEN I hear the <code>primaryLabel</code> text.",
+        "THEN I hear it identifies its role of link."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move to the dismiss button",
+      "requirements": [
+        "THEN I hear a name that describes the action, such as <q>Close alert</q>.",
+        "THEN I hear it identifies its role of button."
+      ],
+      // REVIEW: MCP doesn't document the dismiss button's accessible name.
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I activate the dismiss button",
+      "requirements": [
+        "THEN I hear the name of the first focusable element after the alert."
+      ],
+      // REVIEW: MCP doesn't document where focus goes after the alert is dismissed.
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and an alert is added to the page",
+      "requirements": [
+        "THEN I hear the heading and text announced once."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I swipe through a <code>dismissible</code> alert that has action links",
+      "requirements": [
+        "THEN I hear the heading, text, action links, and dismiss button in visual order."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I double-tap with the dismiss button in focus",
+      "requirements": [
+        "THEN I hear the alert closes."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>primaryLabel</em></q>, such as <q>Click Learn more</q>",
+      "requirements": [
+        "<mark>If <em>primaryLabel</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see the voice control system activates that link."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click close</q>",
+      "requirements": [
+        "THEN I see the alert closes."
+      ],
+      // REVIEW: MCP doesn't document the dismiss button's accessible name; this test assumes it contains "close".
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN an alert is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the icon, heading, text, links, and dismiss button without overlap."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I magnify the screen to 400% at 1280 pixels wide",
+      "requirements": [
+        "THEN I see the entire alert in one column without horizontal scrolling."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view each alert type",
+      "requirements": [
+        "THEN I see the alert's border and type icon.",
+        "THEN I see the focus indicator on the dismiss button when it has focus."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Alerts added after page load are announced without moving focus",
+        "sc": "4.1.3"
+      },
+      {
+        "text": "Choose the type by urgency: warning, danger, and emergency interrupt screen readers, so reserve them for messages that need attention now",
+        "sc": "4.1.3"
+      },
+      {
+        "text": "The type icon is hidden from screen readers, or its name repeats the type in text",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "The dismiss button has an accessible name",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Set primaryLabel and secondaryLabel to say where the link goes, not only \"Learn more\"",
+        "sc": "2.4.4"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "The heading states the outcome in plain language, such as \"Your application was submitted\""
+      },
+      {
+        "text": "Don't set a duration on alerts that need action or more than a few seconds to read",
+        "sc": "2.2.1"
+      },
+      {
+        "text": "Alert heading, body, and link text stay readable with increased text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Type (info, success, warning, danger, emergency) is conveyed by icon and text, not color alone",
+        "sc": "1.4.1"
+      },
+      {
+        "text": "Links in alert text are identifiable without color, such as by underline",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Heading, body, and link text have a 4.5:1 minimum contrast ratio against the alert background in every type",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The type icon and border accent have a 3:1 minimum contrast ratio against the alert background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Alert heading and body text resize to 200% without clipping",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The alert reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The dismiss button and action links work with a keyboard",
+        "sc": "2.1.1"
+      },
+      {
+        "text": "The dismiss button's click or tap target area is no smaller than 24 by 24 pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "Action links and the dismiss button show a visible focus indicator",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "Focus moves to the next focusable element after the alert is dismissed, not to the top of the page",
+        "sc": "2.4.3"
+      }
+    ]
+  }
+}
