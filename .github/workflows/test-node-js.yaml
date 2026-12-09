@@ -66,6 +66,10 @@ jobs:
       # node:test suites that start the built server and compare its token
       # and theme output against packages/tokens/dist/tokens.css.
       run: npm test -w @nysds/mcp-server
+    - name: Test accessibility checklists
+      # Validates every *.a11y.json5 checklist and tests the script that
+      # builds the accessibility testing issue (node:test).
+      run: npm run a11y:check && npm run test:review
     - name: Test Components
       run: npm run test:ai
       # continue-on-error: true

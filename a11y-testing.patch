@@ -1,0 +1,2473 @@
+diff --git a/.github/ISSUE_TEMPLATE/bug-a11y.md b/.github/ISSUE_TEMPLATE/bug-a11y.md
+index 042ffac..21f6cdd 100644
+--- a/.github/ISSUE_TEMPLATE/bug-a11y.md
++++ b/.github/ISSUE_TEMPLATE/bug-a11y.md
+@@ -10,6 +10,18 @@ type: Bug
+ 
+ ## Findings
+ 
++### Severity
++
++{{ADD ONE LABEL: Urgent (A/AA failure that blocks a task, no workaround — blocks release), High (AA failure with a workaround), Low (minor AA issue or AAA failure), Backlog (best practice)}}
++
++### WCAG success criterion
++
++{{E.G. 2.4.3 FOCUS ORDER, IF KNOWN}}
++
++### Found in
++
++{{LINK TO THE "A11Y TESTING" ISSUE AND THE TEST NAME, IF FOUND DURING RELEASE TESTING}}
++
+ ### Assistive Technology
+ 
+ {{AT NAME FROM CORE/FULL LIST}}
+diff --git a/.github/workflows/nysds-review.yaml b/.github/workflows/nysds-review.yaml
+index 30dd1c4..2657995 100644
+--- a/.github/workflows/nysds-review.yaml
++++ b/.github/workflows/nysds-review.yaml
+@@ -19,6 +19,15 @@
+ # Requires repo secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID. PRs from forks
+ # don't receive secrets, so they are skipped.
+ #
++# Accessibility testing issue: after the deploy, one GitHub issue per PR lists
++# the manual accessibility tests for every affected component (built by
++# src/scripts/nysds-review/testing-issue.mjs from the *.a11y.json5 checklists;
++# see ACCESSIBILITY-TESTING.md). It is created on the first run, updated on
++# every push after that (checked boxes are kept), and linked from the PR
++# comment. New issues are assigned to the usernames in the A11Y_TESTER
++# repository variable (Settings > Secrets and variables > Actions >
++# Variables), comma-separated; leave it empty to assign by hand.
++#
+ # Only PRs opened by the team below build the review app; everyone else's are
+ # skipped. The list is the PR author's GitHub username, matched exactly. Edit
+ # the list in the deploy job's `if` when the team changes. (GITHUB_TOKEN can't
+@@ -42,6 +51,7 @@ concurrency:
+ permissions:
+   contents: read
+   pull-requests: write
++  issues: write # the accessibility testing issue
+ 
+ jobs:
+   deploy:
+@@ -160,10 +170,34 @@ jobs:
+           PR_NUMBER: ${{ github.event.pull_request.number }}
+           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+ 
++      - name: Accessibility testing issue
++        id: testing_issue
++        # Creates or updates this PR's testing issue. A failure here (a broken
++        # checklist file, say) is reported but doesn't block the PR comment.
++        continue-on-error: true
++        uses: actions/github-script@v7
++        env:
++          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
++          A11Y_TESTER: ${{ vars.A11Y_TESTER }}
++        with:
++          script: |
++            const { syncTestingIssue } = await import(
++              `${process.env.GITHUB_WORKSPACE}/src/scripts/nysds-review/testing-issue.mjs`
++            );
++            const url = await syncTestingIssue({
++              github,
++              context,
++              manifestPath: ".preview/manifest.json",
++              previewUrl: process.env.PREVIEW_URL,
++              assignees: process.env.A11Y_TESTER ?? "",
++            });
++            core.setOutput("url", url);
++
+       - name: Comment on PR
+         uses: actions/github-script@v7
+         env:
+           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
++          TESTING_ISSUE_URL: ${{ steps.testing_issue.outputs.url }}
+         with:
+           script: |
+             const { deployedBody, upsertComment } = require("./src/scripts/nysds-review/preview-comment.cjs");
+@@ -171,5 +205,6 @@ jobs:
+               manifestPath: ".preview/manifest.json",
+               previewUrl: process.env.PREVIEW_URL,
+               sha: context.payload.pull_request.head.sha,
++              testingIssueUrl: process.env.TESTING_ISSUE_URL,
+             });
+             await upsertComment({ github, context, body });
+diff --git a/.github/workflows/test-node-js.yaml b/.github/workflows/test-node-js.yaml
+index 272e549..02005c6 100644
+--- a/.github/workflows/test-node-js.yaml
++++ b/.github/workflows/test-node-js.yaml
+@@ -66,6 +66,10 @@ jobs:
+       # node:test suites that start the built server and compare its token
+       # and theme output against packages/tokens/dist/tokens.css.
+       run: npm test -w @nysds/mcp-server
++    - name: Test accessibility checklists
++      # Validates every *.a11y.json5 checklist and tests the script that
++      # builds the accessibility testing issue (node:test).
++      run: npm run a11y:check && npm run test:review
+     - name: Test Components
+       run: npm run test:ai
+       # continue-on-error: true
+diff --git a/ACCESSIBILITY-HOW-TO-TEST.md b/ACCESSIBILITY-HOW-TO-TEST.md
+new file mode 100644
+index 0000000..545a90e
+--- /dev/null
++++ b/ACCESSIBILITY-HOW-TO-TEST.md
+@@ -0,0 +1,181 @@
++# How to test with assistive technology
++
++Setup and the keys or gestures needed for the NYSDS accessibility checklists. For the process, see [ACCESSIBILITY-TESTING.md](ACCESSIBILITY-TESTING.md).
++
++## Before you start
++
++| Device | Software |
++| --- | --- |
++| Windows | Chrome, NVDA (free), JAWS (licensed) |
++| Mac | Safari, VoiceOver (built in) |
++| iPhone | Safari, VoiceOver (built in) |
++| Android | Chrome, TalkBack (built in) |
++| Any | [Colour Contrast Analyser](https://www.tpgi.com/color-contrast-checker/) (free) |
++
++- Keep software up to date. Note versions in your summary comment.
++- On a phone, open the review app link from the testing issue.
++- To record what a screen reader said:
++  - **NVDA:** use Tools > Speech Viewer.
++  - **JAWS:** press Insert+Space, then H.
++  - **Mac VoiceOver:** turn on VoiceOver Utility > Visuals > Show caption panel.
++  - **Phones:** make a screen recording with sound.
++
++## Keyboard
++
++| Key | Action |
++| --- | --- |
++| Tab / Shift+Tab | Next / previous control |
++| Enter | Activate link or button |
++| Space | Activate button, toggle checkbox, open select |
++| Arrow keys | Move within radios, tabs, menus, options, calendars |
++| Escape | Close menu, popup or dialog |
++| Home / End | First / last item, where documented |
++
++Focus must always be visible.
++
++## Mouse
++
++- **Slide off:** press down on a control, move off it, release. Nothing should happen.
++- **Target size:** right-click the control, choose Inspect and hover the element to see its size. It needs to be at least 24×24 px, or have 24 px of spacing around it.
++
++## Visual inspection
++
++- **Text contrast:** Inspect the text, then click the color swatch next to `color` in Styles to see the ratio.
++- **Borders, icons, focus rings:** use the Colour Contrast Analyser eyedropper.
++- **States:** check hover, focus, selected, disabled and error. Use right-click > Force state in Elements.
++
++## Text resize
++
++The target is 200% text with nothing clipped or overlapping.
++
++- **Chrome:** Settings > Appearance > Customize fonts > Font size 32. Reset it to 16 afterward. Don't use "Very large"; it's only 150%.
++- **iOS Safari:** tap **aA** and zoom to 200%.
++- **Android Chrome:** Settings > Accessibility > Text scaling 200%.
++
++**Text spacing (WCAG 1.4.12):** paste this into the Chrome console. Reload to undo it.
++
++```js
++(() => {
++  const css = "*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}";
++  const add = (root) => {
++    const style = document.createElement("style");
++    style.textContent = css;
++    (root.head ?? root).append(style);
++    root.querySelectorAll("*").forEach((el) => el.shadowRoot && add(el.shadowRoot));
++  };
++  add(document);
++})();
++```
++
++## Reflow
++
++The target is no sideways scrolling and nothing lost. Tables and maps are exempt.
++
++- **Chrome:** press F12, then Ctrl+Shift+M. Choose Responsive and set 320 wide, then 640×256.
++- **iOS Safari:** zoom to 200% with **aA**. Check portrait and landscape.
++- **Android Chrome:** set Text scaling to 200%. Check portrait and landscape.
++
++## NVDA
++
++Free from [nvaccess.org](https://www.nvaccess.org/). Test with Chrome.
++
++- **Start:** Ctrl+Alt+N
++- **Quit:** NVDA+Q
++- **Stop speech:** Ctrl
++- **The NVDA key:** Insert, or Caps Lock with the laptop layout.
++
++| Keys | Action |
++| --- | --- |
++| Down / Up Arrow | Next / previous line |
++| Tab / Shift+Tab | Next / previous control |
++| H / D | Next heading / landmark (add Shift to go back) |
++| B, F, K | Next button, form field, link |
++| NVDA+Down Arrow | Read all |
++| NVDA+F7 | Elements list |
++| NVDA+Space | Toggle browse / focus mode |
++
++If arrow keys don't work in a widget, toggle the mode with NVDA+Space.
++
++In focus mode, the first Escape may only switch NVDA back to browse mode. Press Escape again, and note this in any bug.
++
++## JAWS
++
++Licensed, from Freedom Scientific. Test with Chrome.
++
++- **Quit:** Insert+F4
++- **Stop speech:** Ctrl
++- **The JAWS key:** Insert, or Caps Lock with the laptop layout.
++
++| Keys | Action |
++| --- | --- |
++| Down / Up Arrow | Next / previous line |
++| Tab / Shift+Tab | Next / previous control |
++| H / R | Next heading / landmark (add Shift to go back) |
++| Q | Main region |
++| B, F | Next button, form field |
++| Insert+Down Arrow | Read all |
++| Insert+F6 / F7 / F5 | List headings / links / form fields |
++| Insert+Z | Toggle virtual cursor |
++
++**Forms mode:** JAWS usually turns it on by itself. To turn it on yourself, press Enter on a field; Numpad Plus leaves it.
++
++Escape behaves as it does in NVDA.
++
++## VoiceOver on Mac
++
++Test with Safari.
++
++**One-time setup:**
++- Turn on System Settings > Keyboard > Keyboard navigation.
++- Turn on Safari > Settings > Advanced > Press Tab to highlight each item.
++
++**Using VoiceOver:**
++- **Toggle:** Cmd+F5
++- **Stop speech:** Control
++- **VO:** Control+Option
++
++| Keys | Action |
++| --- | --- |
++| VO+Right / Left Arrow | Next / previous item |
++| VO+Space | Activate |
++| Tab / Shift+Tab | Next / previous control |
++| VO+U | Rotor: Left/Right to pick a list, Up/Down to choose, Enter to go |
++| VO+Cmd+H | Next heading |
++| VO+Shift+Down / Up Arrow | Enter / exit a group |
++| VO+A | Read all |
++
++## VoiceOver on iOS
++
++Test with Safari.
++
++**First**, set Settings > Accessibility > Accessibility Shortcut to VoiceOver. After that, triple-clicking the side button toggles VoiceOver.
++
++| Gesture | Action |
++| --- | --- |
++| Swipe right / left | Next / previous item |
++| Double tap | Activate |
++| Two-finger swipe up | Read all |
++| Two-finger tap | Pause speech |
++| Three-finger swipe up / down | Scroll |
++| Two-finger rotate (rotor) | Pick headings, links, etc., then swipe up / down |
++| Two-finger scrub (Z shape) | Back, or close a popup |
++
++Avoid a three-finger triple tap. It turns on Screen Curtain and blacks out the screen.
++
++## TalkBack
++
++Test with Chrome.
++
++**First**, turn on the TalkBack shortcut in Settings > Accessibility > TalkBack. After that, holding both volume keys for 3 seconds toggles TalkBack.
++
++| Gesture | Action |
++| --- | --- |
++| Swipe right / left | Next / previous item |
++| Double tap | Activate |
++| Two-finger swipe | Scroll |
++| Two-finger tap | Pause speech |
++| Swipe down then left | Back |
++| Three-finger tap, or swipe down then right | TalkBack menu |
++| Three-finger swipe up / down, or swipe up then down | Change reading control, then swipe up / down |
++
++Gestures vary by device. See [Google's gesture list](https://support.google.com/accessibility/android/answer/6151827).
+diff --git a/ACCESSIBILITY-TESTING.md b/ACCESSIBILITY-TESTING.md
+new file mode 100644
+index 0000000..208bfae
+--- /dev/null
++++ b/ACCESSIBILITY-TESTING.md
+@@ -0,0 +1,143 @@
++# NYSDS accessibility testing plan
++
++How each release is tested for accessibility. For setting up and using each assistive technology, see [ACCESSIBILITY-HOW-TO-TEST.md](ACCESSIBILITY-HOW-TO-TEST.md).
++
++## Summary
++
++- **Standard:** WCAG 2.2 AA, as required by [NYS-P08-005](https://its.ny.gov/system/files/documents/2025/12/nys-p08-005-accessibility-of-information-communication-technology.pdf). AAA is a nice-to-have. Each component also gets a basic check that it renders and works as documented.
++- **Scope:** every component a PR changes, plus every component that uses one.
++- **Assignment:** each PR gets a GitHub testing issue that lists every test as a checkbox.
++- **Timing:** releases are every 2 weeks. Testing happens in week 1; fixes and retests in week 2.
++- **Release blockers:** only **Urgent** bugs. Everything else is fixed in a later release.
++
++Rough test counts per PR:
++
++| PR | Checks |
++| --- | --- |
++| One component changed (e.g. modal) | ~55 |
++| Widely used component changed (e.g. button) | ~130 |
++| New component | ~70 |
++| Design tokens changed | ~250 |
++
++## Roles
++
++| Role | Does |
++| --- | --- |
++| PR author | Describes shared-code changes. Adds the `a11y: full battery` label to breaking changes. |
++| Tester | Runs testing issues in week 1, files bugs, retests fixes in week 2. |
++| Accessibility team | Owns the checklists and answers questions. |
++| Engineers | Fix bugs, Urgent and High first. |
++
++## How a PR becomes a testing issue
++
++1. A PR is opened against `develop` or `main`.
++2. The **NYSDS Review App** workflow finds the affected components, builds their story pages, and runs an axe scan and a visual diff.
++3. The workflow creates the testing issue and gives it:
++   - the `Accessibility` and `a11y testing` labels
++   - the PR's milestone
++   - `A11Y_TESTER` as assignee, if that variable is set
++4. The PR comment links to the issue.
++5. New commits update the issue. Checked boxes stay checked.
++
++## What gets tested
++
++| Component is in the issue because it... | Tests | Tools |
++| --- | --- | --- |
++| is **new** | its checklist + universal checklist | Full battery |
++| **changed** | its checklist + universal checklist | Core battery (Full with the `a11y: full battery` label) |
++| **uses a changed component** | tests tagged for that change + the component's note | one tool per test |
++| **uses changed shared code** (tokens, styles, internals, codegen, stories) | tests tagged for that package + the component's note | one tool per test |
++
++- A component with no checklist of its own gets the universal checklist only.
++- Internal components (`nys-label`, `nys-errormessage`, `nys-fileitem`) are tested through the components that use them.
++- Which tests run for which change is set in each checklist. See [the checklist format](src/a11y/README.md).
++
++### Batteries
++
++| Core (every PR) | Full adds |
++| --- | --- |
++| Keyboard, mouse, visual inspection (Windows, Chrome) | VoiceOver (Mac) |
++| JAWS, NVDA (Windows, Chrome) | Text resize, reflow (Android) |
++| VoiceOver (iOS), TalkBack (Android) | |
++| Text resize, reflow (Chrome, iOS) | |
++
++Phones are tested with their screen reader and zoom only, not a keyboard or mouse. Voice control and high contrast themes are out of scope.
++
++Dark mode will be added as a tool once it's enabled. Other themes aren't tested.
++
++## Schedule
++
++| When | What |
++| --- | --- |
++| Days 1–5 | Run every testing issue in the release milestone and file bugs. |
++| Days 6–8 | Engineers fix Urgent and High bugs; the tester retests. |
++| Days 9–10 | Release if there are no open Urgent bugs. |
++
++If week 1 can't fit everything, test changed components first, then spot checks. Flag what's left by day 3.
++
++## Working through an issue
++
++1. Open the issue and the review app link.
++2. Test one component at a time, and finish one tool before switching.
++3. Read the component's "What to look at" note first.
++4. Check a box only when the test passes on every story it applies to.
++5. When a test fails, leave the box unchecked. File a bug and link it in a comment.
++6. When you're done, every box is either checked or has a bug. Post a one-line summary and close the issue.
++
++You don't need to retest what the axe scan already reports. Just make sure each reported problem has a bug.
++
++## Bugs and severity
++
++File one bug per problem with the [Accessibility Bug template](.github/ISSUE_TEMPLATE/bug-a11y.md). Include:
++
++- the story URL
++- the assistive technology, browser and versions
++- steps, actual result and expected result
++- the WCAG criterion
++- a link to the testing issue
++
++| Severity | Meaning | Blocks release |
++| --- | --- | --- |
++| Urgent | A or AA failure that blocks a task, with no workaround | Yes |
++| High | AA failure with a workaround | No |
++| Low | Minor AA issue or AAA failure | No |
++| Backlog | Best practice | No |
++
++## Checklists
++
++- Component checklists are in `packages/<component>/src/<component>.a11y.json5`.
++- The universal checklist and the battery are in `src/a11y/`.
++- The universal checklist came from the Modal page. The accessibility team will replace or extend it.
++- New features add tests. Bugs that no test caught add tests.
++- CI runs `npm run a11y:check`.
++
++## Automation roadmap
++
++Already automated: axe in unit tests, the review app scan, and visual diffs.
++
++Next, in order:
++
++1. Clicks and callbacks fire the right events.
++2. Focus returns to the trigger after close.
++3. A modal traps focus.
++4. Escape closes only the innermost layer.
++5. Every control is reachable with Tab.
++6. Accessible names and roles match the docs.
++7. No sideways scroll at 320px.
++8. Token pairs meet 4.5:1 contrast.
++
++Each automated check is removed from the manual checklist.
++
++## Later: components together
++
++Once a quarter, the accessibility team tests combinations such as:
++
++- a form with errors
++- a modal containing a form
++- the header and footer on a full page
++
++## One-time setup
++
++- [ ] Create the labels `a11y testing`, `a11y: full battery`, and (if missing) `Urgent`, `High`, `Low`, `Backlog`.
++- [ ] Optional: set the repository variable `A11Y_TESTER` (comma-separated usernames).
++- [ ] Put each release's milestone on its PRs.
+diff --git a/package-lock.json b/package-lock.json
+index d6fa93d..d5d01b6 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -44,6 +44,7 @@
+         "eslint-plugin-prettier": "^5.5.5",
+         "eslint-plugin-storybook": "10.6.3",
+         "i": "^0.3.7",
++        "json5": "^2.2.3",
+         "lit": "^3.3.1",
+         "lit-analyzer": "^2.0.3",
+         "pixelmatch": "^7.2.0",
+diff --git a/package.json b/package.json
+index 8e49f67..994e3dd 100644
+--- a/package.json
++++ b/package.json
+@@ -59,6 +59,9 @@
+     "vr:report": "node src/scripts/nysds-review/visual.mjs report",
+     "test:ai": "export NYSDS_TEST_OUTPUT=ai && wtr --node-resolve",
+     "test:all": "npm run test && npm run test:examples",
++    "test:review": "node --test src/scripts/nysds-review/testing-issue.test.mjs",
++    "a11y:issue": "node src/scripts/nysds-review/testing-issue.mjs",
++    "a11y:check": "node src/scripts/nysds-review/testing-issue.mjs --check",
+     "storybook": "cross-env NODE_ENV=production storybook dev -p 6006",
+     "storybook:build:all": "cross-env NODE_ENV=production npm run build:all && npm run storybook",
+     "build-storybook": "npm run build:packages && storybook build",
+@@ -118,6 +121,7 @@
+     "eslint-plugin-prettier": "^5.5.5",
+     "eslint-plugin-storybook": "10.6.3",
+     "i": "^0.3.7",
++    "json5": "^2.2.3",
+     "lit": "^3.3.1",
+     "lit-analyzer": "^2.0.3",
+     "pixelmatch": "^7.2.0",
+diff --git a/packages/nys-modal/src/nys-modal.a11y.json5 b/packages/nys-modal/src/nys-modal.a11y.json5
+new file mode 100644
+index 0000000..b5ecaf0
+--- /dev/null
++++ b/packages/nys-modal/src/nys-modal.a11y.json5
+@@ -0,0 +1,234 @@
++// Accessibility checklist for nys-modal.
++// Source: https://designsystem.ny.gov/components/modal/accessibility-tests/
++// The zoom, reflow, contrast and focus-ring checks from that page live in the
++// universal checklist (src/a11y/universal.a11y.json5), which is included
++// automatically. Format: src/a11y/README.md.
++{
++  id: "nys-modal",
++  title: "Modal",
++  docs: "https://designsystem.ny.gov/components/modal/accessibility-tests/",
++
++  // What to look at when a shared package changes, in plain words. Shown at
++  // the top of this component's section in the testing issue.
++  onSharedChange: {
++    tokens: "Check the dimmed backdrop, the dialog's border and the dismiss button's focus ring against the page behind them.",
++    styles: "Check the dialog at 320px wide and at 200% text size: the heading, body and action buttons must all stay inside the dialog and scroll.",
++    internals: "The focus trap and focus return depend on shared code. Run the keyboard and desktop screen reader sections in full.",
++  },
++
++  // What to look at when a component this one uses changes.
++  onDependencyChange: {
++    "nys-button": "The dismiss (X) button and the action buttons are nys-button. Check that they are announced with their labels, can be reached with Tab, and close the dialog.",
++  },
++
++  // Shown as a reminder before the sections. Every section starts here.
++  opening: "To open the dialog, activate the launch button on the story page. When it opens: focus goes to a sensible place inside the dialog, the page behind is dimmed, the dialog has a heading that says what it is for, and there is at least one clearly labelled button to close it.",
++
++  sections: [
++    {
++      id: "keyboard",
++      title: "Keyboard",
++      tools: ["keyboard-windows-chrome"],
++      setup: "Use only Tab, Shift+Tab, Enter, Space and Escape. Open the dialog with Enter on the launch button.",
++      tests: [
++        {
++          id: "modal-kb-01",
++          title: "Opening shows the dialog correctly",
++          action: "Press Enter on the launch button.",
++          expected: "Focus is inside the dialog, the page behind is dimmed, the dialog has a heading, and a labelled close button is present.",
++          wcag: ["2.4.3", "1.3.1"],
++          level: "A",
++          runWhen: ["shared:styles"],
++        },
++        {
++          id: "modal-kb-02",
++          title: "Tab wraps inside the dialog",
++          action: "Press Tab repeatedly.",
++          expected: "Focus moves through every control in the dialog, then wraps back to the first one. It never reaches the page behind.",
++          wcag: ["2.1.2", "2.4.3"],
++          level: "A",
++          runWhen: ["dependency", "shared:internals"],
++        },
++        {
++          id: "modal-kb-03",
++          title: "Shift+Tab wraps inside the dialog",
++          action: "Press Shift+Tab repeatedly.",
++          expected: "Focus moves backwards through the dialog's controls and wraps from the first to the last. It never reaches the page behind.",
++          wcag: ["2.1.2", "2.4.3"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-kb-04",
++          title: "Escape in a nested control only closes that control",
++          action: "Use a story with a select or menu inside the dialog. Open it, then press Escape.",
++          expected: "Only the select or menu closes. Focus stays on it and the dialog stays open.",
++          wcag: ["2.1.1"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-kb-05",
++          title: "Escape closes the dialog",
++          action: "With focus anywhere in the dialog, press Escape.",
++          expected: "The dialog closes, the dimming goes away, and focus returns to the launch button.",
++          wcag: ["2.1.1", "2.4.3"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-kb-06",
++          title: "A close button closes the dialog",
++          action: "Tab to a close or cancel button and press Enter, then reopen and try Space.",
++          expected: "The dialog closes each time and focus returns to the launch button.",
++          wcag: ["2.1.1", "2.4.3"],
++          level: "A",
++          runWhen: ["dependency:nys-button"],
++        },
++      ],
++    },
++    {
++      id: "mouse",
++      title: "Mouse",
++      tools: ["mouse-windows-chrome"],
++      setup: "Use a two-button mouse with a scroll wheel. Click the launch button to open the dialog.",
++      tests: [
++        {
++          id: "modal-ms-01",
++          title: "Clicking the page behind does nothing",
++          action: "With the dialog open, click on the dimmed page behind it.",
++          expected: "Nothing happens. The dialog stays open.",
++          level: "best-practice",
++        },
++        {
++          id: "modal-ms-02",
++          title: "Clicking a close button closes the dialog",
++          action: "Click a close or cancel button.",
++          expected: "The dialog closes, the dimming goes away, and focus returns to the launch button.",
++          wcag: ["2.4.3"],
++          level: "A",
++          runWhen: ["dependency:nys-button"],
++        },
++        {
++          id: "modal-ms-03",
++          title: "Sliding off a close button cancels",
++          action: "Press down on a close button, slide off it, then release.",
++          expected: "The dialog stays open and focus stays on the button.",
++          wcag: ["2.5.2"],
++          level: "A",
++        },
++      ],
++    },
++    {
++      id: "screen-reader-desktop",
++      title: "Desktop screen reader",
++      tools: ["nvda-windows-chrome", "jaws-windows-chrome", "voiceover-mac-safari"],
++      setup: "Start the screen reader first. Don't use the mouse. Open the dialog with Enter on the launch button.",
++      tests: [
++        {
++          id: "modal-sr-01",
++          title: "Announced as a dialog with its title",
++          action: "Open the dialog.",
++          expected: "The screen reader says it is a dialog and reads its heading (and description, if it has one).",
++          wcag: ["4.1.2", "1.3.1"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-sr-02",
++          title: "Tab stays inside the dialog",
++          action: "Press Tab repeatedly.",
++          expected: "Focus stays in the dialog and wraps from last to first.",
++          wcag: ["2.1.2", "2.4.3"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-sr-03",
++          title: "Shift+Tab stays inside the dialog",
++          action: "Press Shift+Tab repeatedly.",
++          expected: "Focus stays in the dialog and wraps from first to last.",
++          wcag: ["2.1.2", "2.4.3"],
++          level: "A",
++        },
++        {
++          id: "modal-sr-04",
++          title: "Reading mode stays inside the dialog",
++          action: "Read with the arrow keys, and jump by heading (H) or landmark (R in JAWS, D in NVDA, the VO+U rotor on Mac), past both the start and the end of the dialog.",
++          expected: "You can't read or jump to anything on the page behind the dialog.",
++          wcag: ["1.3.1", "2.4.3"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-sr-05",
++          title: "Close button has a clear label",
++          action: "Find the close buttons with Tab or the arrow keys.",
++          expected: "At least one is announced with a familiar label such as \"Close\", \"Cancel\" or \"Dismiss\".",
++          wcag: ["4.1.2", "2.4.6"],
++          level: "A",
++          runWhen: ["dependency:nys-button"],
++        },
++        {
++          id: "modal-sr-06",
++          title: "Escape in a nested control only closes that control",
++          action: "Open a select or menu inside the dialog, then press Escape.",
++          expected: "Only that control closes. The dialog stays open.",
++          wcag: ["2.1.1"],
++          level: "A",
++        },
++        {
++          id: "modal-sr-07",
++          title: "Escape closes and returns focus",
++          action: "With focus in the dialog, press Escape.",
++          expected: "The dialog closes and the screen reader announces the launch button.",
++          wcag: ["2.4.3"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-sr-08",
++          title: "Close button returns focus",
++          action: "Activate a close button with Enter.",
++          expected: "The dialog closes and the screen reader announces the launch button.",
++          wcag: ["2.4.3"],
++          level: "A",
++        },
++      ],
++    },
++    {
++      id: "screen-reader-mobile",
++      title: "Mobile screen reader",
++      tools: ["voiceover-ios-safari", "talkback-android-chrome"],
++      setup: "Turn the screen reader on first. Swipe to move; double tap to activate.",
++      tests: [
++        {
++          id: "modal-msr-01",
++          title: "Opening announces the dialog",
++          action: "Swipe to the launch button and double tap.",
++          expected: "The dialog opens and its heading (and description, if any) is announced.",
++          wcag: ["4.1.2", "2.4.3"],
++          level: "A",
++        },
++        {
++          id: "modal-msr-02",
++          title: "Swiping stays inside the dialog",
++          action: "Swipe right through everything in the dialog, then keep going; swipe left back past the start.",
++          expected: "You never reach the page behind, and you find a labelled close button.",
++          wcag: ["1.3.1", "4.1.2"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "modal-msr-03",
++          title: "Close button returns focus",
++          action: "Double tap a close button.",
++          expected: "The dialog closes and the launch button is announced.",
++          wcag: ["2.4.3"],
++          level: "A",
++          runWhen: ["dependency:nys-button"],
++        },
++      ],
++    },
++  ],
++}
+diff --git a/src/a11y/README.md b/src/a11y/README.md
+new file mode 100644
+index 0000000..6cfd175
+--- /dev/null
++++ b/src/a11y/README.md
+@@ -0,0 +1,108 @@
++# Accessibility checklists (`*.a11y.json5`)
++
++These files hold the manual accessibility tests for NYSDS components. The review app turns them into one testing issue per pull request (see [the testing plan](../../ACCESSIBILITY-TESTING.md)), and the docs site can render the same files as each component's "Accessibility tests" page.
++
++They are [JSON5](https://json5.org/): JSON that allows comments, trailing commas and unquoted keys.
++
++## Where the files live
++
++| File | What it holds |
++| --- | --- |
++| `src/a11y/battery.a11y.json5` | Every assistive technology (AT) tool a test can name, and whether it's in the **Core** or **Full** battery. |
++| `src/a11y/universal.a11y.json5` | Tests that apply to every component. Every component gets these automatically. |
++| `packages/<component>/src/<component>.a11y.json5` | Tests for one component, for example `packages/nys-modal/src/nys-modal.a11y.json5`. |
++
++A component without its own file is still tested with the universal checklist, and its testing issue says so.
++
++Editing a checklist does not mark the component as changed, so it won't put the component in a PR's testing issue.
++
++Check your changes with `npm run a11y:check`. CI runs the same check.
++
++## A component checklist
++
++```json5
++{
++  id: "nys-modal",            // the package folder name
++  title: "Modal",             // shown in the testing issue
++  docs: "https://designsystem.ny.gov/components/modal/accessibility-tests/",  // optional
++
++  // Optional. Shown before the first section, every time.
++  opening: "To open the dialog, activate the launch button...",
++
++  // Optional. Universal test ids that don't apply to this component.
++  skipUniversal: ["u-kb-01"],
++
++  // Optional. What to look at when a shared package changes, in plain words.
++  // Keys: tokens, styles, internals, codegen, stories (the story generator).
++  onSharedChange: {
++    tokens: "Check the dimmed backdrop and the focus ring against the page behind them.",
++  },
++
++  // Optional. What to look at when a component this one uses changes.
++  onDependencyChange: {
++    "nys-button": "The dismiss and action buttons are nys-button. Check that ...",
++  },
++
++  sections: [ /* see below */ ],
++}
++```
++
++## Sections
++
++A section is one way of using the component: keyboard, mouse, desktop screen reader, and so on. When a component section has the same `id` as a universal section, the two are merged into one: the universal tests come first, and the component's `setup` replaces the universal one.
++
++```json5
++{
++  id: "keyboard",                    // reuse a universal id to merge: function, keyboard, mouse,
++                                     // visual, screen-reader-desktop,
++                                     // screen-reader-mobile, zoom
++  title: "Keyboard",
++  tools: ["keyboard-windows-chrome"],   // ids from battery.a11y.json5
++  setup: "Use only Tab, Shift+Tab, Enter, Space and Escape.",  // optional
++  tests: [ /* see below */ ],
++}
++```
++
++Each test runs once with every tool in the section that's in the battery being used. For example, a desktop screen reader section that lists NVDA, JAWS and Mac VoiceOver runs with NVDA and JAWS on a Core battery, and with all three on a Full battery.
++
++## Tests
++
++```json5
++{
++  id: "modal-kb-05",              // unique across all checklists; never reuse or renumber
++  title: "Escape closes the dialog",
++  action: "With focus anywhere in the dialog, press Escape.",
++  expected: "The dialog closes, the dimming goes away, and focus returns to the launch button.",
++  wcag: ["2.1.1", "2.4.3"],       // success criteria; required unless level is best-practice
++  level: "A",                     // A, AA, AAA or best-practice
++  runWhen: ["dependency", "shared:internals"],  // optional, see below
++  tools: ["resize-chrome"],       // optional: a subset of the section's tools
++}
++```
++
++Write `action` and `expected` so that someone who has never seen the component can follow them. `expected` describes what passing looks like.
++
++Test ids are stored in the testing issue to remember which boxes are checked, so changing an id clears that box.
++
++## `runWhen`: which tests run for which change
++
++A component the PR **changed** (or added) always runs **every** test. `runWhen` decides which tests also run when a component is only in the testing issue because of something else:
++
++| Tag | The test also runs when... |
++| --- | --- |
++| `dependency` | any component this one uses changed |
++| `dependency:nys-button` | `nys-button` (which this component uses) changed |
++| `shared` | any shared package changed |
++| `shared:tokens` | design tokens changed |
++| `shared:styles` | the shared stylesheet changed |
++| `shared:internals` | shared internal code changed (focus handling, form plumbing) |
++| `shared:codegen` | the framework wrapper generator changed |
++| `shared:stories` | the story generator changed |
++
++These "only here because of something else" cases are **spot checks**. Each matching test runs once, with the first tool listed for it that's in the battery, not once per tool. So put the tool you'd most want to spot-check with first in `tools`. For screen readers, the universal checklist lists NVDA first because it's free.
++
++Tag a test only if that kind of change could really break it. Every tag adds a box to every testing issue for that kind of change.
++
++## The battery
++
++`battery.a11y.json5` lists each tool with an `id`, a `name`, its `battery` (`core` or `full`), and a `guide`: the heading in `ACCESSIBILITY-HOW-TO-TEST.md` that explains how to use it. The Core battery is used for every PR. The Full battery is used when a PR adds a new component, or when the PR has the `a11y: full battery` label.
+diff --git a/src/a11y/battery.a11y.json5 b/src/a11y/battery.a11y.json5
+new file mode 100644
+index 0000000..05d278d
+--- /dev/null
++++ b/src/a11y/battery.a11y.json5
+@@ -0,0 +1,31 @@
++// The assistive technology (AT) battery: every tool a checklist section can
++// name, and whether it belongs to the Core battery (every PR) or only the Full
++// battery (new components, or PRs labelled "a11y: full battery").
++//
++// Based on the Core/Full lists in .github/ISSUE_TEMPLATE/task-a11y.md, plus
++// mouse and visual inspection. Voice control, high contrast themes and
++// keyboard on phones are out of scope.
++//
++// `guide` is the heading anchor in ACCESSIBILITY-HOW-TO-TEST.md that explains how
++// to set the tool up and use it.
++{
++  tools: [
++    // --- Core battery -------------------------------------------------------
++    { id: "keyboard-windows-chrome", name: "Keyboard (Windows, Chrome)", battery: "core", guide: "keyboard" },
++    { id: "mouse-windows-chrome", name: "Mouse (Windows, Chrome)", battery: "core", guide: "mouse" },
++    { id: "visual-chrome", name: "Visual inspection (Chrome)", battery: "core", guide: "visual-inspection" },
++    { id: "jaws-windows-chrome", name: "JAWS (Windows, Chrome)", battery: "core", guide: "jaws" },
++    { id: "nvda-windows-chrome", name: "NVDA (Windows, Chrome)", battery: "core", guide: "nvda" },
++    { id: "voiceover-ios-safari", name: "VoiceOver (iOS, Safari)", battery: "core", guide: "voiceover-on-ios" },
++    { id: "talkback-android-chrome", name: "TalkBack (Android, Chrome)", battery: "core", guide: "talkback" },
++    { id: "resize-chrome", name: "Text resize (Chrome)", battery: "core", guide: "text-resize" },
++    { id: "resize-ios-safari", name: "Text resize (iOS, Safari)", battery: "core", guide: "text-resize" },
++    { id: "reflow-chrome", name: "Reflow (Chrome)", battery: "core", guide: "reflow" },
++    { id: "reflow-ios-safari", name: "Reflow (iOS, Safari)", battery: "core", guide: "reflow" },
++
++    // --- Added for the Full battery -----------------------------------------
++    { id: "voiceover-mac-safari", name: "VoiceOver (Mac, Safari)", battery: "full", guide: "voiceover-on-mac" },
++    { id: "resize-android-chrome", name: "Text resize (Android, Chrome)", battery: "full", guide: "text-resize" },
++    { id: "reflow-android-chrome", name: "Reflow (Android, Chrome)", battery: "full", guide: "reflow" },
++  ],
++}
+diff --git a/src/a11y/universal.a11y.json5 b/src/a11y/universal.a11y.json5
+new file mode 100644
+index 0000000..5fa55ef
+--- /dev/null
++++ b/src/a11y/universal.a11y.json5
+@@ -0,0 +1,231 @@
++// The universal checklist: tests that apply to every component.
++//
++// These were pulled from the general parts of the Modal checklist
++// (https://designsystem.ny.gov/components/modal/accessibility-tests/) and its
++// design-stage list. The dedicated accessibility team will replace or extend
++// them. The format is described in src/a11y/README.md.
++//
++// A component checklist includes all of these unless it lists a test id in
++// `skipUniversal` (for example, a divider has nothing to Tab to).
++{
++  id: "universal",
++  title: "Universal checklist",
++  sections: [
++    {
++      id: "function",
++      title: "Basic function",
++      tools: ["mouse-windows-chrome"],
++      setup: "Open each story page for the component. Keep the browser's developer tools console open (F12, Console tab).",
++      tests: [
++        {
++          id: "u-fn-01",
++          title: "Every story renders",
++          action: "Open each story page, one after another, using the bar at the bottom of the page.",
++          expected: "Each story shows the component as the docs describe it: nothing missing, overlapping or cut off, and no red errors in the console.",
++          level: "best-practice",
++          runWhen: ["dependency", "shared"],
++        },
++        {
++          id: "u-fn-02",
++          title: "The component does what its docs say",
++          action: "Use each interactive part of the component the way the docs describe (open, close, select, type, submit, and so on).",
++          expected: "Each action does what the docs describe, and nothing else happens.",
++          level: "best-practice",
++          runWhen: ["shared:internals"],
++        },
++      ],
++    },
++    {
++      id: "keyboard",
++      title: "Keyboard",
++      tools: ["keyboard-windows-chrome"],
++      setup: "Put the mouse away. Use only Tab, Shift+Tab, Enter, Space, Escape and the arrow keys.",
++      tests: [
++        {
++          id: "u-kb-01",
++          title: "Every interactive part can be reached",
++          action: "Press Tab from the top of the page until you pass the component, then Shift+Tab back.",
++          expected: "Focus lands on every interactive part of the component, in the order you would read them, in both directions.",
++          wcag: ["2.1.1", "2.4.3"],
++          level: "A",
++          runWhen: ["dependency", "shared:internals"],
++        },
++        {
++          id: "u-kb-02",
++          title: "Every action works from the keyboard",
++          action: "On each focused part, press Enter, Space, or the arrow keys the docs list for it.",
++          expected: "Every action you can do with a mouse can also be done with the keyboard.",
++          wcag: ["2.1.1"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "u-kb-03",
++          title: "Focus never gets stuck",
++          action: "Tab into and out of the component, including any part that opens (a menu, a popup, a calendar).",
++          expected: "You can always move focus out with Tab, Shift+Tab or Escape. (A modal dialog keeping focus inside is expected, but Escape or a close button must let you out.)",
++          wcag: ["2.1.2"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "u-kb-04",
++          title: "Focus is always visible",
++          action: "Tab through every interactive part and look at each one as it gets focus.",
++          expected: "Each focused part shows a clear focus ring. It is never hidden behind other content, such as a sticky header.",
++          wcag: ["2.4.7", "2.4.11"],
++          level: "AA",
++          runWhen: ["dependency", "shared:tokens", "shared:styles"],
++        },
++      ],
++    },
++    {
++      id: "mouse",
++      title: "Mouse",
++      tools: ["mouse-windows-chrome"],
++      setup: "Use a two-button mouse with a scroll wheel.",
++      tests: [
++        {
++          id: "u-ms-01",
++          title: "Sliding off cancels a click",
++          action: "Press the mouse button down on a control, slide the pointer off it, then release.",
++          expected: "Nothing happens. The control is not activated.",
++          wcag: ["2.5.2"],
++          level: "A",
++          runWhen: ["shared:internals"],
++        },
++        {
++          id: "u-ms-02",
++          title: "Click targets are big enough",
++          action: "Measure each clickable part with the browser's inspect tool (right-click > Inspect, then hover the element).",
++          expected: "Each target is at least 24 by 24 pixels, or has at least 24 pixels of space around it.",
++          wcag: ["2.5.8"],
++          level: "AA",
++          runWhen: ["shared:styles"],
++        },
++      ],
++    },
++    {
++      id: "visual",
++      title: "Color and contrast",
++      tools: ["visual-chrome"],
++      setup: "Use the Chrome inspect tool's contrast check, or a contrast checker app with the eyedropper. Check default, hover, focus, selected, disabled and error states.",
++      tests: [
++        {
++          id: "u-vis-01",
++          title: "Text contrast",
++          action: "Check the contrast of every piece of text against the color behind it.",
++          expected: "Normal text is at least 4.5:1. Large text (24px, or 18.66px bold) is at least 3:1. Aim for 7:1 (AAA) where it is easy.",
++          wcag: ["1.4.3"],
++          level: "AA",
++          runWhen: ["dependency", "shared:tokens"],
++        },
++        {
++          id: "u-vis-02",
++          title: "Borders, icons and focus ring contrast",
++          action: "Check the contrast of input borders, icons that carry meaning, and the focus ring against the colors next to them.",
++          expected: "Each is at least 3:1. The focus ring is at least 2px thick. (AAA: the focus ring also has 3:1 contrast between its focused and unfocused states.)",
++          wcag: ["1.4.11", "2.4.13"],
++          level: "AA",
++          runWhen: ["shared:tokens"],
++        },
++      ],
++    },
++    {
++      id: "screen-reader-desktop",
++      title: "Desktop screen reader",
++      tools: ["nvda-windows-chrome", "jaws-windows-chrome", "voiceover-mac-safari"],
++      setup: "Start the screen reader before opening the page. Don't use the mouse.",
++      tests: [
++        {
++          id: "u-sr-01",
++          title: "Name, role and state are announced",
++          action: "Tab to each interactive part, then read through the component with the arrow keys (Down Arrow in JAWS and NVDA; VO+Right Arrow on Mac).",
++          expected: "Each part is announced with a name that matches its visible label, what it is (button, link, checkbox and so on), and its state (expanded, selected, checked, required, invalid) where it has one.",
++          wcag: ["4.1.2", "2.5.3"],
++          level: "A",
++          runWhen: ["dependency", "shared:internals"],
++        },
++        {
++          id: "u-sr-02",
++          title: "Nothing unlabeled or noisy",
++          action: "Read through the whole component with the arrow keys.",
++          expected: "Headings are announced as headings. Decorative icons are silent. Nothing is announced as only \"button\", \"graphic\", \"clickable\" or a file name.",
++          wcag: ["1.1.1", "1.3.1"],
++          level: "A",
++        },
++        {
++          id: "u-sr-03",
++          title: "Changes are announced",
++          action: "Do each action that changes something (expand, select, check, show an error, load).",
++          expected: "The change is announced without moving focus away from where you are, or focus moves to the new content and that content is read.",
++          wcag: ["4.1.2", "4.1.3"],
++          level: "AA",
++          runWhen: ["shared:internals"],
++        },
++      ],
++    },
++    {
++      id: "screen-reader-mobile",
++      title: "Mobile screen reader",
++      tools: ["voiceover-ios-safari", "talkback-android-chrome"],
++      setup: "Turn the screen reader on before opening the page. Navigate by swiping, not by touching the screen.",
++      tests: [
++        {
++          id: "u-msr-01",
++          title: "Every part is reached and announced",
++          action: "Swipe right through the component, one item at a time.",
++          expected: "Every part is reached in reading order and announced with its name, role and state.",
++          wcag: ["4.1.2", "1.3.2"],
++          level: "A",
++          runWhen: ["dependency"],
++        },
++        {
++          id: "u-msr-02",
++          title: "Double tap activates",
++          action: "Double tap each interactive part.",
++          expected: "Each one does what it does with a mouse, and the result is announced.",
++          wcag: ["2.1.1", "4.1.2"],
++          level: "A",
++        },
++      ],
++    },
++    {
++      id: "zoom",
++      title: "Zoom, reflow and text spacing",
++      tools: ["resize-chrome", "resize-ios-safari", "resize-android-chrome", "reflow-chrome", "reflow-ios-safari", "reflow-android-chrome"],
++      setup: "The Text resize and Reflow guides have the exact settings for each browser and phone.",
++      tests: [
++        {
++          id: "u-zm-01",
++          title: "Text resizes to 200%",
++          tools: ["resize-chrome", "resize-ios-safari", "resize-android-chrome"],
++          action: "Make the text twice as large. Chrome on a computer: Settings > Appearance > Customize fonts, Font size 32. iOS Safari: tap aA in the address bar and zoom to 200%. Android Chrome: Settings > Accessibility > Text scaling, 200%.",
++          expected: "All text gets larger and nothing is clipped, cut off with \"...\", or overlapping.",
++          wcag: ["1.4.4"],
++          level: "AA",
++          runWhen: ["shared:tokens", "shared:styles"],
++        },
++        {
++          id: "u-zm-02",
++          title: "Content reflows at 320px wide",
++          tools: ["reflow-chrome", "reflow-ios-safari", "reflow-android-chrome"],
++          action: "On a computer: in Chrome, open the device toolbar (F12, then Ctrl+Shift+M), choose Responsive and set it to 320 wide, then to 640 wide by 256 tall. On a phone: zoom the page to 200% (the Reflow guide says how), in portrait and then landscape.",
++          expected: "Nothing is lost, and you only scroll in one direction. Sideways scrolling is only allowed for things that need it, like a data table.",
++          wcag: ["1.4.10"],
++          level: "AA",
++          runWhen: ["shared:styles"],
++        },
++        {
++          id: "u-zm-03",
++          title: "Text spacing can be increased",
++          tools: ["resize-chrome"],
++          action: "Run the text spacing snippet from the Text resize guide on the story page.",
++          expected: "No text is cut off or overlapping, and every control still works.",
++          wcag: ["1.4.12"],
++          level: "AA",
++        },
++      ],
++    },
++  ],
++}
+diff --git a/src/scripts/nysds-review/build-preview.mjs b/src/scripts/nysds-review/build-preview.mjs
+index e5cde94..2962af1 100644
+--- a/src/scripts/nysds-review/build-preview.mjs
++++ b/src/scripts/nysds-review/build-preview.mjs
+@@ -75,7 +75,10 @@ const NYSDS_BUNDLE = path.join(ROOT, "dist/nysds.js");
+ const SHARED_PACKAGES = new Set(["tokens", "styles", "internals", "codegen"]);
+ const SHARED_FILES = new Set(["src/scripts/generate-stories.mjs"]);
+ // Changed files that never make a component "affected" (see changedFiles).
+-const IGNORED_CHANGES = /(\.md|(^|\/)package\.json|\.test\.ts|\.stories\.ts)$/;
++// Accessibility checklists (*.a11y.json5) are ignored too: editing a checklist
++// changes what testers check, not what the component renders.
++const IGNORED_CHANGES =
++  /(\.md|(^|\/)package\.json|\.test\.ts|\.stories\.ts|\.a11y\.json5)$/;
+ 
+ // --- Affected packages ------------------------------------------------------
+ 
+@@ -118,13 +121,43 @@ function changedFiles(base) {
+   return [...files].filter((file) => !IGNORED_CHANGES.test(file));
+ }
+ 
+-/** Returns [{ dir, reason }] — changed packages first, then their dependents. */
+-function affectedPackages(packages, args) {
++/** True when the package doesn't exist on the base branch (a new component). */
++function isNewPackage(dir, base) {
++  try {
++    execFileSync(
++      "git",
++      ["cat-file", "-e", `${base}:packages/${dir}/package.json`],
++      {
++        cwd: ROOT,
++        stdio: "ignore",
++      },
++    );
++    return false;
++  } catch {
++    return true;
++  }
++}
++
++/**
++ * Returns [{ dir, reason, trigger }] — changed packages first, then their
++ * dependents. `reason` is the sentence shown in the PR comment; `trigger` is
++ * the same thing as data, for the accessibility testing issue:
++ *   { type: "changed" | "new" | "dependency" | "shared" | "all", sources: [] }
++ * `sources` names the dependency (for "dependency") or the shared packages
++ * (for "shared": tokens, styles, internals, codegen, stories) that caused it.
++ */
++export function affectedPackages(packages, args, options = {}) {
+   const all = [...packages.keys()].sort();
+   if (args.includes("--all"))
+-    return all.map((dir) => ({ dir, reason: "All components" }));
++    return all.map((dir) => ({
++      dir,
++      reason: "All components",
++      trigger: { type: "all", sources: [] },
++    }));
+ 
+   let changed;
++  let sharedHits = [];
++  let newPackages = new Set();
+   const named = args.filter((arg) => !arg.startsWith("--"));
+   if (named.length) {
+     changed = named.filter((dir) => {
+@@ -134,22 +167,48 @@ function affectedPackages(packages, args) {
+     });
+   } else {
+     const base = process.env.PREVIEW_BASE || "origin/develop";
+-    const files = changedFiles(base);
++    const files = options.files ?? changedFiles(base);
+     const dirs = new Set(
+       files
+         .map((file) => file.match(/^packages\/([^/]+)\//)?.[1])
+         .filter(Boolean),
+     );
+-    const sharedHit =
+-      [...dirs].find((dir) => SHARED_PACKAGES.has(dir)) ??
+-      files.find((file) => SHARED_FILES.has(file));
+-    if (sharedHit) {
+-      console.log(
+-        `Shared code changed (${sharedHit}) — previewing every component.`,
+-      );
+-      return all.map((dir) => ({ dir, reason: `Uses ${sharedHit}` }));
+-    }
++    sharedHits = [
++      ...[...dirs].filter((dir) => SHARED_PACKAGES.has(dir)).sort(),
++      ...files.filter((file) => SHARED_FILES.has(file)).map(() => "stories"),
++    ];
+     changed = [...dirs].filter((dir) => packages.has(dir)).sort();
++    const isNew = options.isNew ?? ((dir) => isNewPackage(dir, base));
++    newPackages = new Set(changed.filter(isNew));
++  }
++
++  const changedEntry = (dir) =>
++    newPackages.has(dir)
++      ? { dir, reason: "New in this PR", trigger: { type: "new", sources: [] } }
++      : {
++          dir,
++          reason: "Changed in this PR",
++          trigger: { type: "changed", sources: [] },
++        };
++
++  // A shared package affects every component. Components this PR also changed
++  // directly keep "changed", so they still get their full checklist.
++  if (sharedHits.length) {
++    const sources = [...new Set(sharedHits)];
++    console.log(
++      `Shared code changed (${sources.join(", ")}) — previewing every component.`,
++    );
++    const direct = new Set(changed);
++    return [
++      ...changed.map(changedEntry),
++      ...all
++        .filter((dir) => !direct.has(dir))
++        .map((dir) => ({
++          dir,
++          reason: `Uses ${sources.map((source) => (source === "stories" ? "the story generator" : source)).join(", ")}`,
++          trigger: { type: "shared", sources },
++        })),
++    ];
+   }
+ 
+   const dependents = new Map(all.map((dir) => [dir, []]));
+@@ -157,14 +216,18 @@ function affectedPackages(packages, args) {
+     for (const dep of deps) dependents.get(dep)?.push(dir);
+   }
+ 
+-  const result = changed.map((dir) => ({ dir, reason: "Changed in this PR" }));
++  const result = changed.map(changedEntry);
+   const seen = new Set(changed);
+   // `result` grows while it's walked, so dependents of dependents are found too.
+   for (const affected of result) {
+     for (const dependent of dependents.get(affected.dir).sort()) {
+       if (seen.has(dependent)) continue;
+       seen.add(dependent);
+-      result.push({ dir: dependent, reason: `Uses ${affected.dir}` });
++      result.push({
++        dir: dependent,
++        reason: `Uses ${affected.dir}`,
++        trigger: { type: "dependency", sources: [affected.dir] },
++      });
+     }
+   }
+   return result;
+@@ -846,6 +909,7 @@ async function main() {
+       dir: component.dir,
+       title: component.title,
+       reason: component.reason,
++      trigger: component.trigger,
+       firstPath: pages.find((page) => page.dir === component.dir)?.path,
+       stories: pages.filter((page) => page.dir === component.dir).length,
+     })),
+diff --git a/src/scripts/nysds-review/preview-comment.cjs b/src/scripts/nysds-review/preview-comment.cjs
+index 55e194e..6358513 100644
+--- a/src/scripts/nysds-review/preview-comment.cjs
++++ b/src/scripts/nysds-review/preview-comment.cjs
+@@ -8,7 +8,7 @@ const fs = require("fs");
+ const MARKER = "<!-- nysds-preview -->";
+ 
+ /** Comment body after a build; previewUrl is empty when nothing was deployed. */
+-function deployedBody({ manifestPath, previewUrl, sha }) {
++function deployedBody({ manifestPath, previewUrl, sha, testingIssueUrl }) {
+   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+   // The deploy's landing page links every review tool: the story list,
+   // the accessibility scan, the visual regression report and the code review.
+@@ -33,6 +33,9 @@ This PR changes no components with stories, so there are no story pages to test.
+     "",
+     `${manifest.pages.length} stories to test, one per page. Use the bar at the bottom of each page to move to the previous or next story.`,
+     "",
++    ...(testingIssueUrl
++      ? [`**Manual accessibility tests:** ${testingIssueUrl}`, ""]
++      : []),
+     "| Component | Stories | Why it's included |",
+     "| --- | --- | --- |",
+     ...rows,
+diff --git a/src/scripts/nysds-review/testing-issue.mjs b/src/scripts/nysds-review/testing-issue.mjs
+new file mode 100644
+index 0000000..dea36fe
+--- /dev/null
++++ b/src/scripts/nysds-review/testing-issue.mjs
+@@ -0,0 +1,734 @@
++#!/usr/bin/env node
++/**
++ * Builds the accessibility testing issue for a pull request.
++ *
++ * The review app (build-preview.mjs) works out which components a PR affects
++ * and why, and writes them to .preview/manifest.json. This script turns that
++ * list into a GitHub issue: one checkbox per test, per assistive technology,
++ * per component, chosen by the rule in ACCESSIBILITY-TESTING.md:
++ *
++ *   - A component the PR changed (or added) gets its whole checklist plus the
++ *     universal checklist.
++ *   - A component pulled in because it uses a changed component gets only the
++ *     tests tagged `dependency` or `dependency:<that component>`.
++ *   - A component pulled in by a shared package (tokens, styles, internals,
++ *     codegen, the story generator) gets only the tests tagged `shared` or
++ *     `shared:<package>`, plus that component's own `onSharedChange` note.
++ *
++ * Tests come from src/a11y/universal.a11y.json5 and, for each component,
++ * packages/<component>/src/<component>.a11y.json5 when it exists. The format
++ * is described in src/a11y/README.md. Assistive technology comes from
++ * src/a11y/battery.a11y.json5: the Core battery for every PR, the Full battery
++ * for new components or PRs labelled "a11y: full battery".
++ *
++ * In CI, the "NYSDS Review App" workflow calls syncTestingIssue() from
++ * actions/github-script. It creates the issue once per PR and, on every push
++ * after that, rewrites it with the current list while keeping every box the
++ * tester already checked.
++ *
++ * Local use (to preview an issue):
++ *   node src/scripts/nysds-review/testing-issue.mjs                 changed vs $PREVIEW_BASE (default origin/develop)
++ *   node src/scripts/nysds-review/testing-issue.mjs nys-select ...  treat these packages as changed
++ *   node src/scripts/nysds-review/testing-issue.mjs --manifest .preview/manifest.json
++ *   node src/scripts/nysds-review/testing-issue.mjs --full          use the Full battery
++ *   node src/scripts/nysds-review/testing-issue.mjs --check         validate every checklist file and exit
++ * The issue body is printed to stdout; paste it into a new issue.
++ */
++import fs from "fs";
++import path from "path";
++import { fileURLToPath } from "url";
++import JSON5 from "json5";
++
++const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
++const ROOT = path.resolve(SCRIPT_DIR, "../../..");
++
++export const ISSUE_LABELS = ["Accessibility", "a11y testing"];
++export const FULL_BATTERY_LABEL = "a11y: full battery";
++export const SHARED_SOURCES = [
++  "tokens",
++  "styles",
++  "internals",
++  "codegen",
++  "stories",
++];
++export const LEVELS = ["A", "AA", "AAA", "best-practice"];
++const PLAN = "ACCESSIBILITY-TESTING.md";
++const HOW_TO = "ACCESSIBILITY-HOW-TO-TEST.md";
++export const DEFAULT_REPO_URL = "https://github.com/ITS-HCD/nysds";
++// GitHub refuses issue bodies and comments over 65,536 characters.
++export const MAX_BODY = 60000;
++
++const bodyMarker = (pr) => `<!-- nysds-a11y-testing pr:${pr} -->`;
++const PART_MARKER = "<!-- nysds-a11y-testing-part -->";
++
++// --- Loading and validating checklists --------------------------------------
++
++function readJson5(file) {
++  return JSON5.parse(fs.readFileSync(file, "utf8"));
++}
++
++export function checklistPath(dir, root = ROOT) {
++  return path.join(root, "packages", dir, "src", `${dir}.a11y.json5`);
++}
++
++/** Loads the battery, the universal checklist and every component checklist. */
++export function loadChecklists(root = ROOT) {
++  const battery = readJson5(path.join(root, "src/a11y/battery.a11y.json5"));
++  const universal = readJson5(path.join(root, "src/a11y/universal.a11y.json5"));
++  const components = new Map();
++  for (const dir of fs.readdirSync(path.join(root, "packages"))) {
++    const file = checklistPath(dir, root);
++    if (fs.existsSync(file)) components.set(dir, readJson5(file));
++  }
++  return { battery, universal, components };
++}
++
++const TRIGGER_TAG =
++  /^(dependency|shared)(:(nys-[a-z0-9-]+|tokens|styles|internals|codegen|stories))?$/;
++
++/** Returns a list of problems with one checklist (empty when it's valid). */
++export function validateChecklist(checklist, { battery, universal, name }) {
++  const errors = [];
++  const where = (text) => errors.push(`${name}: ${text}`);
++  const toolIds = new Set(battery.tools.map((tool) => tool.id));
++  const universalIds = new Set(
++    (universal?.sections ?? []).flatMap((section) =>
++      section.tests.map((test) => test.id),
++    ),
++  );
++
++  if (!checklist.id) where("missing `id`");
++  if (!checklist.title) where("missing `title`");
++  if (!Array.isArray(checklist.sections)) {
++    where("`sections` must be a list");
++    return errors;
++  }
++  for (const id of checklist.skipUniversal ?? []) {
++    if (!universalIds.has(id))
++      where(`skipUniversal names unknown test "${id}"`);
++  }
++  for (const key of Object.keys(checklist.onSharedChange ?? {})) {
++    if (!SHARED_SOURCES.includes(key))
++      where(
++        `onSharedChange key "${key}" must be one of ${SHARED_SOURCES.join(", ")}`,
++      );
++  }
++  for (const key of Object.keys(checklist.onDependencyChange ?? {})) {
++    if (!/^nys-[a-z0-9-]+$/.test(key))
++      where(
++        `onDependencyChange key "${key}" must be a component name like nys-button`,
++      );
++  }
++
++  const seenSections = new Set();
++  const seenTests = new Set();
++  for (const section of checklist.sections) {
++    const at = `section "${section.id ?? "?"}"`;
++    if (!section.id) where(`${at}: missing \`id\``);
++    if (seenSections.has(section.id)) where(`${at}: duplicate section id`);
++    seenSections.add(section.id);
++    if (!section.title) where(`${at}: missing \`title\``);
++    if (!Array.isArray(section.tools) || !section.tools.length)
++      where(`${at}: \`tools\` must list at least one tool`);
++    for (const tool of section.tools ?? []) {
++      if (!toolIds.has(tool)) where(`${at}: unknown tool "${tool}"`);
++    }
++    if (!Array.isArray(section.tests) || !section.tests.length) {
++      where(`${at}: \`tests\` must list at least one test`);
++      continue;
++    }
++    for (const test of section.tests) {
++      const t = `${at}, test "${test.id ?? "?"}"`;
++      if (!test.id) where(`${t}: missing \`id\``);
++      if (
++        seenTests.has(test.id) ||
++        (checklist.id !== "universal" && universalIds.has(test.id))
++      )
++        where(`${t}: duplicate test id`);
++      seenTests.add(test.id);
++      for (const field of ["title", "action", "expected"]) {
++        if (!test[field]) where(`${t}: missing \`${field}\``);
++      }
++      if (!LEVELS.includes(test.level))
++        where(`${t}: \`level\` must be one of ${LEVELS.join(", ")}`);
++      if (test.level !== "best-practice" && !test.wcag?.length)
++        where(
++          `${t}: a WCAG-level test must list its \`wcag\` success criteria`,
++        );
++      for (const sc of test.wcag ?? []) {
++        if (!/^\d\.\d{1,2}\.\d{1,2}$/.test(sc))
++          where(`${t}: "${sc}" is not a WCAG success criterion number`);
++      }
++      for (const tag of test.runWhen ?? []) {
++        if (!TRIGGER_TAG.test(tag)) where(`${t}: unknown runWhen tag "${tag}"`);
++      }
++      for (const tool of test.tools ?? []) {
++        if (!section.tools?.includes(tool))
++          where(`${t}: tool "${tool}" isn't one of its section's tools`);
++      }
++    }
++  }
++  return errors;
++}
++
++/** Validates every checklist file; returns all problems found. */
++export function validateAll({ battery, universal, components }) {
++  const errors = [];
++  const toolIds = new Set();
++  for (const tool of battery.tools ?? []) {
++    if (!tool.id || !tool.name)
++      errors.push(`battery: every tool needs an id and a name`);
++    if (toolIds.has(tool.id))
++      errors.push(`battery: duplicate tool "${tool.id}"`);
++    if (!["core", "full"].includes(tool.battery))
++      errors.push(
++        `battery: tool "${tool.id}" must be in the "core" or "full" battery`,
++      );
++    toolIds.add(tool.id);
++  }
++  errors.push(
++    ...validateChecklist(universal, {
++      battery,
++      universal: null,
++      name: "universal",
++    }),
++  );
++  for (const [dir, checklist] of components) {
++    errors.push(
++      ...validateChecklist(checklist, { battery, universal, name: dir }),
++    );
++    if (checklist.id !== dir) errors.push(`${dir}: \`id\` should be "${dir}"`);
++  }
++  return errors;
++}
++
++// --- Choosing tests ----------------------------------------------------------
++
++/** True when `test` must run for a component affected by `trigger`. */
++export function testApplies(test, trigger) {
++  if (["changed", "new", "all"].includes(trigger.type)) return true;
++  const tags = test.runWhen ?? [];
++  if (trigger.type === "dependency") {
++    return (
++      tags.includes("dependency") ||
++      trigger.sources.some((source) => tags.includes(`dependency:${source}`))
++    );
++  }
++  if (trigger.type === "shared") {
++    return (
++      tags.includes("shared") ||
++      trigger.sources.some((source) => tags.includes(`shared:${source}`))
++    );
++  }
++  return false;
++}
++
++/** The trigger for a manifest entry; older manifests only have `reason`. */
++export function triggerOf(component) {
++  if (component.trigger) return component.trigger;
++  const reason = component.reason ?? "";
++  if (/^Uses nys-/.test(reason))
++    return { type: "dependency", sources: [reason.replace(/^Uses /, "")] };
++  if (/^Uses /.test(reason)) return { type: "shared", sources: [] };
++  return { type: "changed", sources: [] };
++}
++
++/**
++ * The sections to run for one component: universal and component sections
++ * merged by id (universal tests first), each with the tools to use and the
++ * tests to run with each tool. Sections and tools with no tests are dropped.
++ */
++export function planComponent({
++  checklist,
++  universal,
++  trigger,
++  battery,
++  full,
++}) {
++  const inBattery = new Set(
++    battery.tools
++      .filter((tool) => full || tool.battery === "core")
++      .map((tool) => tool.id),
++  );
++  const skip = new Set(checklist?.skipUniversal ?? []);
++  const merged = new Map();
++  // A component's own setup for a section replaces the universal one: it's
++  // more specific (for example, "open the dialog first").
++  const add = (section, tests) => {
++    if (!merged.has(section.id))
++      merged.set(section.id, {
++        id: section.id,
++        title: section.title,
++        setup: "",
++        tools: [],
++        tests: [],
++      });
++    const into = merged.get(section.id);
++    if (section.setup) into.setup = section.setup;
++    for (const tool of section.tools)
++      if (!into.tools.includes(tool)) into.tools.push(tool);
++    into.tests.push(
++      ...tests.map((test) => ({ ...test, tools: test.tools ?? section.tools })),
++    );
++  };
++  for (const section of universal.sections) {
++    add(
++      section,
++      section.tests.filter((test) => !skip.has(test.id)),
++    );
++  }
++  for (const section of checklist?.sections ?? []) add(section, section.tests);
++
++  // A component that is only here because something it uses changed gets a
++  // spot check: each test runs once, with the first tool listed for it that's
++  // in the battery, instead of once per tool.
++  const spotCheck = ["dependency", "shared"].includes(trigger.type);
++  const toolsFor = (test) => {
++    const tools = test.tools.filter((tool) => inBattery.has(tool));
++    return spotCheck ? tools.slice(0, 1) : tools;
++  };
++
++  const sections = [];
++  for (const section of merged.values()) {
++    const tests = section.tests.filter((test) => testApplies(test, trigger));
++    const runs = section.tools
++      .filter((tool) => inBattery.has(tool))
++      .map((tool) => ({
++        tool,
++        tests: tests.filter((test) => toolsFor(test).includes(tool)),
++      }))
++      .filter((run) => run.tests.length);
++    if (runs.length) sections.push({ ...section, runs });
++  }
++  return sections;
++}
++
++// --- Rendering ---------------------------------------------------------------
++
++const escapeText = (text) =>
++  String(text).replace(/[<>]/g, (c) => (c === "<" ? "&lt;" : "&gt;"));
++
++export const checkKey = (dir, testId, tool) => `${dir}|${testId}|${tool}`;
++
++/** Keys of every checked box in the given issue texts. */
++export function parseChecks(...texts) {
++  const checked = new Set();
++  for (const text of texts) {
++    for (const match of (text ?? "").matchAll(
++      /^\s*[-*] \[[xX]\] .*<!-- k:([^ ]+) -->\s*$/gm,
++    )) {
++      checked.add(match[1]);
++    }
++  }
++  return checked;
++}
++
++function testLine(dir, test, tool, checked) {
++  const key = checkKey(dir, test.id, tool);
++  const box = checked.has(key) ? "[x]" : "[ ]";
++  const refs = [
++    test.wcag?.length ? `WCAG ${test.wcag.join(", ")}` : null,
++    test.level === "best-practice" ? "best practice" : test.level,
++  ]
++    .filter(Boolean)
++    .join(" · ");
++  return `- ${box} **${escapeText(test.title)}.** ${escapeText(test.action)} **Pass if:** ${escapeText(test.expected)} _(${refs})_ <!-- k:${key} -->`;
++}
++
++function triggerSentence(trigger) {
++  switch (trigger.type) {
++    case "new":
++      return "New in this PR: run the whole checklist.";
++    case "changed":
++      return "Changed in this PR: run the whole checklist.";
++    case "all":
++      return "Every component was requested: run the whole checklist.";
++    case "dependency":
++      return `Uses \`${trigger.sources.join("`, `")}\`, which changed. This is a spot check: run only the tests below, each with one tool.`;
++    case "shared":
++      return `Uses shared code that changed (${trigger.sources.join(", ") || "shared package"}). This is a spot check: run only the tests below, each with one tool.`;
++    default:
++      return "";
++  }
++}
++
++/** Plain-language notes for why this component is in the issue. */
++function componentNotes(checklist, trigger) {
++  const notes = [];
++  if (trigger.type === "dependency") {
++    for (const source of trigger.sources) {
++      const note = checklist?.onDependencyChange?.[source];
++      if (note) notes.push(note);
++    }
++  }
++  if (trigger.type === "shared") {
++    for (const source of trigger.sources) {
++      const note = checklist?.onSharedChange?.[source];
++      if (note) notes.push(`**${source}:** ${note}`);
++    }
++  }
++  return notes;
++}
++
++/** Markdown for one component, and the number of boxes in it. */
++export function renderComponent({
++  component,
++  checklist,
++  universal,
++  battery,
++  full,
++  previewUrl,
++  checked,
++  repoUrl = DEFAULT_REPO_URL,
++}) {
++  const { dir } = component;
++  const trigger = triggerOf(component);
++  const toolName = new Map(battery.tools.map((tool) => [tool.id, tool]));
++  const sections = planComponent({
++    checklist,
++    universal,
++    trigger,
++    battery,
++    full,
++  });
++  const lines = [];
++  const title = checklist?.title ?? component.title ?? dir;
++  lines.push(`## ${escapeText(title)} · \`${dir}\``, "");
++  lines.push(`**Why it's here:** ${triggerSentence(trigger)}`, "");
++
++  const links = [];
++  if (previewUrl && component.firstPath)
++    links.push(
++      `[Story pages](${previewUrl}/${component.firstPath}/) (${component.stories ?? "?"})`,
++    );
++  if (checklist?.docs)
++    links.push(`[Checklist on the docs site](${checklist.docs})`);
++  if (links.length) lines.push(links.join(" · "), "");
++
++  if (!checklist) {
++    lines.push(
++      "> [!NOTE]",
++      "> This component has no checklist of its own yet, so only the universal checklist is listed. While you test, also try every story the way a user would and file anything that seems wrong.",
++      "",
++    );
++  }
++  const notes = componentNotes(checklist, trigger);
++  if (notes.length) {
++    lines.push(
++      "> [!IMPORTANT]",
++      "> **What to look at for this change**",
++      ...notes.map((note) => `> - ${note}`),
++      "",
++    );
++  } else if (trigger.type === "shared" && checklist) {
++    lines.push(
++      `> [!NOTE]`,
++      `> This checklist has no \`onSharedChange\` note for ${trigger.sources.join(", ")}. Run the tests below, and ask the PR author what to focus on.`,
++      "",
++    );
++  }
++  if (checklist?.opening)
++    lines.push(`**Before you start:** ${escapeText(checklist.opening)}`, "");
++
++  let boxes = 0;
++  for (const section of sections) {
++    for (const run of section.runs) {
++      const tool = toolName.get(run.tool);
++      lines.push(
++        `### ${escapeText(section.title)} — ${escapeText(tool.name)}`,
++        "",
++        `_Setup:_ ${escapeText(section.setup)} [How to use ${escapeText(tool.name.replace(/ \(.*\)$/, ""))}](${repoUrl}/blob/develop/${HOW_TO}#${tool.guide})`,
++        "",
++        ...run.tests.map((test) => testLine(dir, test, run.tool, checked)),
++        "",
++      );
++      boxes += run.tests.length;
++    }
++  }
++  return { markdown: lines.join("\n"), boxes, title };
++}
++
++/**
++ * Renders the issue. Returns { title, body, parts }: `parts` are extra comment
++ * bodies, used only when the checklists don't fit in the issue body.
++ */
++export function renderIssue({
++  pr,
++  manifest,
++  checklists,
++  previewUrl = "",
++  sha = "",
++  labels = [],
++  checked = new Set(),
++  maxBody = MAX_BODY,
++  repoUrl = DEFAULT_REPO_URL,
++}) {
++  const { battery, universal, components: componentChecklists } = checklists;
++  const triggers = manifest.components.map(triggerOf);
++  const fullReason = triggers.some((trigger) => trigger.type === "new")
++    ? "this PR adds a new component"
++    : labels.includes(FULL_BATTERY_LABEL)
++      ? `the PR is labelled "${FULL_BATTERY_LABEL}"`
++      : null;
++  const full = Boolean(fullReason);
++
++  const rendered = manifest.components.map((component) =>
++    renderComponent({
++      component,
++      checklist: componentChecklists.get(component.dir),
++      universal,
++      battery,
++      full,
++      previewUrl,
++      checked,
++      repoUrl,
++    }),
++  );
++  const total = rendered.reduce((sum, part) => sum + part.boxes, 0);
++
++  const prLink = pr.url ? `[#${pr.number}](${pr.url})` : `#${pr.number}`;
++  const tools = battery.tools.filter((tool) => full || tool.battery === "core");
++  const header = [
++    bodyMarker(pr.number),
++    `This issue lists the accessibility tests for pull request ${prLink}${pr.title ? `, **${escapeText(pr.title)}**` : ""}.`,
++    "",
++    [
++      previewUrl
++        ? `**Review app:** [story pages](${previewUrl}/preview/) · [automated scan](${previewUrl}/a11y-scan/) · [visual changes](${previewUrl}/visual/)`
++        : null,
++      `**Battery:** ${full ? `Full, because ${fullReason}` : "Core"} (${tools.length} tools)`,
++      sha ? `**Built from:** ${sha.slice(0, 7)}` : null,
++    ]
++      .filter(Boolean)
++      .join("  \n"),
++    "",
++    "### How to work through this issue",
++    "",
++    `1. Read [the testing plan](${repoUrl}/blob/develop/${PLAN}) and [how to test with each tool](${repoUrl}/blob/develop/${HOW_TO}) if this is your first time.`,
++    "2. Work one component at a time. Within a component, finish one tool before you switch to the next.",
++    `3. Check a box when the test passes. When a test fails, leave it unchecked, file one [Accessibility Bug](${repoUrl}/issues/new?template=bug-a11y.md) per problem with a severity label (Urgent, High, Low or Backlog), and link the bug in a comment here.`,
++    "4. When every box is checked or has a bug filed, post a one-line summary and close this issue. Only open **Urgent** bugs block the release.",
++    "",
++    "If the PR gets new commits, this issue is updated. Boxes you've already checked stay checked.",
++    "",
++    "| Component | Why it's included | Tests |",
++    "| --- | --- | --- |",
++    ...manifest.components.map(
++      (component, i) =>
++        `| ${escapeText(rendered[i].title)} | ${escapeText(component.reason ?? triggers[i].type)} | ${rendered[i].boxes} |`,
++    ),
++    `| **Total** | | **${total}** |`,
++    "",
++    "---",
++    "",
++  ].join("\n");
++
++  const title =
++    `A11y testing: PR #${pr.number}${pr.title ? ` – ${pr.title}` : ""}`.slice(
++      0,
++      250,
++    );
++  let body = header + rendered.map((part) => part.markdown).join("\n---\n\n");
++  const parts = [];
++  if (body.length > maxBody) {
++    // Too long for one issue body: keep the summary here and put the
++    // components in as few comments as fit.
++    body = `${header}The checklists for these components are too long for one issue, so they are in the comments below, in the order of the table.\n`;
++    let current = "";
++    for (const part of rendered) {
++      const chunk =
++        part.markdown.length > maxBody - 200
++          ? part.markdown.slice(0, maxBody - 400) +
++            "\n\n_This component's list was cut off. Run the rest from its checklist._\n"
++          : part.markdown;
++      if (current && current.length + chunk.length + 20 > maxBody) {
++        parts.push(`${PART_MARKER}\n${current}`);
++        current = "";
++      }
++      current += (current ? "\n---\n\n" : "") + chunk;
++    }
++    if (current) parts.push(`${PART_MARKER}\n${current}`);
++  }
++  return { title, body, parts, total, full };
++}
++
++// --- GitHub sync (called from actions/github-script) -------------------------
++
++async function findIssue(github, owner, repo, prNumber) {
++  const marker = bodyMarker(prNumber);
++  for await (const response of github.paginate.iterator(
++    github.rest.issues.listForRepo,
++    {
++      owner,
++      repo,
++      labels: ISSUE_LABELS[1],
++      state: "all",
++      per_page: 100,
++    },
++  )) {
++    const found = response.data.find(
++      (issue) => !issue.pull_request && issue.body?.includes(marker),
++    );
++    if (found) return found;
++  }
++  return null;
++}
++
++/**
++ * Creates or updates the testing issue for the PR in `context`. Returns the
++ * issue's URL, or "" when the PR affects no components.
++ * `assignees` is a comma-separated list of GitHub usernames (the A11Y_TESTER
++ * repository variable); it is only applied when the issue is created.
++ */
++export async function syncTestingIssue({
++  github,
++  context,
++  manifestPath,
++  previewUrl = "",
++  assignees = "",
++  root = ROOT,
++}) {
++  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
++  if (!manifest.components?.length) return "";
++  const { owner, repo } = context.repo;
++  const pull = context.payload.pull_request;
++  const pr = { number: pull.number, title: pull.title, url: pull.html_url };
++  const labels = (pull.labels ?? []).map((label) => label.name);
++  const checklists = loadChecklists(root);
++
++  const existing = await findIssue(github, owner, repo, pr.number);
++  let partComments = [];
++  if (existing) {
++    const comments = await github.paginate(github.rest.issues.listComments, {
++      owner,
++      repo,
++      issue_number: existing.number,
++      per_page: 100,
++    });
++    partComments = comments.filter((comment) =>
++      comment.body?.startsWith(PART_MARKER),
++    );
++  }
++  const checked = parseChecks(
++    existing?.body,
++    ...partComments.map((comment) => comment.body),
++  );
++  const { title, body, parts } = renderIssue({
++    pr,
++    manifest,
++    checklists,
++    previewUrl,
++    sha: pull.head?.sha ?? "",
++    labels,
++    checked,
++    repoUrl: `${context.serverUrl ?? "https://github.com"}/${owner}/${repo}`,
++  });
++
++  let issue = existing;
++  if (!issue) {
++    const created = await github.rest.issues.create({
++      owner,
++      repo,
++      title,
++      body,
++      labels: ISSUE_LABELS,
++      assignees: assignees
++        .split(",")
++        .map((name) => name.trim())
++        .filter(Boolean),
++      ...(pull.milestone ? { milestone: pull.milestone.number } : {}),
++    });
++    issue = created.data;
++  } else if (existing.title !== title || existing.body !== body) {
++    await github.rest.issues.update({
++      owner,
++      repo,
++      issue_number: issue.number,
++      title,
++      body,
++    });
++  }
++
++  for (let i = 0; i < Math.max(parts.length, partComments.length); i++) {
++    if (i < parts.length && i < partComments.length) {
++      if (partComments[i].body !== parts[i])
++        await github.rest.issues.updateComment({
++          owner,
++          repo,
++          comment_id: partComments[i].id,
++          body: parts[i],
++        });
++    } else if (i < parts.length) {
++      await github.rest.issues.createComment({
++        owner,
++        repo,
++        issue_number: issue.number,
++        body: parts[i],
++      });
++    } else {
++      await github.rest.issues.deleteComment({
++        owner,
++        repo,
++        comment_id: partComments[i].id,
++      });
++    }
++  }
++  return issue.html_url;
++}
++
++// --- CLI ---------------------------------------------------------------------
++
++async function main() {
++  const args = process.argv.slice(2);
++  const checklists = loadChecklists();
++
++  if (args.includes("--check")) {
++    const errors = validateAll(checklists);
++    if (errors.length) {
++      console.error(errors.map((error) => `✗ ${error}`).join("\n"));
++      process.exit(1);
++    }
++    console.error(
++      `✓ ${checklists.components.size + 1} checklist(s) and the battery are valid.`,
++    );
++    return;
++  }
++
++  let manifest;
++  const manifestIndex = args.indexOf("--manifest");
++  if (manifestIndex !== -1) {
++    manifest = JSON.parse(fs.readFileSync(args[manifestIndex + 1], "utf8"));
++  } else {
++    // Same list of affected components the review app would build.
++    const { affectedPackages, readComponentPackages } =
++      await import("./build-preview.mjs");
++    const names = args.filter((arg) => !arg.startsWith("--"));
++    manifest = {
++      components: affectedPackages(readComponentPackages(), names).map(
++        ({ dir, reason, trigger }) => ({
++          dir,
++          reason,
++          trigger,
++        }),
++      ),
++    };
++  }
++  const { body, parts } = renderIssue({
++    pr: { number: "NNN" },
++    manifest,
++    checklists,
++    labels: args.includes("--full") ? [FULL_BATTERY_LABEL] : [],
++    maxBody: Infinity,
++  });
++  process.stdout.write([body, ...parts].join("\n"));
++}
++
++if (
++  process.argv[1] &&
++  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
++) {
++  main().catch((err) => {
++    console.error(err);
++    process.exit(1);
++  });
++}
+diff --git a/src/scripts/nysds-review/testing-issue.test.mjs b/src/scripts/nysds-review/testing-issue.test.mjs
+new file mode 100644
+index 0000000..fac867a
+--- /dev/null
++++ b/src/scripts/nysds-review/testing-issue.test.mjs
+@@ -0,0 +1,447 @@
++// Tests for the accessibility testing issue. Run with: npm run test:review
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import fs from "fs";
++import path from "path";
++import { fileURLToPath } from "url";
++import {
++  loadChecklists,
++  validateAll,
++  validateChecklist,
++  testApplies,
++  planComponent,
++  renderIssue,
++  parseChecks,
++  checkKey,
++  syncTestingIssue,
++} from "./testing-issue.mjs";
++import { affectedPackages } from "./build-preview.mjs";
++
++const ROOT = path.resolve(
++  path.dirname(fileURLToPath(import.meta.url)),
++  "../../..",
++);
++const checklists = loadChecklists(ROOT);
++const { battery, universal } = checklists;
++
++const changed = { type: "changed", sources: [] };
++const usesButton = { type: "dependency", sources: ["nys-button"] };
++const usesTokens = { type: "shared", sources: ["tokens"] };
++const countBoxes = (sections) =>
++  sections.reduce(
++    (sum, section) =>
++      sum + section.runs.reduce((n, run) => n + run.tests.length, 0),
++    0,
++  );
++
++test("every checklist in the repo is valid", () => {
++  assert.deepEqual(validateAll(checklists), []);
++});
++
++test("every tool's guide is a heading in the how-to-test guide", () => {
++  const plan = fs.readFileSync(
++    path.join(ROOT, "ACCESSIBILITY-HOW-TO-TEST.md"),
++    "utf8",
++  );
++  const slugs = new Set(
++    [...plan.matchAll(/^#{1,6} (.+)$/gm)].map((match) =>
++      match[1]
++        .trim()
++        .toLowerCase()
++        .replace(/[^\w\- ]/g, "")
++        .replace(/ /g, "-"),
++    ),
++  );
++  for (const tool of battery.tools) {
++    assert.ok(
++      slugs.has(tool.guide),
++      `no "${tool.guide}" heading for ${tool.id}`,
++    );
++  }
++});
++
++test("validation catches common mistakes", () => {
++  const bad = {
++    id: "nys-x",
++    title: "X",
++    skipUniversal: ["nope"],
++    sections: [
++      {
++        id: "keyboard",
++        title: "Keyboard",
++        tools: ["keyboard-windows-chrome", "laser-pointer"],
++        tests: [
++          {
++            id: "x-1",
++            title: "T",
++            action: "A",
++            expected: "E",
++            level: "AA",
++            runWhen: ["sometimes"],
++          },
++          {
++            id: "u-kb-01",
++            title: "T",
++            action: "A",
++            expected: "E",
++            level: "Z",
++            wcag: ["2.1"],
++          },
++        ],
++      },
++    ],
++  };
++  const errors = validateChecklist(bad, {
++    battery,
++    universal,
++    name: "nys-x",
++  }).join("\n");
++  assert.match(errors, /unknown test "nope"/);
++  assert.match(errors, /unknown tool "laser-pointer"/);
++  assert.match(errors, /must list its `wcag`/);
++  assert.match(errors, /unknown runWhen tag "sometimes"/);
++  assert.match(errors, /duplicate test id/);
++  assert.match(errors, /`level` must be one of/);
++  assert.match(errors, /"2.1" is not a WCAG/);
++});
++
++test("runWhen decides which tests a dependency or shared change runs", () => {
++  const test = { runWhen: ["dependency:nys-button", "shared:tokens"] };
++  assert.equal(testApplies(test, changed), true);
++  assert.equal(testApplies({}, changed), true);
++  assert.equal(testApplies(test, usesButton), true);
++  assert.equal(
++    testApplies(test, { type: "dependency", sources: ["nys-icon"] }),
++    false,
++  );
++  assert.equal(
++    testApplies(
++      { runWhen: ["dependency"] },
++      { type: "dependency", sources: ["nys-icon"] },
++    ),
++    true,
++  );
++  assert.equal(testApplies(test, usesTokens), true);
++  assert.equal(
++    testApplies(test, { type: "shared", sources: ["styles"] }),
++    false,
++  );
++  assert.equal(
++    testApplies(
++      { runWhen: ["shared"] },
++      { type: "shared", sources: ["codegen"] },
++    ),
++    true,
++  );
++  assert.equal(testApplies({}, usesButton), false);
++});
++
++test("a changed component runs every test with every Core tool", () => {
++  const modal = checklists.components.get("nys-modal");
++  const sections = planComponent({
++    checklist: modal,
++    universal,
++    trigger: changed,
++    battery,
++    full: false,
++  });
++  const tools = new Set(
++    sections.flatMap((section) => section.runs.map((run) => run.tool)),
++  );
++  assert.ok(
++    tools.has("jaws-windows-chrome") && tools.has("nvda-windows-chrome"),
++  );
++  assert.ok(
++    !tools.has("voiceover-mac-safari"),
++    "Mac VoiceOver is Full battery only",
++  );
++  const fullSections = planComponent({
++    checklist: modal,
++    universal,
++    trigger: changed,
++    battery,
++    full: true,
++  });
++  assert.ok(
++    fullSections.some((section) =>
++      section.runs.some((run) => run.tool === "voiceover-mac-safari"),
++    ),
++  );
++  assert.ok(countBoxes(fullSections) > countBoxes(sections));
++});
++
++test("a dependency change is a spot check with one tool per test", () => {
++  const modal = checklists.components.get("nys-modal");
++  const sections = planComponent({
++    checklist: modal,
++    universal,
++    trigger: usesButton,
++    battery,
++    full: false,
++  });
++  const ids = sections.flatMap((section) =>
++    section.runs.flatMap((run) => run.tests.map((test) => test.id)),
++  );
++  assert.equal(new Set(ids).size, ids.length, "each test appears once");
++  assert.ok(ids.includes("modal-kb-06"), "button-specific test included");
++  assert.ok(!ids.includes("modal-kb-04"), "untagged test left out");
++  const desktop = sections.find(
++    (section) => section.id === "screen-reader-desktop",
++  );
++  assert.deepEqual(
++    desktop.runs.map((run) => run.tool),
++    ["nvda-windows-chrome"],
++  );
++});
++
++test("a component without its own checklist still gets the universal checklist", () => {
++  const sections = planComponent({
++    checklist: undefined,
++    universal,
++    trigger: changed,
++    battery,
++    full: false,
++  });
++  assert.ok(countBoxes(sections) > 10);
++});
++
++test("skipUniversal leaves universal tests out", () => {
++  const checklist = {
++    id: "nys-divider",
++    title: "Divider",
++    skipUniversal: ["u-kb-01"],
++    sections: [],
++  };
++  const sections = planComponent({
++    checklist,
++    universal,
++    trigger: changed,
++    battery,
++    full: false,
++  });
++  const ids = sections.flatMap((section) =>
++    section.runs.flatMap((run) => run.tests.map((test) => test.id)),
++  );
++  assert.ok(!ids.includes("u-kb-01"));
++  assert.ok(ids.includes("u-kb-02"));
++});
++
++const manifest = {
++  components: [
++    {
++      dir: "nys-button",
++      title: "Button",
++      reason: "Changed in this PR",
++      trigger: changed,
++      firstPath: "button/basic",
++      stories: 3,
++    },
++    {
++      dir: "nys-modal",
++      title: "Modal",
++      reason: "Uses nys-button",
++      trigger: usesButton,
++      firstPath: "modal/basic",
++      stories: 4,
++    },
++  ],
++};
++const pr = {
++  number: 42,
++  title: "Button: new focus ring",
++  url: "https://github.com/ITS-HCD/nysds/pull/42",
++};
++
++test("the issue lists every component and links the review app", () => {
++  const { title, body, parts, total, full } = renderIssue({
++    pr,
++    manifest,
++    checklists,
++    previewUrl: "https://pr-42.example",
++  });
++  assert.equal(title, "A11y testing: PR #42 – Button: new focus ring");
++  assert.equal(parts.length, 0);
++  assert.equal(full, false);
++  assert.match(body, /<!-- nysds-a11y-testing pr:42 -->/);
++  assert.match(body, /\| Button \| Changed in this PR \|/);
++  assert.match(body, /\| Modal \| Uses nys-button \|/);
++  assert.match(body, /https:\/\/pr-42\.example\/modal\/basic\//);
++  assert.match(
++    body,
++    /The dismiss \(X\) button and the action buttons are nys-button/,
++  );
++  assert.equal((body.match(/^- \[ \]/gm) ?? []).length, total);
++});
++
++test("a new component, or the full battery label, uses the Full battery", () => {
++  const added = {
++    components: [
++      { ...manifest.components[0], trigger: { type: "new", sources: [] } },
++    ],
++  };
++  assert.equal(renderIssue({ pr, manifest: added, checklists }).full, true);
++  assert.equal(
++    renderIssue({ pr, manifest, checklists, labels: ["a11y: full battery"] })
++      .full,
++    true,
++  );
++});
++
++test("checked boxes survive a re-render", () => {
++  const first = renderIssue({ pr, manifest, checklists });
++  const key = checkKey("nys-modal", "modal-kb-06", "keyboard-windows-chrome");
++  const edited = first.body
++    .split("\n")
++    .map((line) =>
++      line.includes(`<!-- k:${key} -->`)
++        ? line.replace("- [ ]", "- [x]")
++        : line,
++    )
++    .join("\n");
++  assert.notEqual(edited, first.body);
++  const checked = parseChecks(edited);
++  assert.deepEqual([...checked], [key]);
++  const second = renderIssue({ pr, manifest, checklists, checked });
++  assert.equal((second.body.match(/^- \[x\]/gm) ?? []).length, 1);
++});
++
++test("a long issue moves the checklists into comments that fit", () => {
++  const { body, parts } = renderIssue({
++    pr,
++    manifest,
++    checklists,
++    maxBody: 8000,
++  });
++  assert.ok(body.length <= 8000);
++  assert.ok(parts.length >= 2);
++  for (const part of parts) {
++    assert.ok(part.startsWith("<!-- nysds-a11y-testing-part -->"));
++    assert.ok(part.length <= 8000, `part is ${part.length} characters`);
++  }
++});
++
++test("affected packages carry a trigger for each reason", () => {
++  const packages = new Map([
++    ["nys-button", { dir: "nys-button", deps: [] }],
++    ["nys-modal", { dir: "nys-modal", deps: ["nys-button"] }],
++    ["nys-alert", { dir: "nys-alert", deps: [] }],
++  ]);
++  const notNew = { isNew: () => false };
++  assert.deepEqual(
++    affectedPackages(packages, [], {
++      files: ["packages/nys-button/src/nys-button.ts"],
++      ...notNew,
++    }).map((c) => c.trigger),
++    [changed, usesButton],
++  );
++  const shared = affectedPackages(packages, [], {
++    files: [
++      "packages/tokens/src/colors.json",
++      "packages/nys-modal/src/nys-modal.scss",
++    ],
++    ...notNew,
++  });
++  assert.deepEqual(shared.find((c) => c.dir === "nys-modal").trigger, changed);
++  assert.deepEqual(
++    shared.find((c) => c.dir === "nys-alert").trigger,
++    usesTokens,
++  );
++  const added = affectedPackages(packages, [], {
++    files: ["packages/nys-alert/src/nys-alert.ts"],
++    isNew: () => true,
++  });
++  assert.deepEqual(added[0].trigger, { type: "new", sources: [] });
++});
++
++// A stand-in for actions/github-script's `github` client.
++function fakeGithub() {
++  const state = { issues: [], comments: [], nextId: 1 };
++  const rest = {
++    issues: {
++      listForRepo: async () => ({ data: state.issues }),
++      create: async (args) => {
++        const issue = {
++          number: state.nextId++,
++          html_url: `https://github.com/o/r/issues/${state.nextId}`,
++          ...args,
++        };
++        state.issues.push(issue);
++        return { data: issue };
++      },
++      update: async ({ issue_number, title, body }) =>
++        Object.assign(
++          state.issues.find((i) => i.number === issue_number),
++          { title, body },
++        ),
++      listComments: async () => ({ data: state.comments }),
++      createComment: async ({ body }) =>
++        state.comments.push({ id: state.nextId++, body }),
++      updateComment: async ({ comment_id, body }) =>
++        (state.comments.find((c) => c.id === comment_id).body = body),
++      deleteComment: async ({ comment_id }) =>
++        (state.comments = state.comments.filter((c) => c.id !== comment_id)),
++    },
++  };
++  return {
++    state,
++    rest,
++    paginate: Object.assign(async (fn, args) => (await fn(args)).data, {
++      iterator: async function* (fn, args) {
++        yield await fn(args);
++      },
++    }),
++  };
++}
++
++test("syncTestingIssue creates the issue once, then updates it and keeps checks", async () => {
++  const dir = fs.mkdtempSync(path.join(ROOT, "node_modules/.a11y-test-"));
++  const manifestPath = path.join(dir, "manifest.json");
++  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
++  const github = fakeGithub();
++  const context = {
++    repo: { owner: "o", repo: "r" },
++    payload: {
++      pull_request: {
++        number: 42,
++        title: pr.title,
++        html_url: pr.url,
++        labels: [],
++        head: { sha: "abc1234def" },
++        milestone: { number: 7 },
++      },
++    },
++  };
++  try {
++    const url = await syncTestingIssue({
++      github,
++      context,
++      manifestPath,
++      assignees: "tester1, tester2",
++      root: ROOT,
++    });
++    assert.ok(url);
++    assert.equal(github.state.issues.length, 1);
++    const [issue] = github.state.issues;
++    assert.deepEqual(issue.assignees, ["tester1", "tester2"]);
++    assert.equal(issue.milestone, 7);
++    assert.deepEqual(issue.labels, ["Accessibility", "a11y testing"]);
++
++    issue.body = issue.body.replace("- [ ]", "- [x]");
++    context.payload.pull_request.head.sha = "fff9999";
++    await syncTestingIssue({ github, context, manifestPath, root: ROOT });
++    assert.equal(github.state.issues.length, 1, "no second issue");
++    assert.equal((issue.body.match(/^- \[x\]/gm) ?? []).length, 1);
++    assert.match(issue.body, /fff9999/);
++
++    fs.writeFileSync(
++      manifestPath,
++      JSON.stringify({ pages: [], components: [] }),
++    );
++    assert.equal(
++      await syncTestingIssue({ github, context, manifestPath, root: ROOT }),
++      "",
++    );
++  } finally {
++    fs.rmSync(dir, { recursive: true, force: true });
++  }
++});

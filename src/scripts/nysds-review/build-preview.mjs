@@ -75,7 +75,10 @@ const NYSDS_BUNDLE = path.join(ROOT, "dist/nysds.js");
 const SHARED_PACKAGES = new Set(["tokens", "styles", "internals", "codegen"]);
 const SHARED_FILES = new Set(["src/scripts/generate-stories.mjs"]);
 // Changed files that never make a component "affected" (see changedFiles).
-const IGNORED_CHANGES = /(\.md|(^|\/)package\.json|\.test\.ts|\.stories\.ts)$/;
+// Accessibility checklists (*.a11y.json5) are ignored too: editing a checklist
+// changes what testers check, not what the component renders.
+const IGNORED_CHANGES =
+  /(\.md|(^|\/)package\.json|\.test\.ts|\.stories\.ts|\.a11y\.json5)$/;
 
 // --- Affected packages ------------------------------------------------------
 
@@ -118,13 +121,43 @@ function changedFiles(base) {
   return [...files].filter((file) => !IGNORED_CHANGES.test(file));
 }
 
-/** Returns [{ dir, reason }] — changed packages first, then their dependents. */
-function affectedPackages(packages, args) {
+/** True when the package doesn't exist on the base branch (a new component). */
+function isNewPackage(dir, base) {
+  try {
+    execFileSync(
+      "git",
+      ["cat-file", "-e", `${base}:packages/${dir}/package.json`],
+      {
+        cwd: ROOT,
+        stdio: "ignore",
+      },
+    );
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Returns [{ dir, reason, trigger }] — changed packages first, then their
+ * dependents. `reason` is the sentence shown in the PR comment; `trigger` is
+ * the same thing as data, for the accessibility testing issue:
+ *   { type: "changed" | "new" | "dependency" | "shared" | "all", sources: [] }
+ * `sources` names the dependency (for "dependency") or the shared packages
+ * (for "shared": tokens, styles, internals, codegen, stories) that caused it.
+ */
+export function affectedPackages(packages, args, options = {}) {
   const all = [...packages.keys()].sort();
   if (args.includes("--all"))
-    return all.map((dir) => ({ dir, reason: "All components" }));
+    return all.map((dir) => ({
+      dir,
+      reason: "All components",
+      trigger: { type: "all", sources: [] },
+    }));
 
   let changed;
+  let sharedHits = [];
+  let newPackages = new Set();
   const named = args.filter((arg) => !arg.startsWith("--"));
   if (named.length) {
     changed = named.filter((dir) => {
@@ -134,22 +167,48 @@ function affectedPackages(packages, args) {
     });
   } else {
     const base = process.env.PREVIEW_BASE || "origin/develop";
-    const files = changedFiles(base);
+    const files = options.files ?? changedFiles(base);
     const dirs = new Set(
       files
         .map((file) => file.match(/^packages\/([^/]+)\//)?.[1])
         .filter(Boolean),
     );
-    const sharedHit =
-      [...dirs].find((dir) => SHARED_PACKAGES.has(dir)) ??
-      files.find((file) => SHARED_FILES.has(file));
-    if (sharedHit) {
-      console.log(
-        `Shared code changed (${sharedHit}) — previewing every component.`,
-      );
-      return all.map((dir) => ({ dir, reason: `Uses ${sharedHit}` }));
-    }
+    sharedHits = [
+      ...[...dirs].filter((dir) => SHARED_PACKAGES.has(dir)).sort(),
+      ...files.filter((file) => SHARED_FILES.has(file)).map(() => "stories"),
+    ];
     changed = [...dirs].filter((dir) => packages.has(dir)).sort();
+    const isNew = options.isNew ?? ((dir) => isNewPackage(dir, base));
+    newPackages = new Set(changed.filter(isNew));
+  }
+
+  const changedEntry = (dir) =>
+    newPackages.has(dir)
+      ? { dir, reason: "New in this PR", trigger: { type: "new", sources: [] } }
+      : {
+          dir,
+          reason: "Changed in this PR",
+          trigger: { type: "changed", sources: [] },
+        };
+
+  // A shared package affects every component. Components this PR also changed
+  // directly keep "changed", so they still get their full checklist.
+  if (sharedHits.length) {
+    const sources = [...new Set(sharedHits)];
+    console.log(
+      `Shared code changed (${sources.join(", ")}) — previewing every component.`,
+    );
+    const direct = new Set(changed);
+    return [
+      ...changed.map(changedEntry),
+      ...all
+        .filter((dir) => !direct.has(dir))
+        .map((dir) => ({
+          dir,
+          reason: `Uses ${sources.map((source) => (source === "stories" ? "the story generator" : source)).join(", ")}`,
+          trigger: { type: "shared", sources },
+        })),
+    ];
   }
 
   const dependents = new Map(all.map((dir) => [dir, []]));
@@ -157,14 +216,18 @@ function affectedPackages(packages, args) {
     for (const dep of deps) dependents.get(dep)?.push(dir);
   }
 
-  const result = changed.map((dir) => ({ dir, reason: "Changed in this PR" }));
+  const result = changed.map(changedEntry);
   const seen = new Set(changed);
   // `result` grows while it's walked, so dependents of dependents are found too.
   for (const affected of result) {
     for (const dependent of dependents.get(affected.dir).sort()) {
       if (seen.has(dependent)) continue;
       seen.add(dependent);
-      result.push({ dir: dependent, reason: `Uses ${affected.dir}` });
+      result.push({
+        dir: dependent,
+        reason: `Uses ${affected.dir}`,
+        trigger: { type: "dependency", sources: [affected.dir] },
+      });
     }
   }
   return result;
@@ -846,6 +909,7 @@ async function main() {
       dir: component.dir,
       title: component.title,
       reason: component.reason,
+      trigger: component.trigger,
       firstPath: pages.find((page) => page.dir === component.dir)?.path,
       stories: pages.filter((page) => page.dir === component.dir).length,
     })),

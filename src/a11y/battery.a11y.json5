@@ -1,0 +1,31 @@
+// The assistive technology (AT) battery: every tool a checklist section can
+// name, and whether it belongs to the Core battery (every PR) or only the Full
+// battery (new components, or PRs labelled "a11y: full battery").
+//
+// Based on the Core/Full lists in .github/ISSUE_TEMPLATE/task-a11y.md, plus
+// mouse and visual inspection. Voice control, high contrast themes and
+// keyboard on phones are out of scope.
+//
+// `guide` is the heading anchor in ACCESSIBILITY-HOW-TO-TEST.md that explains how
+// to set the tool up and use it.
+{
+  tools: [
+    // --- Core battery -------------------------------------------------------
+    { id: "keyboard-windows-chrome", name: "Keyboard (Windows, Chrome)", battery: "core", guide: "keyboard" },
+    { id: "mouse-windows-chrome", name: "Mouse (Windows, Chrome)", battery: "core", guide: "mouse" },
+    { id: "visual-chrome", name: "Visual inspection (Chrome)", battery: "core", guide: "visual-inspection" },
+    { id: "jaws-windows-chrome", name: "JAWS (Windows, Chrome)", battery: "core", guide: "jaws" },
+    { id: "nvda-windows-chrome", name: "NVDA (Windows, Chrome)", battery: "core", guide: "nvda" },
+    { id: "voiceover-ios-safari", name: "VoiceOver (iOS, Safari)", battery: "core", guide: "voiceover-on-ios" },
+    { id: "talkback-android-chrome", name: "TalkBack (Android, Chrome)", battery: "core", guide: "talkback" },
+    { id: "resize-chrome", name: "Text resize (Chrome)", battery: "core", guide: "text-resize" },
+    { id: "resize-ios-safari", name: "Text resize (iOS, Safari)", battery: "core", guide: "text-resize" },
+    { id: "reflow-chrome", name: "Reflow (Chrome)", battery: "core", guide: "reflow" },
+    { id: "reflow-ios-safari", name: "Reflow (iOS, Safari)", battery: "core", guide: "reflow" },
+
+    // --- Added for the Full battery -----------------------------------------
+    { id: "voiceover-mac-safari", name: "VoiceOver (Mac, Safari)", battery: "full", guide: "voiceover-on-mac" },
+    { id: "resize-android-chrome", name: "Text resize (Android, Chrome)", battery: "full", guide: "text-resize" },
+    { id: "reflow-android-chrome", name: "Reflow (Android, Chrome)", battery: "full", guide: "reflow" },
+  ],
+}

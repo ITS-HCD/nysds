@@ -19,6 +19,15 @@
 # Requires repo secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID. PRs from forks
 # don't receive secrets, so they are skipped.
 #
+# Accessibility testing issue: after the deploy, one GitHub issue per PR lists
+# the manual accessibility tests for every affected component (built by
+# src/scripts/nysds-review/testing-issue.mjs from the *.a11y.json5 checklists;
+# see ACCESSIBILITY-TESTING.md). It is created on the first run, updated on
+# every push after that (checked boxes are kept), and linked from the PR
+# comment. New issues are assigned to the usernames in the A11Y_TESTER
+# repository variable (Settings > Secrets and variables > Actions >
+# Variables), comma-separated; leave it empty to assign by hand.
+#
 # Only PRs opened by the team below build the review app; everyone else's are
 # skipped. The list is the PR author's GitHub username, matched exactly. Edit
 # the list in the deploy job's `if` when the team changes. (GITHUB_TOKEN can't
@@ -42,6 +51,7 @@ concurrency:
 permissions:
   contents: read
   pull-requests: write
+  issues: write # the accessibility testing issue
 
 jobs:
   deploy:
@@ -160,10 +170,34 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
+      - name: Accessibility testing issue
+        id: testing_issue
+        # Creates or updates this PR's testing issue. A failure here (a broken
+        # checklist file, say) is reported but doesn't block the PR comment.
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          A11Y_TESTER: ${{ vars.A11Y_TESTER }}
+        with:
+          script: |
+            const { syncTestingIssue } = await import(
+              `${process.env.GITHUB_WORKSPACE}/src/scripts/nysds-review/testing-issue.mjs`
+            );
+            const url = await syncTestingIssue({
+              github,
+              context,
+              manifestPath: ".preview/manifest.json",
+              previewUrl: process.env.PREVIEW_URL,
+              assignees: process.env.A11Y_TESTER ?? "",
+            });
+            core.setOutput("url", url);
+
       - name: Comment on PR
         uses: actions/github-script@v7
         env:
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          TESTING_ISSUE_URL: ${{ steps.testing_issue.outputs.url }}
         with:
           script: |
             const { deployedBody, upsertComment } = require("./src/scripts/nysds-review/preview-comment.cjs");
@@ -171,5 +205,6 @@ jobs:
               manifestPath: ".preview/manifest.json",
               previewUrl: process.env.PREVIEW_URL,
               sha: context.payload.pull_request.head.sha,
+              testingIssueUrl: process.env.TESTING_ISSUE_URL,
             });
             await upsertComment({ github, context, body });
