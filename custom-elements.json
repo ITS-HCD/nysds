@@ -11234,7 +11234,7 @@
               "kind": "field",
               "name": "_rebuild",
               "privacy": "private",
-              "description": "*\nCollects the headings, assigns ids where missing, and updates state if changed.\nRebuilds the content in this function."
+              "description": "*\nThis function rebuilds the nav contents to account for site changes.\nEssentially this function collects the headings, assigns ids where missing, and updates state if changed."
             },
             {
               "kind": "method",
