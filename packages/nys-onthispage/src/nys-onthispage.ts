@@ -58,6 +58,7 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  * - Don't use to link to other pages. Use `<nys-verticalnav>` instead.
  * - Don't use for heading levels lower than H3, such as H4, H5, or H6.
  * - Don't shorten, rephrase, or summarize a heading for its link.
+ * - Place it before `<main>` in the source so reading and tab order match its position above the content on mobile and tablet.
  *
  * @example Basic
  * ```html
@@ -286,9 +287,14 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  * </nys-globalheader>
  *
  * <div class="nys-grid-container">
+ *   <h1 class="nys-grid-row">Welcome to the Empire State of Mind</h1>
+ *
  *   <div class="nys-grid-row nys-grid-gap">
- *     <main class="nys-desktop:nys-grid-col-9">
- *       <h1>Welcome to the Empire State of Mind</h1>
+ *     <aside class="nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last">
+ *       <nys-onthispage offset="24"></nys-onthispage>
+ *     </aside>
+ *
+ *     <main class="nys-desktop:nys-grid-col-fill">
  *       <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope. Here, we say: grab a bagel, check the Erie Canal, and see what the Adirondacks are up to today.</p>
  *
  *       <h2>Apple picking season</h2>
@@ -303,10 +309,6 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *       <h2>Snow day survival guide</h2>
  *       <p style="min-height: 60vh;">Upstate gets a lot of snow, and Upstate is not impressed. Shovel early, check on your neighbors, and keep the hot chocolate within reach.</p>
  *     </main>
- *
- *     <aside class="nys-desktop:nys-grid-col-3 nys-order-first nys-desktop:nys-order-last" style="margin-top: var(--nys-space-600)">
- *       <nys-onthispage offset="24"></nys-onthispage>
- *     </aside>
  *   </div>
  * </div>
  *
@@ -318,19 +320,24 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  * </nys-globalfooter>
  * <nys-unavfooter></nys-unavfooter>
  * ```
- * On mobile and tablet, the nav sits above the content. On desktop, this
- * example puts it in the right column, but it can go on the left too.
+ * On mobile and tablet, the nav sits above the content, below the page
+ * heading. On desktop, this example puts it in the right column, but it can
+ * go on the left too.
  *
- * In your HTML, put `main` before the `aside` so screen readers read the
- * content first. Then use order classes on the `aside` to change where it
- * shows up on screen:
- * - `nys-order-first` puts the nav on top for mobile and tablet.
+ * In your HTML, put the `aside` before `main` so the source order, reading
+ * order, and tab order match what users see on mobile and tablet. Then use
+ * order classes on the `aside` to set where it shows up on screen:
+ * - `nys-order-first` keeps the nav above the content on mobile and tablet.
  * - `nys-desktop:nys-order-last` moves it to the right on desktop. Leave this
  *   class off to keep it on the left.
  *
- * The grid classes set the widths. Here, `main` uses
- * `nys-desktop:nys-grid-col-9` and the `aside` uses
- * `nys-desktop:nys-grid-col-3`. See the grid utility docs for more.
+ * Keep the `h1` inside the `nys-grid-container`, above the row, so it gets
+ * the same side padding as the rest of the page content.
+ *
+ * The grid classes set the widths. Here, the `aside` uses
+ * `nys-desktop:nys-grid-col-2` and `main` uses
+ * `nys-desktop:nys-grid-col-fill` to take the remaining space. See the grid
+ * utility docs for more.
  *
  * @example Listen for link activation
  * ```html
