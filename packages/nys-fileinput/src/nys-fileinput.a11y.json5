@@ -1,0 +1,405 @@
+// Accessibility tests for the file input component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-fileinput",
+    "nys-label",
+    "nys-errormessage",
+    "nys-icon",
+    "nys-tooltip"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to the file input",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the choose file button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on the choose file button and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see the system file chooser opens."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN I choose one or more files and close the file chooser",
+      "requirements": [
+        "THEN I see each file I chose in a list, with its file name.",
+        "THEN I see focus returns to the choose file button."
+      ],
+      // REVIEW: MCP doesn't document where focus goes after the file chooser closes.
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN a file input has <code>dropzone</code> and I use <kbd>Tab</kbd> to move through it",
+      "requirements": [
+        "THEN I see focus reaches a button that opens the file chooser, so I don't have to drag and drop."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to a file's remove button and use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see the file is removed from the list.",
+        "THEN I see focus moves to the next file's remove button.",
+        "<mark>If no files are left</mark>",
+        "THEN I see focus moves to the choose file button."
+      ],
+      // REVIEW: MCP doesn't document where focus goes after a file is removed.
+      "status": "todo"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN I choose a file of a type that <code>accept</code> doesn't allow, such as a DOCX file when <code>accept</code> is <code>.pdf</code>",
+      "requirements": [
+        "THEN I see an error message on that file in the list.",
+        "THEN I see the error message has an error icon, so the error isn't shown by color alone."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-7",
+      "scenario": "WHEN I leave a required file input without a file and use <kbd>Tab</kbd> to move focus away",
+      "requirements": [
+        "THEN I see an error message appears next to the file input.",
+        "THEN I see the error message has an error icon, so the error isn't shown by color alone."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-8",
+      "scenario": "WHEN I activate an error summary link that targets the file input's <code>id</code>",
+      "requirements": [
+        "THEN I see focus moves to the choose file button."
+      ],
+      // REVIEW: MCP doesn't document that the host element passes focus to its inner control.
+      "status": "todo"
+    },
+    {
+      "id": "kb-9",
+      "scenario": "WHEN a script calls <code>focus()</code> on the <code>nys-fileinput</code> element",
+      "requirements": [
+        "THEN I see focus moves to the choose file button."
+      ],
+      // REVIEW: MCP doesn't document that the host element passes focus to its inner control.
+      "status": "todo"
+    },
+    {
+      "id": "kb-10",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through a form that contains a disabled file input",
+      "requirements": [
+        "THEN I see focus skips the disabled file input.",
+        "THEN I see the disabled file input looks unavailable by more than color alone."
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I drag a file over a file input that has <code>dropzone</code>",
+      "requirements": [
+        "THEN I see the drop zone is highlighted by more than color alone.",
+        "<mark>And if I drop the file</mark>",
+        "THEN I see the file in the list, with its file name."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I click a file's remove button",
+      "requirements": [
+        "THEN I see the file is removed from the list."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Tab</kbd> to move focus to the choose file button",
+      "requirements": [
+        "THEN I hear a name that includes the field label, such as <q>Choose file, Upload proof of residency</q>.",
+        "THEN I hear it identifies its role of button.",
+        "THEN I hear its hint text after its name.",
+        "<mark>If the file input is required</mark>",
+        "THEN I hear <q>required</q>."
+      ],
+      // REVIEW: MCP doesn't document the choose file button's accessible name.
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I choose two files and the file chooser closes",
+      "requirements": [
+        "THEN I hear the number of files added, such as <q>2 files added</q>."
+      ],
+      // REVIEW: MCP doesn't document an announcement when files are added.
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I use browse mode to move through the list of chosen files",
+      "requirements": [
+        "THEN I hear each file name.",
+        "<mark>If a file is still processing</mark>",
+        "THEN I hear its progress as a percentage."
+      ],
+      // REVIEW: MCP documents per-file status and progress on nys-fileitem but not how they are exposed to assistive technology.
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN focus is on a file's remove button",
+      "requirements": [
+        "THEN I hear a name that includes the file name, such as <q>Remove lease-2026.pdf</q>.",
+        "THEN I hear it identifies its role of button."
+      ],
+      // REVIEW: MCP doesn't document the remove button's accessible name.
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I choose a file of a type that <code>accept</code> doesn't allow",
+      "requirements": [
+        "THEN I hear the file's error message without focus moving."
+      ],
+      // REVIEW: MCP documents aria-invalid and aria-describedby on nys-fileitem but not whether its error is announced as it appears.
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I use browse mode to reach a file that shows an error message",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the file's error message text."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN I use a desktop screen reader and I move focus to a file input that shows an error message",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the error message text."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN an error message appears after I move focus away from the file input",
+      "requirements": [
+        "THEN I hear the error message text once."
+      ],
+      // REVIEW: MCP doesn't document whether an error message is announced when it appears.
+      "status": "todo"
+    },
+    {
+      "id": "sr-9",
+      "scenario": "WHEN I use screen reader browse mode with <kbd>Arrow</kbd> keys to reach a disabled file input",
+      "requirements": [
+        "THEN I hear its label.",
+        "THEN I hear its disabled state, such as <q>unavailable</q> or <q>dimmed</q>."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to the choose file button",
+      "requirements": [
+        "THEN I hear a name that includes the field label.",
+        "THEN I hear it identifies its role of button.",
+        "<mark>If the file input is required</mark>",
+        "THEN I hear <q>required</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap the choose file button and choose a file in the device's picker",
+      "requirements": [
+        "THEN I hear the file name in the list of chosen files when I swipe to it."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I swipe to a file's remove button and double-tap",
+      "requirements": [
+        "THEN I hear the file is no longer in the list when I swipe through it."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-4",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to a file input that shows an error message",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the error message text."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>button text</em></q>, such as <q>Click Choose file</q>",
+      "requirements": [
+        "<mark>If <em>button text</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see the file chooser opens."
+      ],
+      // REVIEW: MCP doesn't document the choose file button's visible text.
+      "status": "todo"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN more than one file is listed and I command, <q>Click remove</q>",
+      "requirements": [
+        "THEN I see a multiple match workflow lets me pick which file's remove button to activate.",
+        "<mark>And if I pick a file</mark>",
+        "THEN I see the file I picked is removed."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a file input is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the entire label, hint text, and file input without horizontal scrolling.",
+        "THEN I see no text is clipped, truncated, or overlapping."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "GIVEN the browser is configured to test Reflow; WHEN a file input shows an error message",
+      "requirements": [
+        "THEN I see the label, hint text, file input, and error message without horizontal scrolling.",
+        "THEN I see the error message stays next to the file input."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN files are listed and the screen is magnified to 200%",
+      "requirements": [
+        "THEN I see long file names wrap rather than being cut off.",
+        "THEN I see each file's error message and remove button without horizontal scrolling."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-4",
+      "scenario": "WHEN I view a file input that has <code>inverted</code> on a dark background",
+      "requirements": [
+        "THEN I see the label and hint text meet 4.5:1 contrast against the background.",
+        "THEN I see the drop zone border meets 3:1 contrast against the background.",
+        "<mark>And if I use <kbd>Tab</kbd> to move focus to it</mark>",
+        "THEN I see the focus indicator meets 3:1 contrast against the background."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "The choose file button exposes a name that includes the field label, its role of button, and the field's required and invalid states",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "The label, hint text, and error message are programmatically tied to the choose file button",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Each remove button's accessible name includes the file name",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Errors are identified in text next to the file input",
+        "sc": "3.3.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Give every file input a visible label, and put format rules or instructions in the description",
+        "sc": "3.3.2"
+      },
+      {
+        "text": "Write error messages that say how to fix the problem, such as \"Upload a PDF, JPG, or PNG file\"",
+        "sc": "3.3.3"
+      },
+      {
+        "text": "State the accepted file types and any size limit in the description, before the user chooses a file",
+        "sc": "3.3.2"
+      },
+      {
+        "text": "If you disable a file input, explain why in nearby text"
+      },
+      {
+        "text": "The label, hint text, and error message stay readable when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "File status (processing, done, error) is not shown by color alone",
+        "sc": "1.4.1"
+      },
+      {
+        "text": "Required, optional, and error states are shown with text or an icon, not by color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "The label, hint text, file names, and error message text meet 4.5:1 contrast against the background, including inverted",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The drop zone border, progress bar, and file status icons meet 3:1 contrast against the background, including inverted",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "The label, hint text, and file input resize to 200% without loss of content",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The file input, its label, and its error message reflow at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The choose file button's accessible name contains its visible label text",
+        "sc": "2.5.3"
+      },
+      {
+        "text": "The choose file button and each remove button are at least 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "Drag and drop has a single-pointer alternative, the choose file button",
+        "sc": "2.5.7"
+      },
+      {
+        "text": "The choose file button shows a visible focus indicator",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus indicator meets 3:1 contrast against the background and the choose file button's border",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

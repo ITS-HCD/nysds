@@ -1,0 +1,314 @@
+// Accessibility tests for the modal component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-modal",
+    "nys-button",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to a button programmed to launch a dialog, and use <kbd>Spacebar</kbd> or <kbd>Enter</kbd> key to activate the button",
+      "requirements": [
+        "THEN I see a dialog opens",
+        "THEN I see focus moves to a <em>landing point</em> either on the boundary of the dialog, or its heading, or a close-X button, or else the first focusable element in dialog content",
+        "THEN I see the page content behind the dialog appears dimmed",
+        "THEN I see the dialog has a heading to indicate its purpose",
+        "THEN I see there is at least one dialog <em>dismiss button</em> with a conventional label (such as <q>X</q>, <q>OK</q>, <q>Close</q>, <q>Cancel</q>, <q>Done</q>, or the like), or else sufficient instructions for workflow completion are provided"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on the dialog landing point and I repeatedly activate <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus descends along the logical tabindex of interactive elements within the dialog",
+        "<mark>And if I <kbd>Tab</kbd> past the last interactive element within the dialog</mark>",
+        "THEN I see focus <em>either</em> returns to the first interactive element in the dialog <em>or</em> passes through the browser toolbar chrome before returning to the first interactive element in the dialog. Either way, focus does <strong>not</strong> re-enter main page content"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on the dialog landing point and I repeatedly activate <kbd>Shift</kbd> + <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus ascends along the logical tabindex of interactive elements within the dialog",
+        "<mark>And if I <kbd>Shift</kbd> + <kbd>Tab</kbd> past the first interactive element within the dialog</mark>",
+        "THEN I see focus <em>either</em> returns to the last interactive element in the dialog <em>or</em> passes through the browser toolbar chrome before returning to the last interactive element in the dialog. Either way, focus does <strong>not</strong> re-enter main page content"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "GIVEN the dialog contains an HTML <code class='element'>select</code> or any UI element that responds to <kbd>Escape</kbd>; WHEN I <kbd>Tab</kbd> to the element, open it with <kbd>Spacebar</kbd> or <kbd>Enter</kbd>, and activate <kbd>Escape</kbd>",
+      "requirements": [
+        "THEN I see the UI component closes",
+        "THEN I see focus remains on the UI component",
+        "THEN I see the dialog remains and does <strong>not</strong> close"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN focus is within the dialog but <strong>not</strong> within an interactive element that responds to <kbd>Escape</kbd>, and I activate <kbd>Escape</kbd>",
+      "requirements": [
+        "THEN I see the dialog closes",
+        "THEN I see the main content is no longer dimmed",
+        "THEN I see focus returns to the launch button"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN focus is on a dialog dismiss button and I activate it with <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the dialog closes",
+        "THEN I see the main content is no longer dimmed",
+        "THEN I see focus returns to the launch button"
+      ],
+      "status": "pass"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I click a button programmed to launch a dialog",
+      "requirements": [
+        "THEN I see a dialog opens",
+        "THEN I see focus moves to a <em>landing point</em> either on the boundary of the dialog, or its heading, or a close-X button, or else the first focusable element in dialog content",
+        "THEN I see the page content behind the dialog appears dimmed",
+        "THEN I see the dialog has a heading to indicate its purpose",
+        "THEN I see there is at least one dialog <em>dismiss button</em> with a conventional label (such as <q>X</q>, <q>OK</q>, <q>Close</q>, <q>Cancel</q>, <q>Done</q>, or the like), or else sufficient instructions for workflow completion are provided"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN a dialog is open and I try to click elements behind the dialog in main page content",
+      "requirements": [
+        "THEN I see there is no action taken, nothing happens"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN a dialog is open and contains one or more dismiss buttons, and I click any of them",
+      "requirements": [
+        "THEN I see the dialog closes",
+        "THEN I see the main content is no longer dimmed",
+        "THEN I see focus returns to the launch button"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN I use a mouse and I give focus to a dismiss button without activating it (mouse down, slide off, mouse up)",
+      "requirements": [
+        "THEN I see focus remains on the button",
+        "THEN I see the dialog remains and does <strong>not</strong> close"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I move focus to a button programmed to launch a dialog, and use <kbd>Spacebar</kbd> or <kbd>Enter</kbd> key to activate the button",
+      "requirements": [
+        "THEN I hear a dialog announces itself as a dialog",
+        "THEN I hear the dialog announces its title or description"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I navigate forward through dialog content by <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I hear focus descends along the logical tabindex of interactive elements within the dialog",
+        "<mark>And if while within the dialog I <kbd>Tab</kbd> past the last interactive element</mark>",
+        "THEN I hear focus <em>either</em> returns to the first interactive element in the dialog <em>or</em> passes through the browser toolbar chrome before returning to the first interactive element in the dialog. Either way, focus does <strong>not</strong> re-enter main page content"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I navigate backward through dialog content by <kbd>Shift</kbd> + <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I hear focus ascends along the logical tabindex of interactive elements within the dialog",
+        "<mark>And if while within the dialog I <kbd>Shift</kbd> + <kbd>Tab</kbd> past the first interactive element</mark>",
+        "THEN I hear focus <em>either</em> returns to the last interactive element in the dialog <em>or</em> passes through the browser toolbar chrome before returning to the last interactive element in the dialog. Either way, focus does <strong>not</strong> re-enter main page content"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I navigate both forward and back through dialog content by <kbd>Arrow</kbd>, link, form element, region, or any other idiomatic non-<kbd>Tab</kbd> means",
+      "requirements": [
+        "THEN I hear my screen reader cursor is stopped at both ends of the dialog content, is fully contained within the dialog, and does <strong>not</strong> re-enter main page content"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I navigate through the entire dialog content",
+      "requirements": [
+        "THEN I hear there is at least one dialog <em>dismiss button</em> with a conventional label (such as <q>X</q>, <q>OK</q>, <q>Close</q>, <q>Cancel</q>, <q>Done</q>, or the like), or else sufficient instructions for workflow completion are provided"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "GIVEN the dialog contains an HTML <code class='element'>select</code> or any UI element that responds to <kbd>Escape</kbd>; WHEN I navigate to the element, interactively enter it, and activate <kbd>Escape</kbd>",
+      "requirements": [
+        "THEN I hear the UI component closes",
+        "THEN I hear focus remains on the UI component",
+        "THEN I do <strong>not</strong> hear the dialog closes",
+        "THEN minimal actions confirm that the dialog remains and did <strong>not</strong> close"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN focus is within the dialog but <strong>not</strong> within an interactive element that responds to <kbd>Escape</kbd>, and I activate <kbd>Escape</kbd>",
+      "requirements": [
+        "THEN I hear focus returns to the launch button"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN focus is on a dialog dismiss button and I activate it with <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I hear focus returns to the launch button"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I swipe up or down to focus on a button programmed to launch a dialog and doubletap with the button in focus",
+      "requirements": [
+        "THEN I hear a dialog announces itself as a dialog",
+        "THEN I hear the dialog announces its title or description"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I explore the entire dialog content",
+      "requirements": [
+        "THEN I hear focus remains within the dialog and does <strong>not</strong> re-enter main page content",
+        "THEN I hear there is at least one dialog <em>dismiss button</em> with a conventional label (such as <q>X</q>, <q>OK</q>, <q>Close</q>, <q>Cancel</q>, <q>Done</q>, or the like), or else sufficient instructions for workflow completion are provided"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I have a dismiss button in focus and doubletap",
+      "requirements": [
+        "THEN I hear focus returns to the launch button"
+      ],
+      "status": "pass"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN there is a button programmed to launch a dialog, and I activate the button by the command <q>Click <em>launch button label</em></q>",
+      "requirements": [
+        "THEN I see a dialog opens",
+        "THEN I see focus moves to a <em>landing point</em> either on the boundary of the dialog, or its heading, or a close-X button, or else the first focusable element in dialog content",
+        "THEN I see the page content behind the dialog appears dimmed",
+        "THEN I see the dialog has a heading to indicate its purpose",
+        "THEN I see there is at least one dialog <em>dismiss button</em> with a conventional label (such as <q>X</q>, <q>OK</q>, <q>Close</q>, <q>Cancel</q>, <q>Done</q>, or the like), or else sufficient instructions for workflow completion are provided"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN a dialog is open and I command to click a button behind the dialog in main page content",
+      "requirements": [
+        "THEN I see there is no action taken, nothing happens"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "voice-3",
+      "scenario": "WHEN a dialog is open and contains a button with the label in the appearance of <q>X</q> and I command <q>Click close</q> or <q>Click dismiss</q> or <q>Click X</q>",
+      "requirements": [
+        "THEN I see at least one of these commands causes the dialog to close",
+        "THEN I see the main content is no longer dimmed",
+        "THEN I see focus returns to the launch button"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "voice-4",
+      "scenario": "WHEN a dialog is open and I command <q>Press escape</q>",
+      "requirements": [
+        "THEN I see the dialog closes",
+        "THEN I see the main content is no longer dimmed",
+        "THEN I see focus returns to the launch button"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "voice-5",
+      "scenario": "WHEN a dialog is open and contains one or more dismiss buttons, each with a <em>text label</em>, and I command <q>Click <em>text label</em></q>",
+      "requirements": [
+        "THEN I see the dialog closes",
+        "THEN I see the main content is no longer dimmed",
+        "THEN I see focus returns to the launch button"
+      ],
+      "status": "pass"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "GIVEN the browser is configured to test Text Resize; WHEN a dialog is open",
+      "requirements": [
+        "THEN I see all text adapts to the font size",
+        "THEN I see all text is visible without clipping or truncation",
+        "THEN I see no text overlaps other text, or overlaps any other user interface element"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "GIVEN the browser is configured to test Reflow; WHEN a dialog is open",
+      "requirements": [
+        "THEN I see there is no loss of information, meaning, or functionality",
+        "THEN I see when scrolling is required, it is only in one dimension (preferably vertical)",
+        "THEN I see when scrolling is required in two dimensions, it is limited to <a href='https://www.w3.org/WAI/WCAG22/Understanding/reflow.html#content-that-meets-exceptions-for-reflow' target='_blank'>content that meets exceptions for reflow</a>"
+      ],
+      "status": "pass"
+    }
+  ],
+  "checklist": {
+    "cognitive": [
+      {
+        "text": "Users' adjustments to text spacing do not result in loss of content or functionality",
+        "sc": "1.4.12"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Text can resize up to 200% with no loss of information",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "Text has a 4.5:1 minimum contrast ratio",
+        "sc": "1.4.3"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The focus indication has a 3:1 minimum contrast ratio against default and adjacent elements",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

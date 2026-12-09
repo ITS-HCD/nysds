@@ -1,0 +1,460 @@
+// Accessibility tests for the combobox component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-combobox",
+    "nys-label",
+    "nys-errormessage",
+    "nys-icon",
+    "nys-tooltip"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to the combobox",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the combobox's text field."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is in a combobox and I type, such as <q>Sar</q>",
+      "requirements": [
+        "THEN I see the list opens.",
+        "THEN I see the list shows only options that match what I typed, such as <q>Saratoga</q>.",
+        "THEN I see focus remains in the text field."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is in a combobox with a closed list and I use <kbd>Down Arrow</kbd>",
+      "requirements": [
+        "THEN I see the list opens.",
+        "THEN I see the first option is highlighted.",
+        "<mark>If an option is already selected</mark>",
+        "THEN I see the selected option is highlighted."
+      ],
+      // REVIEW: MCP doesn't document which option is highlighted when the list opens.
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN the list is open and I use <kbd>Down Arrow</kbd> or <kbd>Up Arrow</kbd>",
+      "requirements": [
+        "THEN I see the highlight moves to the next or previous option.",
+        "THEN I see the highlighted option scrolls into view.",
+        "THEN I see focus stays in the text field, so I can keep typing."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN an option is highlighted and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see the option's text fills the text field.",
+        "THEN I see the list closes.",
+        "THEN I see focus remains in the text field."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-6",
+      "scenario": "WHEN the list is open and I use <kbd>Escape</kbd>",
+      "requirements": [
+        "THEN I see the list closes.",
+        "THEN I see focus remains in the text field.",
+        "<mark>And if the list is already closed and I use <kbd>Escape</kbd></mark>",
+        "THEN I see the text field clears."
+      ],
+      // REVIEW: MCP lists Escape support but not whether Escape on a closed list clears the field (APG optional behavior).
+      "status": "todo"
+    },
+    {
+      "id": "kb-7",
+      "scenario": "WHEN I type text that matches no options, such as <q>Xyz</q>",
+      "requirements": [
+        "THEN I see the message <q>No results</q> in place of the list."
+      ],
+      // REVIEW: MCP doesn't document a no-results message.
+      "status": "todo"
+    },
+    {
+      "id": "kb-8",
+      "scenario": "WHEN I type text that doesn't match a selected option and use <kbd>Tab</kbd> to move focus away",
+      "requirements": [
+        "THEN I see the unmatched text is cleared, so the field doesn't look filled in when it isn't."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-9",
+      "scenario": "WHEN a combobox has a selected value and I move focus to its clear button and use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see the value clears.",
+        "THEN I see focus moves to the text field."
+      ],
+      // REVIEW: MCP documents a clear button but not whether it's in the tab order or where focus goes after clearing.
+      "status": "todo"
+    },
+    {
+      "id": "kb-10",
+      "scenario": "WHEN I leave a required combobox without a selection and use <kbd>Tab</kbd> to move focus away",
+      "requirements": [
+        "THEN I see an error message appears next to the combobox.",
+        "THEN I see the error message has an error icon, so the error isn't shown by color alone."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-11",
+      "scenario": "WHEN I activate an error summary link that targets the combobox's <code>id</code>",
+      "requirements": [
+        "THEN I see focus moves to the combobox's text field."
+      ],
+      // REVIEW: MCP doesn't document that the host element passes focus to its inner control.
+      "status": "todo"
+    },
+    {
+      "id": "kb-12",
+      "scenario": "WHEN a script calls <code>focus()</code> on the <code>nys-combobox</code> element",
+      "requirements": [
+        "THEN I see focus moves to the combobox's text field."
+      ],
+      // REVIEW: MCP doesn't document that the host element passes focus to its inner control.
+      "status": "todo"
+    },
+    {
+      "id": "kb-13",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through a form that contains a disabled combobox",
+      "requirements": [
+        "THEN I see focus skips the disabled combobox.",
+        "THEN I see the disabled combobox looks unavailable by more than color alone."
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I click the combobox's visible label",
+      "requirements": [
+        "THEN I see focus moves to the combobox's text field."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I click an option in the open list",
+      "requirements": [
+        "THEN I see the option's text fills the text field.",
+        "THEN I see the list closes."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN the list is open and I click outside the combobox",
+      "requirements": [
+        "THEN I see the list closes.",
+        "THEN I see the selected value does <strong>not</strong> change."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN I use a mouse and I click the clear button",
+      "requirements": [
+        "THEN I see the value clears."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Tab</kbd> to move focus to the combobox",
+      "requirements": [
+        "THEN I hear its visible label as its name.",
+        "THEN I hear it identifies its role of combo box.",
+        "THEN I hear its collapsed state.",
+        "<mark>If an option is selected</mark>",
+        "THEN I hear the selected option's text.",
+        "THEN I hear its hint text after its name.",
+        "<mark>If the combobox is required</mark>",
+        "THEN I hear <q>required</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I type in a combobox",
+      "requirements": [
+        "THEN I hear the number of matching options, such as <q>4 results available</q>.",
+        "<mark>If no options match</mark>",
+        "THEN I hear <q>No results</q>."
+      ],
+      // REVIEW: MCP doesn't document a result count or no-results announcement.
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN the list opens or closes",
+      "requirements": [
+        "THEN I hear the state change (expanded or collapsed)."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN the list is open and I use <kbd>Down Arrow</kbd> or <kbd>Up Arrow</kbd>",
+      "requirements": [
+        "THEN I hear each highlighted option's text.",
+        "THEN I hear its position, such as <q>2 of 4</q>.",
+        "<mark>If the option is inside an option group</mark>",
+        "THEN I hear the option group label, such as <q>Long Island</q>.",
+        "<mark>If the option is already selected</mark>",
+        "THEN I hear <q>selected</q>."
+      ],
+      // REVIEW: MCP doesn't document aria-activedescendant, option group labels, or how the highlighted option is exposed.
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I use <kbd>Enter</kbd> to choose an option",
+      "requirements": [
+        "THEN I hear the selected value.",
+        "THEN I hear the list collapsed."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN focus is on the clear button",
+      "requirements": [
+        "THEN I hear a name that says what it clears, such as <q>Clear County of residence</q>.",
+        "THEN I hear it identifies its role of button."
+      ],
+      // REVIEW: MCP doesn't document the clear button's accessible name.
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN I use a desktop screen reader and I move focus to a combobox that shows an error message",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the error message text."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN an error message appears after I move focus away from the combobox",
+      "requirements": [
+        "THEN I hear the error message text once."
+      ],
+      // REVIEW: MCP doesn't document whether an error message is announced when it appears.
+      "status": "todo"
+    },
+    {
+      "id": "sr-9",
+      "scenario": "WHEN I use screen reader browse mode with <kbd>Arrow</kbd> keys to reach a disabled combobox",
+      "requirements": [
+        "THEN I hear its label.",
+        "THEN I hear its disabled state, such as <q>unavailable</q> or <q>dimmed</q>."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to the combobox",
+      "requirements": [
+        "THEN I hear its visible label as its name.",
+        "THEN I hear it identifies its role of combo box.",
+        "<mark>If an option is selected</mark>",
+        "THEN I hear the selected option's text.",
+        "<mark>If the combobox is required</mark>",
+        "THEN I hear <q>required</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN the list is open and I swipe through the options",
+      "requirements": [
+        "THEN I hear each option's text.",
+        "<mark>And if I double-tap an option</mark>",
+        "THEN I hear the selected value."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to a combobox that shows an error message",
+      "requirements": [
+        "THEN I hear it is invalid.",
+        "THEN I hear the error message text."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>label text</em></q>, such as <q>Click County of residence</q>",
+      "requirements": [
+        "<mark>If <em>label text</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see focus moves to the combobox's text field."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN focus is in the combobox and I dictate text, such as <q>Saratoga</q>",
+      "requirements": [
+        "THEN I see the list shows the matching options."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-3",
+      "scenario": "WHEN the list is open and I command, <q>Click <em>option text</em></q>, such as <q>Click Saratoga</q>",
+      "requirements": [
+        "THEN I see the option's text fills the text field.",
+        "THEN I see the list closes."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a combobox is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the entire label, hint text, and combobox without horizontal scrolling.",
+        "THEN I see no text is clipped, truncated, or overlapping."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "GIVEN the browser is configured to test Reflow; WHEN a combobox shows an error message",
+      "requirements": [
+        "THEN I see the label, hint text, combobox, and error message without horizontal scrolling.",
+        "THEN I see the error message stays next to the combobox."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I open the list and the screen is magnified to 200%",
+      "requirements": [
+        "THEN I see the options without horizontal scrolling.",
+        "THEN I see the list doesn't cover the text field.",
+        "THEN I see the highlighted option is indicated by more than color alone."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-4",
+      "scenario": "WHEN I view a combobox that has <code>inverted</code> on a dark background",
+      "requirements": [
+        "THEN I see the label and hint text meet 4.5:1 contrast against the background.",
+        "THEN I see the combobox border meets 3:1 contrast against the background.",
+        "<mark>And if I use <kbd>Tab</kbd> to move focus to it</mark>",
+        "THEN I see the focus indicator meets 3:1 contrast against the background."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "The combobox's text field exposes its label as its name, its role of combo box, and its expanded, required, and invalid states",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "The label, hint text, and error message are programmatically tied to the combobox's text field",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "The number of matching options is announced as the user types",
+        "sc": "4.1.3"
+      },
+      {
+        "text": "Errors are identified in text next to the combobox",
+        "sc": "3.3.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Give every combobox a visible label, and put format rules or instructions in the description",
+        "sc": "3.3.2"
+      },
+      {
+        "text": "Write error messages that say how to fix the problem, such as \"Select your county from the list\"",
+        "sc": "3.3.3"
+      },
+      {
+        "text": "If you disable a combobox, explain why in nearby text"
+      },
+      {
+        "text": "The label, hint text, and error message stay readable when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "The highlighted option is not indicated by color alone",
+        "sc": "1.4.1"
+      },
+      {
+        "text": "Required, optional, and error states are shown with text or an icon, not by color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "The label, hint text, typed text, options, and error message text meet 4.5:1 contrast against the background, including inverted",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The combobox border and the highlighted option meet 3:1 contrast against the background, including inverted",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "The label, hint text, and combobox resize to 200% without loss of content",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The combobox, its label, and its error message reflow at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The combobox's text field's accessible name contains its visible label text",
+        "sc": "2.5.3"
+      },
+      {
+        "text": "The clear button target is at least 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "The list doesn't trap focus; Escape and Tab always leave it",
+        "sc": "2.1.2"
+      },
+      {
+        "text": "The combobox's text field shows a visible focus indicator",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus indicator meets 3:1 contrast against the background and the combobox's text field's border",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

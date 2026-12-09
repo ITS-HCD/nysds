@@ -1,0 +1,62 @@
+// Accessibility tests for the divider component. Format and rules: src/_data/a11yTests/README.md
+// nys-divider is static and never takes focus, so keyboard, mouse, and voice
+// tests are left out.
+{
+  "watch": [
+    "nys-divider"
+  ],
+  "lastTested": null,
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I read past a divider with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear it identifies its role of separator, once, with no other text."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I view a divider between two sections, such as <q>Office hours</q> and <q>Directions</q>",
+      "requirements": [
+        "THEN I see the line meets a 3:1 contrast ratio against the page background.",
+        "<mark>And if the divider is <code>inverted</code> on a dark background</mark>",
+        "THEN I see the line meets a 3:1 contrast ratio against the dark background."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view a divider",
+      "requirements": [
+        "THEN I see the line."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Section structure is conveyed by headings, not dividers alone",
+        "sc": "1.3.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Dividers separate distinct sections and aren't overused within one section"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "The default and inverted divider lines have a 3:1 minimum contrast ratio against their background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Use subtle only where headings or spacing already separate the sections, since the lighter line may not reach 3:1",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

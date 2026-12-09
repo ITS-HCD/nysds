@@ -1,0 +1,298 @@
+// Accessibility tests for the vertical navigation component. Format and rules: src/_data/a11yTests/README.md
+{
+  // nys-verticalnavgroup ships in the nys-verticalnav package. On tablet and mobile the
+  // navigation collapses into nys-accordion.
+  // REVIEW: MCP doesn't document whether group toggles render nys-icon chevrons.
+  "watch": [
+    "nys-verticalnav",
+    "nys-accordion",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through the vertical navigation",
+      "requirements": [
+        "THEN I see focus moves through links and group buttons in visual order",
+        "THEN I see focus is strongly visually indicated on each one"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN a group, such as <q>Payments</q>, is closed and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd> on its button",
+      "requirements": [
+        "THEN I see the group opens",
+        "THEN I see focus stays on the group button"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN a group is open and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd> on its button",
+      "requirements": [
+        "THEN I see the group closes"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN a group is closed and I use <kbd>Tab</kbd> to move past it",
+      "requirements": [
+        "THEN I see focus never lands on a link inside the closed group"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN the navigation is collapsed on a narrow screen and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd> on its toggle, such as <q>Page navigation</q>",
+      "requirements": [
+        "THEN I see the navigation opens",
+        "THEN I see focus stays on the toggle"
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a link or group button",
+      "requirements": [
+        "THEN I see hover is strongly visually indicated"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN a group is closed and I click its button",
+      "requirements": [
+        "THEN I see the group opens"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I click the button of a group that has <code>disabled</code>",
+      "requirements": [
+        "THEN I see the group does <strong>not</strong> open"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I use <kbd>Tab</kbd> or an <kbd>Arrow</kbd> key to move into a vertical navigation with no <code>heading</code> set",
+      "requirements": [
+        "THEN I hear I am within a navigation landmark named <q>Page navigation</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN the navigation has <code>heading=\"Unemployment benefits\"</code> and <code>hideHeading</code>, and I list the page's landmarks",
+      "requirements": [
+        "THEN I hear a navigation landmark named <q>Unemployment benefits</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN the navigation has <code>headingLevel=\"h3\"</code> and I use heading navigation",
+      "requirements": [
+        "THEN I hear the navigation heading as a level 3 heading"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I use <kbd>Arrow</kbd> to read the links",
+      "requirements": [
+        "THEN I hear a list and the number of items in it"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I move focus to a group button",
+      "requirements": [
+        "THEN I hear its name, such as <q>Payments</q>",
+        "THEN I hear it identifies its role of button",
+        "THEN I hear its state (expanded or collapsed)"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN focus is on a group button and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I hear the state has toggled",
+        "THEN I hear focus remains on the group button"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN the link for the page I'm on has <code>aria-current=\"page\"</code> inside a group, and the page loads",
+      "requirements": [
+        "THEN I hear the group's button state is expanded"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-8",
+      "scenario": "WHEN I move to the button of a group that has <code>disabled</code>",
+      "requirements": [
+        "THEN I hear it announced as dimmed or unavailable"
+      ],
+      // REVIEW: MCP doesn't document how a disabled group exposes its state, or whether its button stays focusable.
+      "status": "todo"
+    },
+    {
+      "id": "sr-9",
+      "scenario": "WHEN the navigation is collapsed on a narrow screen and I move focus to its toggle",
+      "requirements": [
+        "THEN I hear its name, such as <q>Page navigation</q>",
+        "THEN I hear it identifies its role of button",
+        "THEN I hear its state is collapsed"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I use the landmarks rotor or menu",
+      "requirements": [
+        "THEN I hear a navigation landmark named <q>Page navigation</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I swipe to focus on the navigation toggle",
+      "requirements": [
+        "THEN I hear the toggle's name",
+        "THEN I hear its state is collapsed"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I double-tap with the navigation toggle or a group button in focus",
+      "requirements": [
+        "THEN I hear the state has toggled"
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN a group is closed and I use a voice control system to command, <q>Click <em>group label</em></q>, such as <q>Click Payments</q>",
+      "requirements": [
+        "THEN I see the group opens"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "voice-2",
+      "scenario": "WHEN the navigation is collapsed on a narrow screen and I command, <q>Click Page navigation</q>",
+      "requirements": [
+        "THEN I see the navigation opens"
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I magnify the screen to 200%",
+      "requirements": [
+        "THEN I see links and group buttons scale and are readable",
+        "THEN I see long labels, such as <q>Request a copy of your 1099-G tax form</q>, wrap instead of being cut off"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%",
+      "requirements": [
+        "THEN I see the navigation collapses into a toggle I can open",
+        "THEN I see the page does not scroll horizontally"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and use <kbd>Tab</kbd> to move through the navigation",
+      "requirements": [
+        "THEN I see the current page indicator",
+        "THEN I see the group expand and collapse icons",
+        "THEN I see the focus indicator"
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Set aria-current=\"page\" on the link for the current page",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "If the page has more than one vertical navigation, give each a distinct heading, even when hideHeading is set",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Set headingLevel to fit the page's heading outline",
+        "sc": "1.3.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Keep the navigation in the same place and order across the section",
+        "sc": "3.2.3"
+      },
+      {
+        "text": "Long link labels wrap, not truncate, when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "The current page indicator uses a visual cue other than color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Link text, group labels, and the heading meet 4.5:1 against the navigation background, including the current page",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The current page indicator and group icons meet 3:1 against the background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Navigation text resizes to 200% without being cut off",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The collapsed navigation reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "Each link and group button is no smaller than 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "The focus indicator meets 3:1 against the navigation background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

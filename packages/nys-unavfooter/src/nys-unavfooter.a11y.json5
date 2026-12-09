@@ -1,0 +1,169 @@
+// Accessibility tests for the universal footer component. Format and rules: src/_data/a11yTests/README.md
+//
+// MCP lists the footer's content as the NY.gov logo and six statewide links (Agencies,
+// App Directory, Counties, Events, Programs, Services). It lists no social media links.
+{
+  // nys-unavfooter ships in the nys-unavbundle package.
+  "watch": [
+    "nys-unavbundle"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through the universal footer",
+      "requirements": [
+        "THEN I see focus moves to the NY.gov logo link, then through the statewide links in visual order",
+        "THEN I see focus is strongly visually indicated on each link"
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over the logo or a link",
+      "requirements": [
+        "THEN I see hover is strongly visually indicated"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN a page has the universal footer and a Department of Labor global footer, and I list landmarks with a desktop screen reader",
+      "requirements": [
+        "THEN I hear a contentinfo landmark named <q>New York State</q>",
+        "THEN I hear a second contentinfo landmark named <q>Department of Labor</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN the footer has <code>landmarkLabel=\"New York State government\"</code> and I list the page's landmarks",
+      "requirements": [
+        "THEN I hear the universal footer's contentinfo landmark named <q>New York State government</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN the footer has <code>landmarkLabel=\"\"</code> and I list the page's landmarks",
+      "requirements": [
+        "THEN I hear the universal footer's contentinfo landmark named <q>New York State</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I move focus to the NY.gov logo",
+      "requirements": [
+        "THEN I hear a name that says where it goes, such as <q>NY.gov home</q>",
+        "THEN I hear it identifies its role of link"
+      ],
+      // REVIEW: MCP doesn't document the NY.gov logo link's accessible name.
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I use <kbd>Arrow</kbd> to read the statewide links",
+      "requirements": [
+        "THEN I hear the links as a list of six items"
+      ],
+      // REVIEW: MCP doesn't document whether the statewide links sit in a list.
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I use the landmarks rotor or menu",
+      "requirements": [
+        "THEN I hear the universal footer listed as <q>New York State</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I swipe to the NY.gov logo",
+      "requirements": [
+        "THEN I hear a name that says where it goes, such as <q>NY.gov home</q>"
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the logo and links scale and are readable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%",
+      "requirements": [
+        "THEN I see the links stack in the same order as the reading order",
+        "THEN I see the page does not scroll horizontally"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors)",
+      "requirements": [
+        "THEN I see the NY.gov logo"
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "If you set landmarkLabel, keep it distinct from the agency footer's name",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "The NY.gov logo link has a text alternative that says where it goes",
+        "sc": "1.1.1"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Place the universal footer last on every page, after the global footer",
+        "sc": "3.2.3"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Statewide link text meets 4.5:1 against the footer background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The NY.gov logo meets 3:1 against the footer background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Footer text resizes to 200% without being cut off",
+        "sc": "1.4.4"
+      },
+      {
+        "text": "The footer reflows at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The logo link and each statewide link is no smaller than 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "The link focus indicator meets 3:1 against the footer background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

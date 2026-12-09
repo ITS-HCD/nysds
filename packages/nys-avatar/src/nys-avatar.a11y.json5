@@ -1,0 +1,211 @@
+// Accessibility tests for the avatar component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-avatar",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through a page that contains an avatar without <code>interactive</code>",
+      "requirements": [
+        "THEN I see focus moves past the avatar to the next focusable element."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to an <code>interactive</code> avatar",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the avatar by a focus ring."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on an <code>interactive</code> avatar and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the avatar's click action runs, such as opening an account menu."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through a page that contains an <code>interactive</code> avatar that is <code>disabled</code>",
+      "requirements": [
+        "THEN I see focus moves past the disabled avatar to the next focusable element."
+      ],
+      // REVIEW: MCP doesn't document whether a disabled interactive avatar stays in the tab order.
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I read past an avatar without <code>ariaLabel</code> that sits beside a visible name, such as <q>Maria Lopez, Caseworker</q>",
+      "requirements": [
+        "THEN I hear only the visible name, and not the avatar's initials, icon, or image."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I read an <code>initials</code> avatar that has <code>ariaLabel=\"Maria Lopez\"</code>",
+      "requirements": [
+        "THEN I hear <q>Maria Lopez</q>.",
+        "THEN I don't hear the initials <q>ML</q> as well."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I read an <code>image</code> avatar that has <code>ariaLabel=\"Maria Lopez\"</code>",
+      "requirements": [
+        "THEN I hear <q>Maria Lopez</q> as its name, not the image file name."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move to an <code>interactive</code> avatar that has <code>ariaLabel=\"Account menu for Maria Lopez\"</code>",
+      "requirements": [
+        "THEN I hear <q>Account menu for Maria Lopez</q>.",
+        "THEN I hear it identifies its role of button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I read an <code>interactive</code> avatar that is <code>disabled</code> with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear it identifies its state as dimmed or unavailable."
+      ],
+      // REVIEW: MCP doesn't document how the disabled state is exposed (disabled attribute or aria-disabled).
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe through content that contains an avatar without <code>ariaLabel</code>",
+      "requirements": [
+        "THEN I hear the screen reader move from the content before the avatar straight to the content after it."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I swipe to an avatar that has an <code>ariaLabel</code>, such as <q>Maria Lopez</q>",
+      "requirements": [
+        "THEN I hear <q>Maria Lopez</q>."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I double-tap with an <code>interactive</code> avatar in focus",
+      "requirements": [
+        "THEN I hear the avatar's click action runs, such as an account menu opening."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>avatar name</em></q> for an <code>interactive</code> avatar",
+      "requirements": [
+        "<mark>If <em>avatar name</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see the avatar's click action runs."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN an <code>initials</code> avatar is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see both initials fully inside the avatar, without clipping."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I view <code>initials</code> avatars with each <code>color</code> on the docs page, including a light color such as <code>#f2efee</code> and a dark color such as <code>#154973</code>",
+      "requirements": [
+        "THEN I see the initials meet a 4.5:1 contrast ratio against the background in every color."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view an <code>interactive</code> avatar",
+      "requirements": [
+        "THEN I see the avatar's boundary and its initials or icon.",
+        "THEN I see the focus indicator when the avatar has keyboard focus."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Leave ariaLabel unset on an avatar beside a visible name, so it's hidden from screen readers",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "Set ariaLabel to the person or organization when the avatar is the only identifier, such as \"Maria Lopez\", not \"avatar\"",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "Always set ariaLabel on an interactive avatar, naming what it does, such as \"Account menu for Maria Lopez\"",
+        "sc": "4.1.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "An interactive avatar's purpose is clear from its context, such as a nearby \"Account\" label"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "The avatar's color doesn't carry meaning, such as status, on its own",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Initials have a 4.5:1 minimum contrast ratio against the avatar background, including custom colors",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The default and custom icons have a 3:1 minimum contrast ratio against the avatar background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Initials stay inside the avatar when text resizes to 200%",
+        "sc": "1.4.4"
+      }
+    ],
+    "motor": [
+      {
+        "text": "An interactive avatar works with Enter and Space",
+        "sc": "2.1.1"
+      },
+      {
+        "text": "An interactive avatar's click or tap target area is no smaller than 24 by 24 pixels, including when --nys-avatar-size is reduced",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "An interactive avatar shows a visible focus ring",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The focus ring has a 3:1 minimum contrast ratio against the avatar and the page background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

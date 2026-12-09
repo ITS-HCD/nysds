@@ -1,0 +1,303 @@
+// Accessibility tests for the table component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-table",
+    "nys-icon"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus into a sortable table from <em>before</em> the table",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the first sortable column header",
+        "THEN I see a bi-directional graphic visually indicates that the column is sortable"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on a sortable column header and I activate <kbd>Spacebar</kbd> or <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see selection is strongly visually indicated on the header",
+        "THEN I see the directional graphic points in the direction of sorting",
+        "THEN I see the table rows are re-ordered correctly"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on a sortable column header and I activate <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the next sortable column header"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN focus is on the last sortable column header and I activate <kbd>Tab</kbd>",
+      "requirements": [
+        "<mark>If any table cells contain focusable elements</mark>",
+        "THEN I see focus moves to the first focusable element in table content",
+        "<mark>If no table cells contain focusable elements</mark>",
+        "THEN I see focus moves to the first focusable element after the table in page content"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus into a sortable table from <em>after</em> the table",
+      "requirements": [
+        "<mark>If any table cells contain focusable elements</mark>",
+        "THEN I see focus moves to the last focusable element in table content",
+        "<mark>If no table cells contain focusable elements</mark>",
+        "THEN I see focus moves to the last sortable column header"
+      ],
+      "status": "pass"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and hover over a sortable table column header",
+      "requirements": [
+        "THEN I see a hover effect is strongly visually indicated on the column header",
+        "THEN I see my cursor changes to a pointer"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I click a sortable column header",
+      "requirements": [
+        "THEN I see selection is strongly visually indicated on the header",
+        "THEN I see the directional graphic points in the direction of sorting",
+        "THEN I see the table rows are re-ordered correctly"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I give focus to a sortable table header without activating it (mouse down, slide off, mouse up)",
+      "requirements": [
+        "THEN I see the focus is strongly visually indicated on that header but the sortable state is <strong>not</strong> changed"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I enter the table from a position on the page before it, navigating by button, by form element, or by <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I hear a title or description of purpose",
+        "THEN I hear a usage hint that column headers with buttons are sortable",
+        "THEN I hear I am within a table with explicit numbers of rows and columns",
+        "THEN I hear my current row-column position",
+        "THEN I hear a column header name and that it is a button",
+        "<mark>And if the table was already sorted by this column</mark>",
+        "THEN I hear the column is sorted and whether the direction is ascending or descending"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I enter the table from a position on the page before it, navigating by <kbd>Arrow</kbd>",
+      "requirements": [
+        "THEN I hear a title or description of purpose",
+        "THEN I hear a usage hint that column headers with buttons are sortable",
+        "THEN I hear I am within a table with explicit numbers of rows and columns",
+        "<mark>And if I proceed by <kbd>Arrow</kbd></mark>",
+        "THEN I hear a new row-column position",
+        "THEN I hear a new column header name and that it is a button",
+        "<mark>And if the table was already sorted by this column</mark>",
+        "THEN I hear the column is sorted and whether the direction is ascending or descending"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN my cursor or focus is on a column header and I activate either <kbd>Enter</kbd>, or <kbd>Spacebar</kbd>, or my screen reader's dedicated key shortcut for button activation",
+      "requirements": [
+        "<mark>And if I am using Windows NVDA or JAWS</mark>",
+        "THEN I hear the column is sorted and whether the new direction is ascending or descending",
+        "<mark>And if I am using macOS VoiceOver and activate the key chord <kbd>ctrl</kbd> <kbd>alt</kbd> + <kbd>C</kbd></mark>",
+        "THEN I hear the column is sorted and whether the new direction is ascending or descending"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN my cursor or focus is on a column header and I navigate to an adjacent header with <kbd>Arrow</kbd> or <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I hear a new column position",
+        "THEN I hear a new column header name and that it is a button",
+        "<mark>And if the table was already sorted by this column</mark>",
+        "THEN I hear the column is sorted and whether the direction is ascending or descending"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN my cursor or focus is within a table and I use the dedicated keyboard interface that my screen reader provides for navigating HTML tables",
+      "requirements": [
+        "<mark>And if I navigate between columns</mark>",
+        "THEN I hear the new column name",
+        "THEN I hear the new column number",
+        "THEN I hear the new cell text content",
+        "<mark>And if I navigate between rows</mark>",
+        "THEN I hear the new row number",
+        "THEN I hear the new cell text content"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I enter the table from a position on the page after it, navigating backwards by button, by form element, or by <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I hear the table has a title or description of purpose",
+        "THEN I hear a usage hint that column headers with buttons are sortable",
+        "THEN I hear I am within a table with explicit numbers of rows and columns",
+        "THEN I hear my current row-column position",
+        "<mark>If there is a focusable element within the table body</mark>",
+        "THEN I hear the name of the focused element",
+        "<mark>And if there is no focusable element within the table body</mark>",
+        "THEN I hear the name of the last column header and that it is a button",
+        "<mark>And if the table was already sorted by this column</mark>",
+        "THEN I hear the column is sorted and whether the direction is ascending or descending"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sr-7",
+      "scenario": "WHEN I enter the table from a position on the page after it, navigating backward by <kbd>Arrow</kbd>",
+      "requirements": [
+        "THEN I hear I am within a table with explicit numbers of rows and columns",
+        "THEN I hear my current row and column position",
+        "THEN I hear a column header name",
+        "THEN I hear the cell text content"
+      ],
+      "status": "pass"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I swipe left to enter a table with a caption that includes a visually hidden usage hint",
+      "requirements": [
+        "THEN I hear the table has a title or description of purpose",
+        "THEN I hear the usage hint",
+        "THEN I hear I am within a table",
+        "THEN I hear the number of rows and columns"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I am on a table caption and I swipe right to focus on the first table column header",
+      "requirements": [
+        "THEN I hear the cell name or text content",
+        "THEN I hear I am on a column header",
+        "THEN I hear which row and column I am on",
+        "<mark>And if the column header content is a button</mark>",
+        "THEN I hear I am on a button",
+        "<mark>And if the table was already sorted by this column</mark>",
+        "THEN I hear the column has a sort state of either ascending or descending"
+      ],
+      "status": "pass"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, \"Click <em>table column header label</em>\"",
+      "requirements": [
+        "<mark>And if that <em>label</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see selection is strongly visually indicated on the header",
+        "THEN I see the directional graphic points in the direction of sorting",
+        "THEN I see the table rows are re-ordered correctly"
+      ],
+      "status": "pass"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "GIVEN the browser is configured to test Text Resize; WHEN a table is in view",
+      "requirements": [
+        "THEN I see all text adapts to the font size",
+        "THEN I see all text is visible without clipping or truncation",
+        "THEN I see no text overlaps other text, or overlaps any other user interface element"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "GIVEN the browser is configured to test Reflow; WHEN a table is in view",
+      "requirements": [
+        "THEN I see there is no loss of information, meaning, or functionality",
+        "THEN I see when scrolling is required, it is primarily in one dimension (preferably vertical)",
+        "THEN I see when scrolling is required in two dimensions, the table contains only <a href='https://www.w3.org/WAI/WCAG22/Understanding/reflow.html#content-that-meets-exceptions-for-reflow' target='_blank'>content that meets exceptions for reflow</a>",
+        "<mark>And understanding that while most data tables have an exception for reflow, this does <strong>not</strong> extend to non-excepted content adjacent to the table</mark>",
+        "THEN I see when scrolling of the table is required in either one or two dimensions, content above and below the table reflows independently"
+      ],
+      "status": "pass"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Table cells are read one at a time and provide context for each cell",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Table cells are read in logical order",
+        "sc": "1.3.2"
+      },
+      {
+        "text": "The table has a header, and it is associated with the correct table cells",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Table elements have the appropriate name, role, and state",
+        "sc": "4.1.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Users' adjustments to text spacing do not result in loss of content or functionality",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "Color is not the only method used to convey meaning in a table",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Table content meets color contrast requirements",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "Table content is visible and functional when screen is magnified",
+        "sc": "1.4.10"
+      },
+      {
+        "text": "Focus indicator is clear on interactive items in tables",
+        "sc": "2.4.7"
+      }
+    ],
+    "motor": [
+      {
+        "text": "Table elements can be navigated by keyboard without special cues",
+        "sc": "2.1.1"
+      },
+      {
+        "text": "Table cells do not trap focus",
+        "sc": "2.1.2"
+      }
+    ]
+  }
+}

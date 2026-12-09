@@ -1,0 +1,254 @@
+// Accessibility tests for the card component. Format and rules: src/_data/a11yTests/README.md
+{
+  "watch": [
+    "nys-card"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move into a card without <code>href</code> or a click handler that has footer buttons, such as <q>Apply online</q>",
+      "requirements": [
+        "THEN I see focus moves to the first footer button, not to the card."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to a card that has an <code>href</code>",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated around the whole card."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN focus is on a card that has an <code>href</code> and no footer content, and I use <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the next focusable element after the card, so the card is one tab stop."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN focus is on a card that has an <code>href</code> and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see the card's destination page opens."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-5",
+      "scenario": "WHEN focus is on a card that has a click handler and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the card's action runs."
+      ],
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a card that has an <code>href</code> or a click handler",
+      "requirements": [
+        "THEN I see the hover is strongly visually indicated on the card."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I click the description text of a card that has an <code>href</code> or a click handler",
+      "requirements": [
+        "THEN I see the card's link or action runs."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and I list headings on a page with a card that has <code>headingLevel=\"h3\"</code>",
+      "requirements": [
+        "THEN I hear the card heading, such as <q>Renew your license</q>, as a level 3 heading."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I read a card without <code>href</code> or a click handler with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear the preheading, heading, subheading, description, and footer content in visual order."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move to a card that has an <code>href</code>",
+      "requirements": [
+        "THEN I hear a name that starts with the card heading, such as <q>Renew your license</q>.",
+        "THEN I hear it identifies its role of link."
+      ],
+      // REVIEW: MCP doesn't document how an interactive card's accessible name is computed.
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move to a card that has a click handler",
+      "requirements": [
+        "THEN I hear it identifies its role of button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I read a card that has a <code>media-accent</code> date over its media, such as <q>Mar</q> and <q>14</q>",
+      "requirements": [
+        "THEN I hear the month and day together, in that order, such as <q>Mar 14</q>."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe through a card without <code>href</code> or a click handler",
+      "requirements": [
+        "THEN I hear the heading and content in visual order."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I swipe to a card that has an <code>href</code>",
+      "requirements": [
+        "THEN I hear one link whose name starts with the card heading."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-3",
+      "scenario": "WHEN I double-tap with a card that has a click handler in focus",
+      "requirements": [
+        "THEN I hear the card's action runs."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click <em>card heading</em></q> for a card that has an <code>href</code> or a click handler",
+      "requirements": [
+        "<mark>If <em>card heading</em> is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see the card's link or action runs."
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a row of cards is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see each card's heading and text without truncation or overlap."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I magnify the screen to 400% at 1280 pixels wide",
+      "requirements": [
+        "THEN I see the cards in one column, with media, text, and footer in order, without horizontal scrolling."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view a card that has an <code>href</code>",
+      "requirements": [
+        "THEN I see the card's boundary.",
+        "THEN I see the focus indicator around the whole card when it has keyboard focus."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Set headingLevel so card headings fit the page outline; the default is h2",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "Media images have alt text, or empty alt when decorative",
+        "sc": "1.1.1"
+      },
+      {
+        "text": "Don't put links or buttons in a card that has an href or a click handler",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Each card has one link target, not repeated links to the same destination",
+        "sc": "2.4.4"
+      },
+      {
+        "text": "The media-accent date reads in a logical place, next to the content it belongs to",
+        "sc": "1.3.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Headings and footer links say where they go, such as \"Find a DMV office\" instead of \"Read more\"",
+        "sc": "2.4.4"
+      },
+      {
+        "text": "Cards in a group use a consistent structure"
+      },
+      {
+        "text": "Card heading, subheading, and description don't clip with increased text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "An interactive card is identifiable without color, such as by border, shadow, or heading style",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Preheading, heading, subheading, and description text have a 4.5:1 minimum contrast ratio against the card background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The media-accent date text has a 4.5:1 minimum contrast ratio against its background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The border of an interactive card has a 3:1 minimum contrast ratio against the page background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Cards reflow at 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "A card with an href or a click handler works with a keyboard",
+        "sc": "2.1.1"
+      },
+      {
+        "text": "The accessible name of an interactive card contains its visible heading text",
+        "sc": "2.5.3"
+      },
+      {
+        "text": "An interactive card shows a visible focus indicator around the whole card",
+        "sc": "2.4.7"
+      },
+      {
+        "text": "The card focus indicator has a 3:1 minimum contrast ratio against the card and the page background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

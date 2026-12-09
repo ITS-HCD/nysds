@@ -1,0 +1,262 @@
+// Accessibility tests for the video component. Format and rules: src/_data/a11yTests/README.md
+// The YouTube player's own controls, captions, and ads are third-party
+// behavior and aren't tested here; caption and transcript duties are in the
+// checklist.
+{
+  // The MCP doesn't document which nys-* packages nys-video renders (for
+  // example, an icon in the play button). Add them here once confirmed.
+  "watch": [
+    "nys-video"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to a video's thumbnail play button",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the play button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on the play button and I use <kbd>Enter</kbd> or <kbd>Spacebar</kbd>",
+      "requirements": [
+        "THEN I see the thumbnail is replaced by the YouTube player.",
+        "THEN I see focus moves to the player, so my next <kbd>Tab</kbd> stays inside it."
+      ],
+      // REVIEW: MCP doesn't document where focus goes after the thumbnail is replaced by the iframe.
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through a page that contains a <code>disabled</code> video",
+      "requirements": [
+        "THEN I see focus moves past the disabled video to the next focusable element."
+      ],
+      // REVIEW: MCP doesn't document whether a disabled video's play button stays in the tab order.
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over the thumbnail play button",
+      "requirements": [
+        "THEN I see the hover is strongly visually indicated."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I use a mouse and I click the thumbnail",
+      "requirements": [
+        "THEN I see the thumbnail is replaced by the YouTube player."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I use a mouse and I click the thumbnail of a <code>disabled</code> video",
+      "requirements": [
+        "THEN I see the thumbnail stays, and the player doesn't load."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> with a desktop screen reader to reach the play button of a video titled <q>How to renew your vehicle registration</q>",
+      "requirements": [
+        "THEN I hear a name that includes the <code>titleText</code>, such as <q>Play video: How to renew your vehicle registration</q>.",
+        "THEN I hear it identifies its role of button."
+      ],
+      // REVIEW: MCP doesn't document the play button's accessible name or whether titleText feeds it.
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN I read through a video's thumbnail with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I don't hear the thumbnail image as a separate item or as a file name."
+      ],
+      // REVIEW: MCP doesn't document whether the thumbnail image is decorative or has alt text.
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I activate the play button and the player loads",
+      "requirements": [
+        "THEN I hear the player frame's title, which includes the <code>titleText</code>."
+      ],
+      // REVIEW: MCP doesn't document the iframe title or whether titleText feeds it.
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I activate the play button and the video starts",
+      "requirements": [
+        "THEN I hear an announcement that the video is playing, without focus moving."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I read a <code>disabled</code> video with an <kbd>Arrow</kbd> key",
+      "requirements": [
+        "THEN I hear the play button identifies its state as dimmed or unavailable."
+      ],
+      // REVIEW: MCP doesn't document how the disabled state is exposed to assistive tech.
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN I activate the play button of a video with <code>autoplay</code>",
+      "requirements": [
+        "THEN I hear no video audio over my screen reader until I unmute the player."
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and I swipe to focus on the thumbnail play button",
+      "requirements": [
+        "THEN I hear a name that includes the <code>titleText</code>.",
+        "THEN I hear it identifies its role of button."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap with the play button in focus",
+      "requirements": [
+        "THEN I hear an announcement that the video is playing."
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system and I command, <q>Click play video</q>",
+      "requirements": [
+        "<mark>If the play button is recognized as unique, or identified via a multiple match workflow</mark>",
+        "THEN I see the thumbnail is replaced by the YouTube player."
+      ],
+      // REVIEW: MCP doesn't document the play button's accessible name; this test assumes it starts with "Play video".
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN a video is in view and I use various means to magnify the screen to 200%",
+      "requirements": [
+        "THEN I see the play button and title text without overlap or truncation."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I magnify the screen to 400% at 1280 pixels wide, with each <code>size</code>",
+      "requirements": [
+        "THEN I see the video fits the viewport without horizontal scrolling."
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and view a video's thumbnail",
+      "requirements": [
+        "THEN I see the play button.",
+        "THEN I see the focus indicator when the play button has keyboard focus."
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Set titleText on every video, so the play button and player frame name the video",
+        "sc": "4.1.2"
+      },
+      {
+        "text": "Videos with visual-only information have audio description or a described version",
+        "sc": "1.2.5"
+      },
+      {
+        "text": "A text transcript is linked near the video",
+        "sc": "1.2.3"
+      },
+      {
+        "text": "Playback state changes are announced without moving focus",
+        "sc": "4.1.3"
+      },
+      {
+        "text": "Autoplay is muted, so audio never plays over a screen reader without user action",
+        "sc": "1.4.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "The video doesn't start playing on page load unless the user asked for it",
+        "sc": "2.2.2"
+      },
+      {
+        "text": "Content doesn't flash more than three times per second",
+        "sc": "2.3.1"
+      }
+    ],
+    "deaf and hard of hearing": [
+      {
+        "text": "Videos with audio have accurate, synchronized captions, not only YouTube's automatic captions",
+        "sc": "1.2.2"
+      },
+      {
+        "text": "A text transcript is linked near the video, for people who can't hear the audio",
+        "sc": "1.2.1"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "The play button is identifiable by shape and icon, not color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "The play button icon has a 3:1 minimum contrast ratio against the thumbnail, including a custom thumbnail",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Title text on the thumbnail has a 4.5:1 minimum contrast ratio against its background",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The video scales to fit 320 CSS pixels wide without horizontal scrolling",
+        "sc": "1.4.10"
+      }
+    ],
+    "motor": [
+      {
+        "text": "The thumbnail play button works with Enter and Space",
+        "sc": "2.1.1"
+      },
+      {
+        "text": "Focus moves into the loaded player and back out to the page without getting trapped",
+        "sc": "2.1.2"
+      },
+      {
+        "text": "The play button's click or tap target area is no smaller than 24 by 24 pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "The play button shows a visible focus indicator",
+        "sc": "2.4.7"
+      }
+    ]
+  }
+}
