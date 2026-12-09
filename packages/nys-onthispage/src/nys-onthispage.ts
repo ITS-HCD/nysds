@@ -187,6 +187,12 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *
  *     <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
  *     <p>This heading does not appear in the list.</p>
+ *
+ *     <div data-nys-onthispage-ignore>
+ *       <h2>You should not see this heading</h2>
+ *       <h2>Or this one</h2>
+ *       <h2>And this</h2>
+ *     </div>
  *   </main>
  * </div>
  * </div>
@@ -460,7 +466,7 @@ export class NysOnthispage extends NysElement {
   }
 
   /**
-   * Derive state BEFORE rendering.
+   * "willUpdate" - derive state BEFORE rendering.
    *
    * Anything computed from another property — a `@state`, a formatted label, a
    * filtered list — belongs here. Setting a reactive property in `updated()`
@@ -505,9 +511,9 @@ export class NysOnthispage extends NysElement {
    * @returns {boolean} True if the element is trackable
    */
   private _isTrackable(el: HTMLElement): boolean {
-    if (el.hasAttribute("data-nys-onthispage-ignore")) return false;
-    if (el.closest("nys-accordion")) return false;
-    if (el.closest("[hidden]")) return false;
+    if (el.closest("[data-nys-onthispage-ignore], nys-accordion, [hidden]")) {
+      return false;
+    }
     return el.getClientRects().length > 0 && !!el.textContent?.trim();
   }
 
@@ -538,8 +544,8 @@ export class NysOnthispage extends NysElement {
   }
 
   /***
-   * Collects the headings, assigns ids where missing, and updates state if changed.
-   * Rebuilds the content in this function.
+   * This function rebuilds the nav contents to account for site changes.
+   * Essentially this function collects the headings, assigns ids where missing, and updates state if changed.
    */
   private _rebuild = () => {
     const scopeEl = this._getScope();
@@ -610,7 +616,7 @@ export class NysOnthispage extends NysElement {
       }
     }
 
-    // a short last section can never scroll up to the trigger line,
+    // Accounting for edge case: a short last section can never scroll up to the trigger line,
     // so at the bottom of the page the last heading counts as active.
     const atBottom =
       window.scrollY > 0 &&

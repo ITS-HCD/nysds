@@ -322,10 +322,15 @@ export const ExcludeAHeading: Story = {
               Complete the online form and upload your supporting documents.
             </p>
 
-            <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
-            <p>This heading does not appear in the list.</p>
-          </main>
-        </div>
+          <h2 data-nys-onthispage-ignore>Related links</h2>
+          <p>This heading does not appear in the list.</p>
+
+          <div data-nys-onthispage-ignore>
+            <h2>You should not see this heading</h2>
+            <h2>Or this one</h2>
+            <h2>And this</h2>
+          </div>
+        </main>
       </div>
     `;
   },
@@ -347,10 +352,15 @@ export const ExcludeAHeading: Story = {
       <h2>How to apply</h2>
       <p>Complete the online form and upload your supporting documents.</p>
 
-      <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
-      <p>This heading does not appear in the list.</p>
-    </main>
-  </div>
+    <h2 data-nys-onthispage-ignore>Related links</h2>
+    <p>This heading does not appear in the list.</p>
+
+    <div data-nys-onthispage-ignore>
+      <h2>You should not see this heading</h2>
+      <h2>Or this one</h2>
+      <h2>And this</h2>
+    </div>
+  </main>
 </div>`,
         type: "auto",
       },
