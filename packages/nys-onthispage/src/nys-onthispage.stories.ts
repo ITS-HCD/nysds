@@ -543,9 +543,16 @@ export const PageLayout: Story = {
       </nys-globalheader>
 
       <div class="nys-grid-container">
+        <h1>Welcome to the Empire State of Mind</h1>
+
         <div class="nys-grid-row nys-grid-gap">
-          <main class="nys-desktop:nys-grid-col-9">
-            <h1>Welcome to the Empire State of Mind</h1>
+          <aside
+            class="nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last"
+          >
+            <nys-onthispage offset="24"></nys-onthispage>
+          </aside>
+
+          <main class="nys-desktop:nys-grid-col-fill">
             <p>
               Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope.
               Here, we say: grab a bagel, check the Erie Canal, and see what the
@@ -581,13 +588,6 @@ export const PageLayout: Story = {
               reach.
             </p>
           </main>
-
-          <aside
-            class="nys-desktop:nys-grid-col-3 nys-order-first nys-desktop:nys-order-last"
-            style="margin-top: var(--nys-space-600)"
-          >
-            <nys-onthispage offset="24"></nys-onthispage>
-          </aside>
         </div>
       </div>
 
@@ -617,9 +617,14 @@ export const PageLayout: Story = {
 </nys-globalheader>
 
 <div class="nys-grid-container">
+  <h1>Welcome to the Empire State of Mind</h1>
+
   <div class="nys-grid-row nys-grid-gap">
-    <main class="nys-desktop:nys-grid-col-9">
-      <h1>Welcome to the Empire State of Mind</h1>
+    <aside class="nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last">
+      <nys-onthispage offset="24"></nys-onthispage>
+    </aside>
+
+    <main class="nys-desktop:nys-grid-col-fill">
       <p>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope. Here, we say: grab a bagel,
         check the Erie Canal, and see what the Adirondacks are up to today.
@@ -651,13 +656,6 @@ export const PageLayout: Story = {
         neighbors, and keep the hot chocolate within reach.
       </p>
     </main>
-
-    <aside
-      class="nys-desktop:nys-grid-col-3 nys-order-first nys-desktop:nys-order-last"
-      style="margin-top: var(--nys-space-600)"
-    >
-      <nys-onthispage offset="24"></nys-onthispage>
-    </aside>
   </div>
 </div>
 
