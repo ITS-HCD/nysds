@@ -1,0 +1,234 @@
+// Accessibility checklist for nys-modal.
+// Source: https://designsystem.ny.gov/components/modal/accessibility-tests/
+// The zoom, reflow, contrast and focus-ring checks from that page live in the
+// universal checklist (src/a11y/universal.a11y.json5), which is included
+// automatically. Format: src/a11y/README.md.
+{
+  id: "nys-modal",
+  title: "Modal",
+  docs: "https://designsystem.ny.gov/components/modal/accessibility-tests/",
+
+  // What to look at when a shared package changes, in plain words. Shown at
+  // the top of this component's section in the testing issue.
+  onSharedChange: {
+    tokens: "Check the dimmed backdrop, the dialog's border and the dismiss button's focus ring against the page behind them.",
+    styles: "Check the dialog at 320px wide and at 200% text size: the heading, body and action buttons must all stay inside the dialog and scroll.",
+    internals: "The focus trap and focus return depend on shared code. Run the keyboard and desktop screen reader sections in full.",
+  },
+
+  // What to look at when a component this one uses changes.
+  onDependencyChange: {
+    "nys-button": "The dismiss (X) button and the action buttons are nys-button. Check that they are announced with their labels, can be reached with Tab, and close the dialog.",
+  },
+
+  // Shown as a reminder before the sections. Every section starts here.
+  opening: "To open the dialog, activate the launch button on the story page. When it opens: focus goes to a sensible place inside the dialog, the page behind is dimmed, the dialog has a heading that says what it is for, and there is at least one clearly labelled button to close it.",
+
+  sections: [
+    {
+      id: "keyboard",
+      title: "Keyboard",
+      tools: ["keyboard-windows-chrome"],
+      setup: "Use only Tab, Shift+Tab, Enter, Space and Escape. Open the dialog with Enter on the launch button.",
+      tests: [
+        {
+          id: "modal-kb-01",
+          title: "Opening shows the dialog correctly",
+          action: "Press Enter on the launch button.",
+          expected: "Focus is inside the dialog, the page behind is dimmed, the dialog has a heading, and a labelled close button is present.",
+          wcag: ["2.4.3", "1.3.1"],
+          level: "A",
+          runWhen: ["shared:styles"],
+        },
+        {
+          id: "modal-kb-02",
+          title: "Tab wraps inside the dialog",
+          action: "Press Tab repeatedly.",
+          expected: "Focus moves through every control in the dialog, then wraps back to the first one. It never reaches the page behind.",
+          wcag: ["2.1.2", "2.4.3"],
+          level: "A",
+          runWhen: ["dependency", "shared:internals"],
+        },
+        {
+          id: "modal-kb-03",
+          title: "Shift+Tab wraps inside the dialog",
+          action: "Press Shift+Tab repeatedly.",
+          expected: "Focus moves backwards through the dialog's controls and wraps from the first to the last. It never reaches the page behind.",
+          wcag: ["2.1.2", "2.4.3"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-kb-04",
+          title: "Escape in a nested control only closes that control",
+          action: "Use a story with a select or menu inside the dialog. Open it, then press Escape.",
+          expected: "Only the select or menu closes. Focus stays on it and the dialog stays open.",
+          wcag: ["2.1.1"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-kb-05",
+          title: "Escape closes the dialog",
+          action: "With focus anywhere in the dialog, press Escape.",
+          expected: "The dialog closes, the dimming goes away, and focus returns to the launch button.",
+          wcag: ["2.1.1", "2.4.3"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-kb-06",
+          title: "A close button closes the dialog",
+          action: "Tab to a close or cancel button and press Enter, then reopen and try Space.",
+          expected: "The dialog closes each time and focus returns to the launch button.",
+          wcag: ["2.1.1", "2.4.3"],
+          level: "A",
+          runWhen: ["dependency:nys-button"],
+        },
+      ],
+    },
+    {
+      id: "mouse",
+      title: "Mouse",
+      tools: ["mouse-windows-chrome"],
+      setup: "Use a two-button mouse with a scroll wheel. Click the launch button to open the dialog.",
+      tests: [
+        {
+          id: "modal-ms-01",
+          title: "Clicking the page behind does nothing",
+          action: "With the dialog open, click on the dimmed page behind it.",
+          expected: "Nothing happens. The dialog stays open.",
+          level: "best-practice",
+        },
+        {
+          id: "modal-ms-02",
+          title: "Clicking a close button closes the dialog",
+          action: "Click a close or cancel button.",
+          expected: "The dialog closes, the dimming goes away, and focus returns to the launch button.",
+          wcag: ["2.4.3"],
+          level: "A",
+          runWhen: ["dependency:nys-button"],
+        },
+        {
+          id: "modal-ms-03",
+          title: "Sliding off a close button cancels",
+          action: "Press down on a close button, slide off it, then release.",
+          expected: "The dialog stays open and focus stays on the button.",
+          wcag: ["2.5.2"],
+          level: "A",
+        },
+      ],
+    },
+    {
+      id: "screen-reader-desktop",
+      title: "Desktop screen reader",
+      tools: ["nvda-windows-chrome", "jaws-windows-chrome", "voiceover-mac-safari"],
+      setup: "Start the screen reader first. Don't use the mouse. Open the dialog with Enter on the launch button.",
+      tests: [
+        {
+          id: "modal-sr-01",
+          title: "Announced as a dialog with its title",
+          action: "Open the dialog.",
+          expected: "The screen reader says it is a dialog and reads its heading (and description, if it has one).",
+          wcag: ["4.1.2", "1.3.1"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-sr-02",
+          title: "Tab stays inside the dialog",
+          action: "Press Tab repeatedly.",
+          expected: "Focus stays in the dialog and wraps from last to first.",
+          wcag: ["2.1.2", "2.4.3"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-sr-03",
+          title: "Shift+Tab stays inside the dialog",
+          action: "Press Shift+Tab repeatedly.",
+          expected: "Focus stays in the dialog and wraps from first to last.",
+          wcag: ["2.1.2", "2.4.3"],
+          level: "A",
+        },
+        {
+          id: "modal-sr-04",
+          title: "Reading mode stays inside the dialog",
+          action: "Read with the arrow keys, and jump by heading (H) or landmark (R in JAWS, D in NVDA, the VO+U rotor on Mac), past both the start and the end of the dialog.",
+          expected: "You can't read or jump to anything on the page behind the dialog.",
+          wcag: ["1.3.1", "2.4.3"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-sr-05",
+          title: "Close button has a clear label",
+          action: "Find the close buttons with Tab or the arrow keys.",
+          expected: "At least one is announced with a familiar label such as \"Close\", \"Cancel\" or \"Dismiss\".",
+          wcag: ["4.1.2", "2.4.6"],
+          level: "A",
+          runWhen: ["dependency:nys-button"],
+        },
+        {
+          id: "modal-sr-06",
+          title: "Escape in a nested control only closes that control",
+          action: "Open a select or menu inside the dialog, then press Escape.",
+          expected: "Only that control closes. The dialog stays open.",
+          wcag: ["2.1.1"],
+          level: "A",
+        },
+        {
+          id: "modal-sr-07",
+          title: "Escape closes and returns focus",
+          action: "With focus in the dialog, press Escape.",
+          expected: "The dialog closes and the screen reader announces the launch button.",
+          wcag: ["2.4.3"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-sr-08",
+          title: "Close button returns focus",
+          action: "Activate a close button with Enter.",
+          expected: "The dialog closes and the screen reader announces the launch button.",
+          wcag: ["2.4.3"],
+          level: "A",
+        },
+      ],
+    },
+    {
+      id: "screen-reader-mobile",
+      title: "Mobile screen reader",
+      tools: ["voiceover-ios-safari", "talkback-android-chrome"],
+      setup: "Turn the screen reader on first. Swipe to move; double tap to activate.",
+      tests: [
+        {
+          id: "modal-msr-01",
+          title: "Opening announces the dialog",
+          action: "Swipe to the launch button and double tap.",
+          expected: "The dialog opens and its heading (and description, if any) is announced.",
+          wcag: ["4.1.2", "2.4.3"],
+          level: "A",
+        },
+        {
+          id: "modal-msr-02",
+          title: "Swiping stays inside the dialog",
+          action: "Swipe right through everything in the dialog, then keep going; swipe left back past the start.",
+          expected: "You never reach the page behind, and you find a labelled close button.",
+          wcag: ["1.3.1", "4.1.2"],
+          level: "A",
+          runWhen: ["shared:internals"],
+        },
+        {
+          id: "modal-msr-03",
+          title: "Close button returns focus",
+          action: "Double tap a close button.",
+          expected: "The dialog closes and the launch button is announced.",
+          wcag: ["2.4.3"],
+          level: "A",
+          runWhen: ["dependency:nys-button"],
+        },
+      ],
+    },
+  ],
+}
