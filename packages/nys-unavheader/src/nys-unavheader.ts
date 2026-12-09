@@ -768,7 +768,7 @@ export class NysUnavHeader extends NysElement {
           key: this.translateKey,
           cdnBase: "cdn.localizeapi.com/api/lib/",
           rememberLanguage: true,
-          autoApprove: true,
+          autoApprove: false,
           enableLanguageDirections: true,
           languageDirections: [
             { language: "ar", direction: "rtl" },
