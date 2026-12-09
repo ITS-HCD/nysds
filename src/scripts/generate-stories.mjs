@@ -221,7 +221,7 @@ function warnOnUnmarkedSetupScripts(code, exampleTitle, componentName) {
     for (const helper of referencedSetupHelpers([match[1]])) {
       console.warn(
         `[generate-stories] ${componentName} "${exampleTitle}": plain <script> calls ${helper}() — ` +
-          `mark it <script data-scope="module"> so it runs before elements connect.`,
+        `mark it <script data-scope="module"> so it runs before elements connect.`,
       );
     }
   }
