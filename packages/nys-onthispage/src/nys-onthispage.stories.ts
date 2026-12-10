@@ -322,15 +322,16 @@ export const ExcludeAHeading: Story = {
               Complete the online form and upload your supporting documents.
             </p>
 
-          <h2 data-nys-onthispage-ignore>Related links</h2>
-          <p>This heading does not appear in the list.</p>
+            <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
+            <p>This heading does not appear in the list.</p>
 
-          <div data-nys-onthispage-ignore>
-            <h2>You should not see this heading</h2>
-            <h2>Or this one</h2>
-            <h2>And this</h2>
-          </div>
-        </main>
+            <div data-nys-onthispage-ignore>
+              <h2>You should not see this heading</h2>
+              <h2>Or this one</h2>
+              <h2>And this</h2>
+            </div>
+          </main>
+        </div>
       </div>
     `;
   },
@@ -352,15 +353,16 @@ export const ExcludeAHeading: Story = {
       <h2>How to apply</h2>
       <p>Complete the online form and upload your supporting documents.</p>
 
-    <h2 data-nys-onthispage-ignore>Related links</h2>
-    <p>This heading does not appear in the list.</p>
+      <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
+      <p>This heading does not appear in the list.</p>
 
-    <div data-nys-onthispage-ignore>
-      <h2>You should not see this heading</h2>
-      <h2>Or this one</h2>
-      <h2>And this</h2>
-    </div>
-  </main>
+      <div data-nys-onthispage-ignore>
+        <h2>You should not see this heading</h2>
+        <h2>Or this one</h2>
+        <h2>And this</h2>
+      </div>
+    </main>
+  </div>
 </div>`,
         type: "auto",
       },
@@ -553,7 +555,7 @@ export const PageLayout: Story = {
       </nys-globalheader>
 
       <div class="nys-grid-container">
-        <h1>Welcome to the Empire State of Mind</h1>
+        <h1 class="nys-grid-row">Welcome to the Empire State of Mind</h1>
 
         <div class="nys-grid-row nys-grid-gap">
           <aside
@@ -627,7 +629,7 @@ export const PageLayout: Story = {
 </nys-globalheader>
 
 <div class="nys-grid-container">
-  <h1>Welcome to the Empire State of Mind</h1>
+  <h1 class="nys-grid-row">Welcome to the Empire State of Mind</h1>
 
   <div class="nys-grid-row nys-grid-gap">
     <aside class="nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last">
