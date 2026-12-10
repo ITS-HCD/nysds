@@ -1,231 +1,155 @@
-// The universal checklist: tests that apply to every component.
+// Universal tests: every component in a PR's testing issue gets these, in
+// addition to the tests in its own packages/nys-{name}/src/nys-{name}.a11y.json5.
+// A component without its own file gets only these.
 //
-// These were pulled from the general parts of the Modal checklist
-// (https://designsystem.ny.gov/components/modal/accessibility-tests/) and its
-// design-stage list. The dedicated accessibility team will replace or extend
-// them. The format is described in src/a11y/README.md.
+// They come from the general parts of the Modal tests
+// (https://designsystem.ny.gov/components/modal/accessibility-tests/). The
+// accessibility team will replace or extend them.
 //
-// A component checklist includes all of these unless it lists a test id in
-// `skipUniversal` (for example, a divider has nothing to Tab to).
+// Same format as a component's file (src/a11y/ACCESSIBILITY-TESTS.md), with three
+// differences: there's no `watch` or `lastTested`, tests have no `status`, and
+// every id starts with "u-".
 {
-  id: "universal",
-  title: "Universal checklist",
-  sections: [
+  keyboard: [
     {
-      id: "function",
-      title: "Basic function",
-      tools: ["mouse-windows-chrome"],
-      setup: "Open each story page for the component. Keep the browser's developer tools console open (F12, Console tab).",
-      tests: [
-        {
-          id: "u-fn-01",
-          title: "Every story renders",
-          action: "Open each story page, one after another, using the bar at the bottom of the page.",
-          expected: "Each story shows the component as the docs describe it: nothing missing, overlapping or cut off, and no red errors in the console.",
-          level: "best-practice",
-          runWhen: ["dependency", "shared"],
-        },
-        {
-          id: "u-fn-02",
-          title: "The component does what its docs say",
-          action: "Use each interactive part of the component the way the docs describe (open, close, select, type, submit, and so on).",
-          expected: "Each action does what the docs describe, and nothing else happens.",
-          level: "best-practice",
-          runWhen: ["shared:internals"],
-        },
+      id: "u-kb-01",
+      scenario: "WHEN I use <kbd>Tab</kbd> from the top of the page until I pass the component, then <kbd>Shift</kbd>+<kbd>Tab</kbd> back",
+      requirements: [
+        "THEN I see focus reach every interactive part, in reading order, in both directions.",
       ],
     },
     {
-      id: "keyboard",
-      title: "Keyboard",
-      tools: ["keyboard-windows-chrome"],
-      setup: "Put the mouse away. Use only Tab, Shift+Tab, Enter, Space, Escape and the arrow keys.",
-      tests: [
-        {
-          id: "u-kb-01",
-          title: "Every interactive part can be reached",
-          action: "Press Tab from the top of the page until you pass the component, then Shift+Tab back.",
-          expected: "Focus lands on every interactive part of the component, in the order you would read them, in both directions.",
-          wcag: ["2.1.1", "2.4.3"],
-          level: "A",
-          runWhen: ["dependency", "shared:internals"],
-        },
-        {
-          id: "u-kb-02",
-          title: "Every action works from the keyboard",
-          action: "On each focused part, press Enter, Space, or the arrow keys the docs list for it.",
-          expected: "Every action you can do with a mouse can also be done with the keyboard.",
-          wcag: ["2.1.1"],
-          level: "A",
-          runWhen: ["shared:internals"],
-        },
-        {
-          id: "u-kb-03",
-          title: "Focus never gets stuck",
-          action: "Tab into and out of the component, including any part that opens (a menu, a popup, a calendar).",
-          expected: "You can always move focus out with Tab, Shift+Tab or Escape. (A modal dialog keeping focus inside is expected, but Escape or a close button must let you out.)",
-          wcag: ["2.1.2"],
-          level: "A",
-          runWhen: ["shared:internals"],
-        },
-        {
-          id: "u-kb-04",
-          title: "Focus is always visible",
-          action: "Tab through every interactive part and look at each one as it gets focus.",
-          expected: "Each focused part shows a clear focus ring. It is never hidden behind other content, such as a sticky header.",
-          wcag: ["2.4.7", "2.4.11"],
-          level: "AA",
-          runWhen: ["dependency", "shared:tokens", "shared:styles"],
-        },
+      id: "u-kb-02",
+      scenario: "WHEN I use <kbd>Enter</kbd>, <kbd>Spacebar</kbd>, or the arrow keys the docs list on each focused part",
+      requirements: [
+        "THEN I see every action I can do with a mouse also works from the keyboard.",
       ],
     },
     {
-      id: "mouse",
-      title: "Mouse",
-      tools: ["mouse-windows-chrome"],
-      setup: "Use a two-button mouse with a scroll wheel.",
-      tests: [
-        {
-          id: "u-ms-01",
-          title: "Sliding off cancels a click",
-          action: "Press the mouse button down on a control, slide the pointer off it, then release.",
-          expected: "Nothing happens. The control is not activated.",
-          wcag: ["2.5.2"],
-          level: "A",
-          runWhen: ["shared:internals"],
-        },
-        {
-          id: "u-ms-02",
-          title: "Click targets are big enough",
-          action: "Measure each clickable part with the browser's inspect tool (right-click > Inspect, then hover the element).",
-          expected: "Each target is at least 24 by 24 pixels, or has at least 24 pixels of space around it.",
-          wcag: ["2.5.8"],
-          level: "AA",
-          runWhen: ["shared:styles"],
-        },
+      id: "u-kb-03",
+      scenario: "WHEN I use the keyboard to move into and out of the component, including any part that opens, such as a menu or calendar",
+      requirements: [
+        "THEN I see I can always move focus out with <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>, or <kbd>Escape</kbd>.",
+        "<mark>If the component is a modal dialog</mark> THEN I see focus stays inside until I use <kbd>Escape</kbd> or a close button.",
       ],
     },
     {
-      id: "visual",
-      title: "Color and contrast",
-      tools: ["visual-chrome"],
-      setup: "Use the Chrome inspect tool's contrast check, or a contrast checker app with the eyedropper. Check default, hover, focus, selected, disabled and error states.",
-      tests: [
-        {
-          id: "u-vis-01",
-          title: "Text contrast",
-          action: "Check the contrast of every piece of text against the color behind it.",
-          expected: "Normal text is at least 4.5:1. Large text (24px, or 18.66px bold) is at least 3:1. Aim for 7:1 (AAA) where it is easy.",
-          wcag: ["1.4.3"],
-          level: "AA",
-          runWhen: ["dependency", "shared:tokens"],
-        },
-        {
-          id: "u-vis-02",
-          title: "Borders, icons and focus ring contrast",
-          action: "Check the contrast of input borders, icons that carry meaning, and the focus ring against the colors next to them.",
-          expected: "Each is at least 3:1. The focus ring is at least 2px thick. (AAA: the focus ring also has 3:1 contrast between its focused and unfocused states.)",
-          wcag: ["1.4.11", "2.4.13"],
-          level: "AA",
-          runWhen: ["shared:tokens"],
-        },
-      ],
-    },
-    {
-      id: "screen-reader-desktop",
-      title: "Desktop screen reader",
-      tools: ["nvda-windows-chrome", "jaws-windows-chrome", "voiceover-mac-safari"],
-      setup: "Start the screen reader before opening the page. Don't use the mouse.",
-      tests: [
-        {
-          id: "u-sr-01",
-          title: "Name, role and state are announced",
-          action: "Tab to each interactive part, then read through the component with the arrow keys (Down Arrow in JAWS and NVDA; VO+Right Arrow on Mac).",
-          expected: "Each part is announced with a name that matches its visible label, what it is (button, link, checkbox and so on), and its state (expanded, selected, checked, required, invalid) where it has one.",
-          wcag: ["4.1.2", "2.5.3"],
-          level: "A",
-          runWhen: ["dependency", "shared:internals"],
-        },
-        {
-          id: "u-sr-02",
-          title: "Nothing unlabeled or noisy",
-          action: "Read through the whole component with the arrow keys.",
-          expected: "Headings are announced as headings. Decorative icons are silent. Nothing is announced as only \"button\", \"graphic\", \"clickable\" or a file name.",
-          wcag: ["1.1.1", "1.3.1"],
-          level: "A",
-        },
-        {
-          id: "u-sr-03",
-          title: "Changes are announced",
-          action: "Do each action that changes something (expand, select, check, show an error, load).",
-          expected: "The change is announced without moving focus away from where you are, or focus moves to the new content and that content is read.",
-          wcag: ["4.1.2", "4.1.3"],
-          level: "AA",
-          runWhen: ["shared:internals"],
-        },
-      ],
-    },
-    {
-      id: "screen-reader-mobile",
-      title: "Mobile screen reader",
-      tools: ["voiceover-ios-safari", "talkback-android-chrome"],
-      setup: "Turn the screen reader on before opening the page. Navigate by swiping, not by touching the screen.",
-      tests: [
-        {
-          id: "u-msr-01",
-          title: "Every part is reached and announced",
-          action: "Swipe right through the component, one item at a time.",
-          expected: "Every part is reached in reading order and announced with its name, role and state.",
-          wcag: ["4.1.2", "1.3.2"],
-          level: "A",
-          runWhen: ["dependency"],
-        },
-        {
-          id: "u-msr-02",
-          title: "Double tap activates",
-          action: "Double tap each interactive part.",
-          expected: "Each one does what it does with a mouse, and the result is announced.",
-          wcag: ["2.1.1", "4.1.2"],
-          level: "A",
-        },
-      ],
-    },
-    {
-      id: "zoom",
-      title: "Zoom, reflow and text spacing",
-      tools: ["resize-chrome", "resize-ios-safari", "resize-android-chrome", "reflow-chrome", "reflow-ios-safari", "reflow-android-chrome"],
-      setup: "The Text resize and Reflow guides have the exact settings for each browser and phone.",
-      tests: [
-        {
-          id: "u-zm-01",
-          title: "Text resizes to 200%",
-          tools: ["resize-chrome", "resize-ios-safari", "resize-android-chrome"],
-          action: "Make the text twice as large. Chrome on a computer: Settings > Appearance > Customize fonts, Font size 32. iOS Safari: tap aA in the address bar and zoom to 200%. Android Chrome: Settings > Accessibility > Text scaling, 200%.",
-          expected: "All text gets larger and nothing is clipped, cut off with \"...\", or overlapping.",
-          wcag: ["1.4.4"],
-          level: "AA",
-          runWhen: ["shared:tokens", "shared:styles"],
-        },
-        {
-          id: "u-zm-02",
-          title: "Content reflows at 320px wide",
-          tools: ["reflow-chrome", "reflow-ios-safari", "reflow-android-chrome"],
-          action: "On a computer: in Chrome, open the device toolbar (F12, then Ctrl+Shift+M), choose Responsive and set it to 320 wide, then to 640 wide by 256 tall. On a phone: zoom the page to 200% (the Reflow guide says how), in portrait and then landscape.",
-          expected: "Nothing is lost, and you only scroll in one direction. Sideways scrolling is only allowed for things that need it, like a data table.",
-          wcag: ["1.4.10"],
-          level: "AA",
-          runWhen: ["shared:styles"],
-        },
-        {
-          id: "u-zm-03",
-          title: "Text spacing can be increased",
-          tools: ["resize-chrome"],
-          action: "Run the text spacing snippet from the Text resize guide on the story page.",
-          expected: "No text is cut off or overlapping, and every control still works.",
-          wcag: ["1.4.12"],
-          level: "AA",
-        },
+      id: "u-kb-04",
+      scenario: "WHEN I use <kbd>Tab</kbd> to move through every interactive part",
+      requirements: [
+        "THEN I see a clear focus indicator on each part.",
+        "THEN I see the focused part is never hidden behind other content, such as a sticky header.",
       ],
     },
   ],
+
+  mouse: [
+    {
+      id: "u-fn-01",
+      scenario: "WHEN I open each story page for the component, one after another",
+      requirements: [
+        "THEN I see the component as the docs describe it, with nothing missing, overlapping, or cut off.",
+        "THEN I see no red errors in the developer tools console.",
+      ],
+    },
+    {
+      id: "u-fn-02",
+      scenario: "WHEN I click each interactive part of the component the way the docs describe, such as open, close, select, or type",
+      requirements: [
+        "THEN I see each action does what the docs describe, and nothing else happens.",
+      ],
+    },
+    {
+      id: "u-ms-01",
+      scenario: "WHEN I press the mouse button down on a control, move the pointer off it, then release",
+      requirements: [
+        "THEN I see nothing happens, and the control isn't activated.",
+      ],
+    },
+    {
+      id: "u-ms-02",
+      scenario: "WHEN I measure each clickable part with the browser's inspect tool",
+      requirements: [
+        "THEN I see each target is at least 24 by 24 pixels, or has at least 24 pixels of space around it.",
+      ],
+    },
+  ],
+
+  screenReader: [
+    {
+      id: "u-sr-01",
+      scenario: "WHEN I use a desktop screen reader to move to each interactive part, then read through the component",
+      requirements: [
+        "THEN I hear each part's name, matching its visible label.",
+        "THEN I hear each part's role, such as button, link, or checkbox.",
+        "THEN I hear each part's state where it has one, such as expanded, selected, checked, required, or invalid.",
+      ],
+    },
+    {
+      id: "u-sr-02",
+      scenario: "WHEN I use a desktop screen reader to read through the whole component",
+      requirements: [
+        "THEN I hear headings announced as headings.",
+        "THEN I hear nothing for decorative icons.",
+        "THEN I hear no part announced as only <q>button</q>, <q>graphic</q>, <q>clickable</q>, or a file name.",
+      ],
+    },
+    {
+      id: "u-sr-03",
+      scenario: "WHEN I use a desktop screen reader and do each action that changes something, such as expand, select, check, or show an error",
+      requirements: [
+        "THEN I hear the change announced without focus moving away, or focus moves to the new content and I hear it read.",
+      ],
+    },
+  ],
+
+  screenReaderMobile: [
+    {
+      id: "u-msr-01",
+      scenario: "WHEN I use a mobile screen reader and swipe right through the component, one item at a time",
+      requirements: [
+        "THEN I hear every part in reading order, with its name, role, and state.",
+      ],
+    },
+    {
+      id: "u-msr-02",
+      scenario: "WHEN I use a mobile screen reader and double tap each interactive part",
+      requirements: [
+        "THEN I see each one does what it does with a mouse.",
+        "THEN I hear the result announced.",
+      ],
+    },
+  ],
+
+  zoom: [
+    {
+      id: "u-zm-01",
+      scenario: "WHEN I set my browser's or phone's text size to 200%",
+      requirements: [
+        "THEN I see all text gets larger, with nothing clipped, cut off with an ellipsis, or overlapping.",
+      ],
+    },
+    {
+      id: "u-zm-02",
+      scenario: "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%",
+      requirements: [
+        "THEN I see no content is lost, and I scroll in only one direction.",
+        "<mark>If the component needs two-way scrolling, such as a data table</mark> THEN I see only that part scrolls sideways.",
+      ],
+    },
+    {
+      id: "u-zm-03",
+      scenario: "WHEN I run the text spacing snippet from the Text resize guide on the story page",
+      requirements: [
+        "THEN I see no text is cut off or overlapping, and every control still works.",
+      ],
+    },
+  ],
+
+  checklist: {
+    "low vision": [
+      { text: "Each piece of text meets 4.5:1 against its background, or 3:1 for large text, in every state", sc: "1.4.3" },
+      { text: "Input borders, meaningful icons, and the focus indicator each meet 3:1 against the colors next to them", sc: "1.4.11" },
+    ],
+  },
 }

@@ -5,21 +5,21 @@
  * The review app (build-preview.mjs) works out which components a PR affects
  * and why, and writes them to .preview/manifest.json. This script turns that
  * list into a GitHub issue: one checkbox per test, per assistive technology,
- * per component, chosen by the rule in ACCESSIBILITY-TESTING.md:
+ * per component, chosen by the rule in src/a11y/ACCESSIBILITY-TESTING.md:
  *
- *   - A component the PR changed (or added) gets its whole checklist plus the
- *     universal checklist.
- *   - A component pulled in because it uses a changed component gets only the
- *     tests tagged `dependency` or `dependency:<that component>`.
- *   - A component pulled in by a shared package (tokens, styles, internals,
- *     codegen, the story generator) gets only the tests tagged `shared` or
- *     `shared:<package>`, plus that component's own `onSharedChange` note.
+ *   - A component the PR changed (or added) gets every test in its own test
+ *     file plus the universal tests, with every tool in the battery.
+ *   - A component pulled in because it uses a changed component, or by a
+ *     shared package (tokens, styles, internals, codegen, the story
+ *     generator), gets a spot check: one box per kind of testing that change
+ *     can break, each with one tool.
  *
  * Tests come from src/a11y/universal.a11y.json5 and, for each component,
- * packages/<component>/src/<component>.a11y.json5 when it exists. The format
- * is described in src/a11y/README.md. Assistive technology comes from
- * src/a11y/battery.a11y.json5: the Core battery for every PR, the Full battery
- * for new components or PRs labelled "a11y: full battery".
+ * packages/<component>/src/<component>.a11y.json5 when it exists, the same
+ * files the docs site publishes (format: src/a11y/ACCESSIBILITY-TESTS.md).
+ * src/a11y/battery.a11y.json5 maps each test category to its tools: the Core
+ * battery for every PR, the Full battery for new components or PRs labelled
+ * "a11y: full battery". Voice tests are out of scope and never listed.
  *
  * In CI, the "NYSDS Review App" workflow calls syncTestingIssue() from
  * actions/github-script. It creates the issue once per PR and, on every push
@@ -31,196 +31,76 @@
  *   node src/scripts/nysds-review/testing-issue.mjs nys-select ...  treat these packages as changed
  *   node src/scripts/nysds-review/testing-issue.mjs --manifest .preview/manifest.json
  *   node src/scripts/nysds-review/testing-issue.mjs --full          use the Full battery
- *   node src/scripts/nysds-review/testing-issue.mjs --check         validate every checklist file and exit
- * The issue body is printed to stdout; paste it into a new issue.
+ * The issue body is printed to stdout. To check the test files, run
+ * `npm run a11y:check`.
  */
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import JSON5 from "json5";
-
-const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(SCRIPT_DIR, "../../..");
+import {
+  HOW_TO_DOC,
+  PLAN_DOC,
+  ROOT,
+  UNIVERSAL_FILE,
+  loadBattery,
+  loadUniversal,
+  readA11yTestFiles,
+} from "../a11y-tests/a11y-tests.mjs";
 
 export const ISSUE_LABELS = ["Accessibility", "a11y testing"];
 export const FULL_BATTERY_LABEL = "a11y: full battery";
-export const SHARED_SOURCES = [
-  "tokens",
-  "styles",
-  "internals",
-  "codegen",
-  "stories",
-];
-export const LEVELS = ["A", "AA", "AAA", "best-practice"];
-const PLAN = "ACCESSIBILITY-TESTING.md";
-const HOW_TO = "ACCESSIBILITY-HOW-TO-TEST.md";
 export const DEFAULT_REPO_URL = "https://github.com/ITS-HCD/nysds";
+const SITE = "https://designsystem.ny.gov";
 // GitHub refuses issue bodies and comments over 65,536 characters.
 export const MAX_BODY = 60000;
 
 const bodyMarker = (pr) => `<!-- nysds-a11y-testing pr:${pr} -->`;
 const PART_MARKER = "<!-- nysds-a11y-testing-part -->";
 
-// --- Loading and validating checklists --------------------------------------
+// --- Loading tests -----------------------------------------------------------
 
-function readJson5(file) {
-  return JSON5.parse(fs.readFileSync(file, "utf8"));
-}
-
-export function checklistPath(dir, root = ROOT) {
-  return path.join(root, "packages", dir, "src", `${dir}.a11y.json5`);
-}
-
-/** Loads the battery, the universal checklist and every component checklist. */
+/**
+ * Loads the battery, the universal tests and every component's tests, keyed
+ * by package folder (such as "nys-modal"). CI runs `npm run a11y:check`
+ * before this, so a file that doesn't parse is skipped here rather than
+ * stopping the issue; that component then gets only the universal tests.
+ */
 export function loadChecklists(root = ROOT) {
-  const battery = readJson5(path.join(root, "src/a11y/battery.a11y.json5"));
-  const universal = readJson5(path.join(root, "src/a11y/universal.a11y.json5"));
   const components = new Map();
-  for (const dir of fs.readdirSync(path.join(root, "packages"))) {
-    const file = checklistPath(dir, root);
-    if (fs.existsSync(file)) components.set(dir, readJson5(file));
+  for (const { pkg, data } of readA11yTestFiles(root)) {
+    if (data) components.set(pkg, data);
   }
-  return { battery, universal, components };
-}
-
-const TRIGGER_TAG =
-  /^(dependency|shared)(:(nys-[a-z0-9-]+|tokens|styles|internals|codegen|stories))?$/;
-
-/** Returns a list of problems with one checklist (empty when it's valid). */
-export function validateChecklist(checklist, { battery, universal, name }) {
-  const errors = [];
-  const where = (text) => errors.push(`${name}: ${text}`);
-  const toolIds = new Set(battery.tools.map((tool) => tool.id));
-  const universalIds = new Set(
-    (universal?.sections ?? []).flatMap((section) =>
-      section.tests.map((test) => test.id),
-    ),
-  );
-
-  if (!checklist.id) where("missing `id`");
-  if (!checklist.title) where("missing `title`");
-  if (!Array.isArray(checklist.sections)) {
-    where("`sections` must be a list");
-    return errors;
-  }
-  for (const id of checklist.skipUniversal ?? []) {
-    if (!universalIds.has(id))
-      where(`skipUniversal names unknown test "${id}"`);
-  }
-  for (const key of Object.keys(checklist.onSharedChange ?? {})) {
-    if (!SHARED_SOURCES.includes(key))
-      where(
-        `onSharedChange key "${key}" must be one of ${SHARED_SOURCES.join(", ")}`,
-      );
-  }
-  for (const key of Object.keys(checklist.onDependencyChange ?? {})) {
-    if (!/^nys-[a-z0-9-]+$/.test(key))
-      where(
-        `onDependencyChange key "${key}" must be a component name like nys-button`,
-      );
-  }
-
-  const seenSections = new Set();
-  const seenTests = new Set();
-  for (const section of checklist.sections) {
-    const at = `section "${section.id ?? "?"}"`;
-    if (!section.id) where(`${at}: missing \`id\``);
-    if (seenSections.has(section.id)) where(`${at}: duplicate section id`);
-    seenSections.add(section.id);
-    if (!section.title) where(`${at}: missing \`title\``);
-    if (!Array.isArray(section.tools) || !section.tools.length)
-      where(`${at}: \`tools\` must list at least one tool`);
-    for (const tool of section.tools ?? []) {
-      if (!toolIds.has(tool)) where(`${at}: unknown tool "${tool}"`);
-    }
-    if (!Array.isArray(section.tests) || !section.tests.length) {
-      where(`${at}: \`tests\` must list at least one test`);
-      continue;
-    }
-    for (const test of section.tests) {
-      const t = `${at}, test "${test.id ?? "?"}"`;
-      if (!test.id) where(`${t}: missing \`id\``);
-      if (
-        seenTests.has(test.id) ||
-        (checklist.id !== "universal" && universalIds.has(test.id))
-      )
-        where(`${t}: duplicate test id`);
-      seenTests.add(test.id);
-      for (const field of ["title", "action", "expected"]) {
-        if (!test[field]) where(`${t}: missing \`${field}\``);
-      }
-      if (!LEVELS.includes(test.level))
-        where(`${t}: \`level\` must be one of ${LEVELS.join(", ")}`);
-      if (test.level !== "best-practice" && !test.wcag?.length)
-        where(
-          `${t}: a WCAG-level test must list its \`wcag\` success criteria`,
-        );
-      for (const sc of test.wcag ?? []) {
-        if (!/^\d\.\d{1,2}\.\d{1,2}$/.test(sc))
-          where(`${t}: "${sc}" is not a WCAG success criterion number`);
-      }
-      for (const tag of test.runWhen ?? []) {
-        if (!TRIGGER_TAG.test(tag)) where(`${t}: unknown runWhen tag "${tag}"`);
-      }
-      for (const tool of test.tools ?? []) {
-        if (!section.tools?.includes(tool))
-          where(`${t}: tool "${tool}" isn't one of its section's tools`);
-      }
-    }
-  }
-  return errors;
-}
-
-/** Validates every checklist file; returns all problems found. */
-export function validateAll({ battery, universal, components }) {
-  const errors = [];
-  const toolIds = new Set();
-  for (const tool of battery.tools ?? []) {
-    if (!tool.id || !tool.name)
-      errors.push(`battery: every tool needs an id and a name`);
-    if (toolIds.has(tool.id))
-      errors.push(`battery: duplicate tool "${tool.id}"`);
-    if (!["core", "full"].includes(tool.battery))
-      errors.push(
-        `battery: tool "${tool.id}" must be in the "core" or "full" battery`,
-      );
-    toolIds.add(tool.id);
-  }
-  errors.push(
-    ...validateChecklist(universal, {
-      battery,
-      universal: null,
-      name: "universal",
-    }),
-  );
-  for (const [dir, checklist] of components) {
-    errors.push(
-      ...validateChecklist(checklist, { battery, universal, name: dir }),
-    );
-    if (checklist.id !== dir) errors.push(`${dir}: \`id\` should be "${dir}"`);
-  }
-  return errors;
+  return {
+    battery: loadBattery(root),
+    universal: loadUniversal(root),
+    components,
+  };
 }
 
 // --- Choosing tests ----------------------------------------------------------
 
-/** True when `test` must run for a component affected by `trigger`. */
-export function testApplies(test, trigger) {
-  if (["changed", "new", "all"].includes(trigger.type)) return true;
-  const tags = test.runWhen ?? [];
-  if (trigger.type === "dependency") {
-    return (
-      tags.includes("dependency") ||
-      trigger.sources.some((source) => tags.includes(`dependency:${source}`))
-    );
-  }
-  if (trigger.type === "shared") {
-    return (
-      tags.includes("shared") ||
-      trigger.sources.some((source) => tags.includes(`shared:${source}`))
-    );
-  }
-  return false;
+// A component that's only here because something it uses changed gets a spot
+// check: one box per category, run with that category's first tool. These are
+// the categories each kind of change can break.
+const INTERACTIVE = ["keyboard", "mouse", "screenReader", "screenReaderMobile"];
+export const SPOT_CHECKS = {
+  dependency: [...INTERACTIVE, "zoom"],
+  tokens: ["mouse", "zoom", "checklist"],
+  styles: ["mouse", "zoom", "checklist"],
+  internals: INTERACTIVE,
+  codegen: INTERACTIVE,
+  stories: ["mouse"],
+};
+
+/** The categories a spot check covers for a dependency or shared trigger. */
+export function spotCategories(trigger) {
+  const keys =
+    trigger.type === "dependency"
+      ? SPOT_CHECKS.dependency
+      : trigger.sources.length
+        ? trigger.sources.flatMap((source) => SPOT_CHECKS[source] ?? [])
+        : [...INTERACTIVE, "zoom", "checklist"];
+  return new Set(keys);
 }
 
 /** The trigger for a manifest entry; older manifests only have `reason`. */
@@ -233,10 +113,20 @@ export function triggerOf(component) {
   return { type: "changed", sources: [] };
 }
 
+// A stable id for a design-checklist row, which has no id of its own.
+const rowId = (prefix, group, text) =>
+  `${prefix}cl-${group.replace(/ /g, "-")}-${text
+    .toLowerCase()
+    .replace(/<[^>]+>/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48)}`;
+
 /**
- * The sections to run for one component: universal and component sections
- * merged by id (universal tests first), each with the tools to use and the
- * tests to run with each tool. Sections and tools with no tests are dropped.
+ * The sections to run for one component, in page order: one per test
+ * category the battery maps to tools, then the design checklist. Each section
+ * lists the tools to use and the items to run with each tool. Universal items
+ * come first. Sections and tools with nothing to run are dropped.
  */
 export function planComponent({
   checklist,
@@ -250,55 +140,60 @@ export function planComponent({
       .filter((tool) => full || tool.battery === "core")
       .map((tool) => tool.id),
   );
-  const skip = new Set(checklist?.skipUniversal ?? []);
-  const merged = new Map();
-  // A component's own setup for a section replaces the universal one: it's
-  // more specific (for example, "open the dialog first").
-  const add = (section, tests) => {
-    if (!merged.has(section.id))
-      merged.set(section.id, {
-        id: section.id,
-        title: section.title,
-        setup: "",
-        tools: [],
-        tests: [],
-      });
-    const into = merged.get(section.id);
-    if (section.setup) into.setup = section.setup;
-    for (const tool of section.tools)
-      if (!into.tools.includes(tool)) into.tools.push(tool);
-    into.tests.push(
-      ...tests.map((test) => ({ ...test, tools: test.tools ?? section.tools })),
-    );
-  };
-  for (const section of universal.sections) {
-    add(
-      section,
-      section.tests.filter((test) => !skip.has(test.id)),
-    );
-  }
-  for (const section of checklist?.sections ?? []) add(section, section.tests);
-
-  // A component that is only here because something it uses changed gets a
-  // spot check: each test runs once, with the first tool listed for it that's
-  // in the battery, instead of once per tool.
-  const spotCheck = ["dependency", "shared"].includes(trigger.type);
-  const toolsFor = (test) => {
-    const tools = test.tools.filter((tool) => inBattery.has(tool));
-    return spotCheck ? tools.slice(0, 1) : tools;
-  };
+  const spot = ["dependency", "shared"].includes(trigger.type)
+    ? spotCategories(trigger)
+    : null;
 
   const sections = [];
-  for (const section of merged.values()) {
-    const tests = section.tests.filter((test) => testApplies(test, trigger));
-    const runs = section.tools
-      .filter((tool) => inBattery.has(tool))
-      .map((tool) => ({
+  const addSection = (key, config, items) => {
+    if (!items.length) return;
+    const tools = config.tools.filter((tool) => inBattery.has(tool));
+    if (!tools.length) return;
+    sections.push({
+      id: key,
+      title: config.title,
+      setup: config.setup ?? "",
+      runs: (spot ? tools.slice(0, 1) : tools).map((tool) => ({
         tool,
-        tests: tests.filter((test) => toolsFor(test).includes(tool)),
-      }))
-      .filter((run) => run.tests.length);
-    if (runs.length) sections.push({ ...section, runs });
+        tests: spot
+          ? [
+              {
+                id: `spot-${key}`,
+                spot: true,
+                count: items.filter((item) => !item.universal).length,
+              },
+            ]
+          : items,
+      })),
+    });
+  };
+
+  for (const [key, config] of Object.entries(battery.categories)) {
+    if (spot && !spot.has(key)) continue;
+    addSection(key, config, [
+      ...(universal[key] ?? []).map((test) => ({ ...test, universal: true })),
+      ...(checklist?.[key] ?? []),
+    ]);
+  }
+  if (battery.checklist && (!spot || spot.has("checklist"))) {
+    const rows = [];
+    for (const group of battery.checklist.groups) {
+      for (const [prefix, from] of [
+        ["u-", universal],
+        ["", checklist],
+      ]) {
+        for (const row of from?.checklist?.[group] ?? []) {
+          rows.push({
+            ...row,
+            id: rowId(prefix, group, row.text),
+            group,
+            row: true,
+            universal: prefix === "u-",
+          });
+        }
+      }
+    }
+    addSection("checklist", battery.checklist, rows);
   }
   return sections;
 }
@@ -307,6 +202,30 @@ export function planComponent({
 
 const escapeText = (text) =>
   String(text).replace(/[<>]/g, (c) => (c === "<" ? "&lt;" : "&gt;"));
+
+/**
+ * Turns the test files' inline HTML into GitHub Markdown: <kbd> stays, <q>
+ * becomes quotes, <code> becomes code, <em> and <mark> become emphasis, and
+ * any other tag is dropped. Everything else is escaped.
+ */
+export function inlineMarkdown(html) {
+  const KBD_OPEN = "\u0001";
+  const KBD_CLOSE = "\u0002";
+  return escapeText(
+    String(html)
+      .replace(/<q>(.*?)<\/q>/g, "“$1”")
+      .replace(/<code>(.*?)<\/code>/g, "`$1`")
+      .replace(/<(em|i)>(.*?)<\/\1>/g, "_$2_")
+      .replace(/<(mark|strong|b)>(.*?)<\/\1>/g, "**$2**")
+      .replace(/<kbd>/g, KBD_OPEN)
+      .replace(/<\/kbd>/g, KBD_CLOSE)
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  )
+    .replace(new RegExp(KBD_OPEN, "g"), "<kbd>")
+    .replace(new RegExp(KBD_CLOSE, "g"), "</kbd>");
+}
 
 export const checkKey = (dir, testId, tool) => `${dir}|${testId}|${tool}`;
 
@@ -323,51 +242,68 @@ export function parseChecks(...texts) {
   return checked;
 }
 
-function testLine(dir, test, tool, checked) {
+/** The docs site page that lists a component's tests. */
+export const testsPage = (dir) =>
+  `${SITE}/components/${dir.replace(/^nys-/, "")}/accessibility-tests/`;
+
+function testLine({
+  dir,
+  test,
+  tool,
+  checked,
+  section,
+  trigger,
+  hasPage,
+  repoUrl,
+}) {
   const key = checkKey(dir, test.id, tool);
   const box = checked.has(key) ? "[x]" : "[ ]";
-  const refs = [
-    test.wcag?.length ? `WCAG ${test.wcag.join(", ")}` : null,
-    test.level === "best-practice" ? "best practice" : test.level,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return `- ${box} **${escapeText(test.title)}.** ${escapeText(test.action)} **Pass if:** ${escapeText(test.expected)} _(${refs})_ <!-- k:${key} -->`;
+  const end = ` <!-- k:${key} -->`;
+  if (test.spot) {
+    const what =
+      trigger.type === "dependency"
+        ? `the parts that \`${trigger.sources.join("`, `")}\` renders`
+        : `anything the ${trigger.sources.join(", ") || "shared"} change could affect`;
+    const kind = section.id === "checklist" ? "rows" : "tests";
+    const name = section.title.toLowerCase();
+    const where =
+      hasPage && test.count
+        ? `the ${test.count} ${name} ${kind} on [its test page](${testsPage(dir)})`
+        : `the universal ${name} ${kind} in [\`${UNIVERSAL_FILE}\`](${repoUrl}/blob/develop/${UNIVERSAL_FILE})`;
+    return `- ${box} **Spot check.** From ${where}, run the ones that cover ${what}.${end}`;
+  }
+  if (test.row) {
+    const sc = test.sc ? ` _(WCAG ${test.sc})_` : "";
+    return `- ${box} ${inlineMarkdown(test.text)}${sc}${end}`;
+  }
+  const id =
+    test.universal || !hasPage
+      ? `\`${test.id}\``
+      : `[\`${test.id}\`](${testsPage(dir)}#${dir.replace(/^nys-/, "")}-${test.id})`;
+  const failed =
+    test.status === "fail" ? " _(failed in the last test run)_" : "";
+  // The key stays on the checkbox line, so parseChecks() finds it.
+  return [
+    `- ${box} ${id} ${inlineMarkdown(test.scenario)}${failed}${end}`,
+    ...test.requirements.map((req) => `  - ${inlineMarkdown(req)}`),
+  ].join("\n");
 }
 
 function triggerSentence(trigger) {
   switch (trigger.type) {
     case "new":
-      return "New in this PR: run the whole checklist.";
+      return "New in this PR: run every test.";
     case "changed":
-      return "Changed in this PR: run the whole checklist.";
+      return "Changed in this PR: run every test.";
     case "all":
-      return "Every component was requested: run the whole checklist.";
+      return "Every component was requested: run every test.";
     case "dependency":
-      return `Uses \`${trigger.sources.join("`, `")}\`, which changed. This is a spot check: run only the tests below, each with one tool.`;
+      return `Uses \`${trigger.sources.join("`, `")}\`, which changed. This is a spot check: one box per kind of testing, each with one tool.`;
     case "shared":
-      return `Uses shared code that changed (${trigger.sources.join(", ") || "shared package"}). This is a spot check: run only the tests below, each with one tool.`;
+      return `Uses shared code that changed (${trigger.sources.join(", ") || "shared package"}). This is a spot check: one box per kind of testing, each with one tool.`;
     default:
       return "";
   }
-}
-
-/** Plain-language notes for why this component is in the issue. */
-function componentNotes(checklist, trigger) {
-  const notes = [];
-  if (trigger.type === "dependency") {
-    for (const source of trigger.sources) {
-      const note = checklist?.onDependencyChange?.[source];
-      if (note) notes.push(note);
-    }
-  }
-  if (trigger.type === "shared") {
-    for (const source of trigger.sources) {
-      const note = checklist?.onSharedChange?.[source];
-      if (note) notes.push(`**${source}:** ${note}`);
-    }
-  }
-  return notes;
 }
 
 /** Markdown for one component, and the number of boxes in it. */
@@ -392,7 +328,9 @@ export function renderComponent({
     full,
   });
   const lines = [];
-  const title = checklist?.title ?? component.title ?? dir;
+  const title =
+    component.title ??
+    dir.replace(/^nys-/, "").replace(/^./, (c) => c.toUpperCase());
   lines.push(`## ${escapeText(title)} · \`${dir}\``, "");
   lines.push(`**Why it's here:** ${triggerSentence(trigger)}`, "");
 
@@ -401,34 +339,16 @@ export function renderComponent({
     links.push(
       `[Story pages](${previewUrl}/${component.firstPath}/) (${component.stories ?? "?"})`,
     );
-  if (checklist?.docs)
-    links.push(`[Checklist on the docs site](${checklist.docs})`);
+  if (checklist) links.push(`[Test page on the docs site](${testsPage(dir)})`);
   if (links.length) lines.push(links.join(" · "), "");
 
   if (!checklist) {
     lines.push(
       "> [!NOTE]",
-      "> This component has no checklist of its own yet, so only the universal checklist is listed. While you test, also try every story the way a user would and file anything that seems wrong.",
+      `> This component has no test file of its own yet (\`packages/${dir}/src/${dir}.a11y.json5\`), so only the universal tests are listed. While you test, also try every story the way a user would and file anything that seems wrong.`,
       "",
     );
   }
-  const notes = componentNotes(checklist, trigger);
-  if (notes.length) {
-    lines.push(
-      "> [!IMPORTANT]",
-      "> **What to look at for this change**",
-      ...notes.map((note) => `> - ${note}`),
-      "",
-    );
-  } else if (trigger.type === "shared" && checklist) {
-    lines.push(
-      `> [!NOTE]`,
-      `> This checklist has no \`onSharedChange\` note for ${trigger.sources.join(", ")}. Run the tests below, and ask the PR author what to focus on.`,
-      "",
-    );
-  }
-  if (checklist?.opening)
-    lines.push(`**Before you start:** ${escapeText(checklist.opening)}`, "");
 
   let boxes = 0;
   for (const section of sections) {
@@ -437,9 +357,20 @@ export function renderComponent({
       lines.push(
         `### ${escapeText(section.title)} — ${escapeText(tool.name)}`,
         "",
-        `_Setup:_ ${escapeText(section.setup)} [How to use ${escapeText(tool.name.replace(/ \(.*\)$/, ""))}](${repoUrl}/blob/develop/${HOW_TO}#${tool.guide})`,
+        `_Setup:_ ${escapeText(section.setup)} [How to use ${escapeText(tool.name.replace(/ \(.*\)$/, ""))}](${repoUrl}/blob/develop/${HOW_TO_DOC}#${tool.guide})`,
         "",
-        ...run.tests.map((test) => testLine(dir, test, run.tool, checked)),
+        ...run.tests.map((test) =>
+          testLine({
+            dir,
+            test,
+            tool: run.tool,
+            checked,
+            section,
+            trigger,
+            hasPage: Boolean(checklist),
+            repoUrl,
+          }),
+        ),
         "",
       );
       boxes += run.tests.length;
@@ -504,7 +435,7 @@ export function renderIssue({
     "",
     "### How to work through this issue",
     "",
-    `1. Read [the testing plan](${repoUrl}/blob/develop/${PLAN}) and [how to test with each tool](${repoUrl}/blob/develop/${HOW_TO}) if this is your first time.`,
+    `1. Read [the testing plan](${repoUrl}/blob/develop/${PLAN_DOC}) and [how to test with each tool](${repoUrl}/blob/develop/${HOW_TO_DOC}) if this is your first time.`,
     "2. Work one component at a time. Within a component, finish one tool before you switch to the next.",
     `3. Check a box when the test passes. When a test fails, leave it unchecked, file one [Accessibility Bug](${repoUrl}/issues/new?template=bug-a11y.md) per problem with a severity label (Urgent, High, Low or Backlog), and link the bug in a comment here.`,
     "4. When every box is checked or has a bug filed, post a one-line summary and close this issue. Only open **Urgent** bugs block the release.",
@@ -681,18 +612,6 @@ export async function syncTestingIssue({
 async function main() {
   const args = process.argv.slice(2);
   const checklists = loadChecklists();
-
-  if (args.includes("--check")) {
-    const errors = validateAll(checklists);
-    if (errors.length) {
-      console.error(errors.map((error) => `✗ ${error}`).join("\n"));
-      process.exit(1);
-    }
-    console.error(
-      `✓ ${checklists.components.size + 1} checklist(s) and the battery are valid.`,
-    );
-    return;
-  }
 
   let manifest;
   const manifestIndex = args.indexOf("--manifest");

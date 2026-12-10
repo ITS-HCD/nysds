@@ -1,4 +1,4 @@
-// Accessibility tests for the badge component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the badge component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 // The MCP documents no interactive mode for nys-badge (no href, click, or
 // focus), so keyboard, mouse, and voice tests are left out.
 {

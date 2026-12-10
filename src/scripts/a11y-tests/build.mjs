@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Combines every component's accessibility test data file into
+// Combines every component's accessibility test file into
 // dist/a11y-tests.json, which ships in @nysds/components as
-// "@nysds/components/a11y-tests.json". The docs site reads it to build each
-// component's accessibility test page.
+// "@nysds/components/a11y-tests.json". The docs site (nysds-site) reads it to
+// build each component's accessibility test page and status table.
 //
-// Usage: npm run build:a11y-tests
+// It checks the files first and writes nothing if any are invalid, so a
+// release can't publish broken test data.
+//
+// Usage: npm run build:a11y-tests (also part of build:all)
 //
 // Output shape:
 // {
@@ -24,39 +27,28 @@
 // }
 import fs from "node:fs";
 import path from "node:path";
-import JSON5 from "json5";
 import {
   CATEGORIES,
   CHECKLIST_GROUPS,
   ROOT,
   STATUSES,
-  findA11yTestFiles,
+  exitIfInvalid,
+  readA11yTestFiles,
   validateA11yTests,
 } from "./a11y-tests.mjs";
 
-const errors = validateA11yTests();
-if (errors.length) {
-  console.error(
-    `Accessibility test data has ${errors.length} problem(s):\n  - ${errors.join("\n  - ")}`,
-  );
-  process.exit(1);
-}
+// Read and parse every file once, check it, then reuse the parsed data.
+const entries = readA11yTestFiles();
+exitIfInvalid(validateA11yTests(ROOT, entries));
 
-const { version } = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
-);
+const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+const { version } = readJson(path.join(ROOT, "package.json"));
 
 const components = {};
-for (const { slug, pkg, file } of findA11yTestFiles()) {
-  const { name } = JSON.parse(
-    fs.readFileSync(path.join(ROOT, "packages", pkg, "package.json"), "utf8"),
-  );
-  components[slug] = {
-    slug,
-    tagName: pkg,
-    package: name,
-    ...JSON5.parse(fs.readFileSync(file, "utf8")),
-  };
+for (const { slug, pkg, data } of entries) {
+  // The npm name, such as "@nysds/nys-accordion", comes from the package itself.
+  const { name } = readJson(path.join(ROOT, "packages", pkg, "package.json"));
+  components[slug] = { slug, tagName: pkg, package: name, ...data };
 }
 
 const out = path.join(ROOT, "dist/a11y-tests.json");

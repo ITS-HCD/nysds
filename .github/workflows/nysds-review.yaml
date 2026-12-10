@@ -21,8 +21,8 @@
 #
 # Accessibility testing issue: after the deploy, one GitHub issue per PR lists
 # the manual accessibility tests for every affected component (built by
-# src/scripts/nysds-review/testing-issue.mjs from the *.a11y.json5 checklists;
-# see ACCESSIBILITY-TESTING.md). It is created on the first run, updated on
+# src/scripts/nysds-review/testing-issue.mjs from the *.a11y.json5 test files;
+# see src/a11y/ACCESSIBILITY-TESTING.md). It is created on the first run, updated on
 # every push after that (checked boxes are kept), and linked from the PR
 # comment. New issues are assigned to the usernames in the A11Y_TESTER
 # repository variable (Settings > Secrets and variables > Actions >

@@ -1,4 +1,4 @@
-// Accessibility tests for the alert component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the alert component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 {
   // nys-button: the dismiss button. The MCP documents the close button but not
   // which component renders it; confirm before release scoping relies on it.

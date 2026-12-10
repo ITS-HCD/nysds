@@ -1,108 +1,64 @@
-# Accessibility checklists (`*.a11y.json5`)
+# Accessibility testing
 
-These files hold the manual accessibility tests for NYSDS components. The review app turns them into one testing issue per pull request (see [the testing plan](../../ACCESSIBILITY-TESTING.md)), and the docs site can render the same files as each component's "Accessibility tests" page.
+Everything about how NYSDS components are tested for accessibility lives in this folder, except each component's own tests, which sit next to its code.
 
-They are [JSON5](https://json5.org/): JSON that allows comments, trailing commas and unquoted keys.
+| File | What it covers |
+| --- | --- |
+| [ACCESSIBILITY-TESTING.md](ACCESSIBILITY-TESTING.md) | The testing plan: roles, how a PR becomes a testing issue, batteries, schedule, and bugs |
+| [ACCESSIBILITY-TESTS.md](ACCESSIBILITY-TESTS.md) | The format, rules, and wording for a component's `.a11y.json5` test file |
+| [ACCESSIBILITY-HOW-TO-TEST.md](ACCESSIBILITY-HOW-TO-TEST.md) | How to set up and use each assistive technology tool |
+| [ACCESSIBILITY-RELEASE-SCOPING.md](ACCESSIBILITY-RELEASE-SCOPING.md) | How `npm run a11y:scope` picks the tests for a release |
+| `universal.a11y.json5`, `battery.a11y.json5` | Data for each PR's testing issue, described below |
 
-## Where the files live
+The scripts that read these files are in `src/scripts/a11y-tests/` (check, build, release scoping) and `src/scripts/nysds-review/testing-issue.mjs` (PR testing issues).
+
+## Universal tests and the battery
+
+These two files turn the component test files into one testing issue per pull request. See [the testing plan](ACCESSIBILITY-TESTING.md) for how that works.
 
 | File | What it holds |
 | --- | --- |
-| `src/a11y/battery.a11y.json5` | Every assistive technology (AT) tool a test can name, and whether it's in the **Core** or **Full** battery. |
-| `src/a11y/universal.a11y.json5` | Tests that apply to every component. Every component gets these automatically. |
-| `packages/<component>/src/<component>.a11y.json5` | Tests for one component, for example `packages/nys-modal/src/nys-modal.a11y.json5`. |
+| `universal.a11y.json5` | Tests every component gets in a testing issue, on top of its own. A component without its own test file gets only these. |
+| `battery.a11y.json5` | Every assistive technology (AT) tool, whether it's in the **Core** or **Full** battery, and which tools run each test category. |
 
-A component without its own file is still tested with the universal checklist, and its testing issue says so.
-
-Editing a checklist does not mark the component as changed, so it won't put the component in a PR's testing issue.
+Each component's own tests are in `packages/nys-{name}/src/nys-{name}.a11y.json5`. Their format and rules are in [ACCESSIBILITY-TESTS.md](ACCESSIBILITY-TESTS.md).
 
 Check your changes with `npm run a11y:check`. CI runs the same check.
 
-## A component checklist
+### Universal tests
+
+The same format as a component's test file, with three differences:
+
+- There's no `watch` or `lastTested`.
+- Tests have no `status`, because results are recorded per component.
+- Every test id starts with `u-`, such as `u-kb-01`, so it never clashes with a component's own ids.
+
+Universal tests come first in each section of the testing issue. Rows in `checklist` run with the design checklist.
+
+### Battery
 
 ```json5
 {
-  id: "nys-modal",            // the package folder name
-  title: "Modal",             // shown in the testing issue
-  docs: "https://designsystem.ny.gov/components/modal/accessibility-tests/",  // optional
-
-  // Optional. Shown before the first section, every time.
-  opening: "To open the dialog, activate the launch button...",
-
-  // Optional. Universal test ids that don't apply to this component.
-  skipUniversal: ["u-kb-01"],
-
-  // Optional. What to look at when a shared package changes, in plain words.
-  // Keys: tokens, styles, internals, codegen, stories (the story generator).
-  onSharedChange: {
-    tokens: "Check the dimmed backdrop and the focus ring against the page behind them.",
+  tools: [
+    { id: "nvda-windows-chrome", name: "NVDA (Windows, Chrome)", battery: "core", guide: "nvda" },
+  ],
+  categories: {
+    screenReader: {
+      title: "Desktop screen reader",
+      tools: ["nvda-windows-chrome", "jaws-windows-chrome", "voiceover-mac-safari"],
+      setup: "Start the screen reader before opening the page.",
+    },
   },
-
-  // Optional. What to look at when a component this one uses changes.
-  onDependencyChange: {
-    "nys-button": "The dismiss and action buttons are nys-button. Check that ...",
+  checklist: {
+    title: "Design checklist",
+    tools: ["visual-chrome"],
+    groups: ["low vision", "color perception"],
+    setup: "…",
   },
-
-  sections: [ /* see below */ ],
 }
 ```
 
-## Sections
-
-A section is one way of using the component: keyboard, mouse, desktop screen reader, and so on. When a component section has the same `id` as a universal section, the two are merged into one: the universal tests come first, and the component's `setup` replaces the universal one.
-
-```json5
-{
-  id: "keyboard",                    // reuse a universal id to merge: function, keyboard, mouse,
-                                     // visual, screen-reader-desktop,
-                                     // screen-reader-mobile, zoom
-  title: "Keyboard",
-  tools: ["keyboard-windows-chrome"],   // ids from battery.a11y.json5
-  setup: "Use only Tab, Shift+Tab, Enter, Space and Escape.",  // optional
-  tests: [ /* see below */ ],
-}
-```
-
-Each test runs once with every tool in the section that's in the battery being used. For example, a desktop screen reader section that lists NVDA, JAWS and Mac VoiceOver runs with NVDA and JAWS on a Core battery, and with all three on a Full battery.
-
-## Tests
-
-```json5
-{
-  id: "modal-kb-05",              // unique across all checklists; never reuse or renumber
-  title: "Escape closes the dialog",
-  action: "With focus anywhere in the dialog, press Escape.",
-  expected: "The dialog closes, the dimming goes away, and focus returns to the launch button.",
-  wcag: ["2.1.1", "2.4.3"],       // success criteria; required unless level is best-practice
-  level: "A",                     // A, AA, AAA or best-practice
-  runWhen: ["dependency", "shared:internals"],  // optional, see below
-  tools: ["resize-chrome"],       // optional: a subset of the section's tools
-}
-```
-
-Write `action` and `expected` so that someone who has never seen the component can follow them. `expected` describes what passing looks like.
-
-Test ids are stored in the testing issue to remember which boxes are checked, so changing an id clears that box.
-
-## `runWhen`: which tests run for which change
-
-A component the PR **changed** (or added) always runs **every** test. `runWhen` decides which tests also run when a component is only in the testing issue because of something else:
-
-| Tag | The test also runs when... |
-| --- | --- |
-| `dependency` | any component this one uses changed |
-| `dependency:nys-button` | `nys-button` (which this component uses) changed |
-| `shared` | any shared package changed |
-| `shared:tokens` | design tokens changed |
-| `shared:styles` | the shared stylesheet changed |
-| `shared:internals` | shared internal code changed (focus handling, form plumbing) |
-| `shared:codegen` | the framework wrapper generator changed |
-| `shared:stories` | the story generator changed |
-
-These "only here because of something else" cases are **spot checks**. Each matching test runs once, with the first tool listed for it that's in the battery, not once per tool. So put the tool you'd most want to spot-check with first in `tools`. For screen readers, the universal checklist lists NVDA first because it's free.
-
-Tag a test only if that kind of change could really break it. Every tag adds a box to every testing issue for that kind of change.
-
-## The battery
-
-`battery.a11y.json5` lists each tool with an `id`, a `name`, its `battery` (`core` or `full`), and a `guide`: the heading in `ACCESSIBILITY-HOW-TO-TEST.md` that explains how to use it. The Core battery is used for every PR. The Full battery is used when a PR adds a new component, or when the PR has the `a11y: full battery` label.
+- **`tools`:** `battery` is `core` (every PR) or `full` (new components, or PRs labelled `a11y: full battery`). `guide` is the heading in [ACCESSIBILITY-HOW-TO-TEST.md](ACCESSIBILITY-HOW-TO-TEST.md) that explains how to use the tool.
+- **`categories`:** maps each test category to its tools. Each test runs once with each of those tools that's in the battery. A category left out, such as `voice`, never appears in a testing issue.
+- **Order matters.** A spot check uses each category's first tool in the battery, so list the free tool first: NVDA before JAWS.
+- **`checklist`:** the design checklist groups that run as visual checks, and the tool that runs them.
