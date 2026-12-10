@@ -717,6 +717,14 @@ export class NysUnavHeader extends NysElement {
   /** Builds the Smartling redirect URL for `languageCode`, preserving path/query/hash. */
   private _smartlingUrl(languageCode: string): string {
     const bareHost = this._stripLanguagePrefix(window.location.hostname);
+
+    // Smartling uses a different subdomain for these two chinese variants, so the language code has to be rewritten before building the URL.
+    if (languageCode.toLowerCase() === "zh-cn") {
+      languageCode = "zh";
+    } else if (languageCode.toLowerCase() === "zh-hk") {
+      languageCode = "zh-traditional";
+    }
+
     const host =
       languageCode.toLowerCase() === "en"
         ? bareHost
