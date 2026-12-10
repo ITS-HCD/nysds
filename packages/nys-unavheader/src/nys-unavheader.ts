@@ -1,6 +1,7 @@
 import { html, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { NysElement } from "@nysds/internals";
 
 // These elements are rendered inside this component's shadow DOM, so they must
@@ -333,6 +334,9 @@ export class NysUnavHeader extends NysElement {
 
   /** Whether search input is focused. */
   @state() private _isSearchFocused = false;
+
+  /** Active translation disclaimer HTML string (null when English or dismissed). */
+  @state() private _translateDisclaimer: string | null = null;
 
   /** Hides the translation dropdown. */
   @property({ type: Boolean }) hideTranslate = false;
@@ -832,7 +836,7 @@ export class NysUnavHeader extends NysElement {
       (lang) => lang.code.toLowerCase() === languageCode.toLowerCase(),
     );
 
-    // Remove any existing translate disclaimer to prevent piling up
+    // Remove any legacy light-DOM translate disclaimer to prevent duplication
     const existingDisclaimer = document.body.querySelector(
       "nys-alert[data-translate-disclaimer=true]",
     );
@@ -842,18 +846,9 @@ export class NysUnavHeader extends NysElement {
 
     // Show disclaimer only for non-English languages
     if (languageCode !== "en" && matchingLanguage?.disclaimer) {
-      const translateDisclaimer = document.createElement("nys-alert");
-      translateDisclaimer.setAttribute("notranslate", "true");
-      translateDisclaimer.setAttribute("dismissible", "true");
-      translateDisclaimer.setAttribute("data-translate-disclaimer", "true");
-      translateDisclaimer.style.setProperty(
-        "--nys-alert-border-color",
-        "transparent",
-      );
-      translateDisclaimer.style.setProperty("--_nys-alert-border-radius", "0");
-      translateDisclaimer.innerHTML = matchingLanguage.disclaimer;
-
-      this.after(translateDisclaimer);
+      this._translateDisclaimer = matchingLanguage.disclaimer;
+    } else {
+      this._translateDisclaimer = null;
     }
   }
 
@@ -1201,6 +1196,26 @@ export class NysUnavHeader extends NysElement {
     );
   }
 
+  private _renderTranslateDisclaimer() {
+    if (!this._translateDisclaimer) return nothing;
+
+    return html`
+      <div class="nys-unavheader__disclaimer wrapper">
+        <nys-alert
+          class="content"
+          notranslate
+          dismissible
+          data-translate-disclaimer="true"
+          @nys-close=${() => {
+            this._translateDisclaimer = null;
+          }}
+        >
+          ${unsafeHTML(this._translateDisclaimer)}
+        </nys-alert>
+      </div>
+    `;
+  }
+
   render() {
     // The statewide header sits above an agency's own `nys-globalheader`, so a page
     // normally carries two banner landmarks. Naming this one keeps landmark
@@ -1472,7 +1487,7 @@ export class NysUnavHeader extends NysElement {
             >
           </div>
         </div>
-        ${this._renderAlerts()}
+        ${this._renderAlerts()} ${this._renderTranslateDisclaimer()}
       </header>
     `;
   }
