@@ -770,6 +770,7 @@ export class NysUnavHeader extends NysElement {
       if (typeof (window as any).Localize !== "undefined") {
         (window as any).Localize.initialize({
           key: this.translateKey,
+          cdnBase: "cdn.localizeapi.com/api/lib/",
           rememberLanguage: true,
           autoApprove: true,
           enableLanguageDirections: true,
@@ -796,7 +797,7 @@ export class NysUnavHeader extends NysElement {
       if (!script) {
         script = document.createElement("script");
         script.id = "nys-localize-api";
-        script.src = "https://global.localizecdn.com/localize.js";
+        script.src = "https://cdn.localizeapi.com/localize.js";
         document.head.appendChild(script);
       }
       script.addEventListener("load", setup);
