@@ -194,6 +194,11 @@
               "title": "Heading level",
               "code": "<h2>Fishing licenses</h2>\n<nys-accordion headingLevel=\"h3\">\n<nys-accordionitem heading=\"Who needs a license?\">\n<p>Anyone 16 or older fishing in New York State freshwater.</p>\n</nys-accordionitem>\n<nys-accordionitem heading=\"How long is a license valid?\">\n<p>Annual licenses are valid for 365 days from the date of purchase.</p>\n</nys-accordionitem>\n</nys-accordion>",
               "lang": "html"
+            },
+            {
+              "title": "Testing",
+              "code": "<nys-accordion singleselect=\"\" id=\"nys-accordion-1794982429589-2\" headinglevel=\"h3\">\n<nys-accordionitem heading=\"FAQ 1\" id=\"nys-accordionitem-1794982429588-0\">Answer 1</nys-accordionitem>\n<nys-accordionitem heading=\"FAQ 2\" id=\"nys-accordionitem-1794982429589-1\" expanded=\"\">Answer 2</nys-accordionitem>\n</nys-accordion>",
+              "lang": "html"
             }
           ],
           "usage": [
@@ -316,19 +321,6 @@
               "kind": "method",
               "name": "_handleExpand",
               "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_handleKeydown",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
             },
             {
               "kind": "field",
@@ -1415,13 +1407,13 @@
               "title": "Basic",
               "code": "<footer>\n<nys-backtotop></nys-backtotop>\n<!-- Other footer content -->\n</footer>",
               "lang": "html",
-              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible></nys-backtotop>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
+              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible></nys-backtotop>\n<nys-globalfooter agencyName=\"Office of Information Technology Services\"></nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
             },
             {
               "title": "Left",
               "code": "<footer>\n<nys-backtotop position=\"left\"></nys-backtotop>\n<!-- Other footer content -->\n</footer>",
               "lang": "html",
-              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\nnys-button {\nposition: fixed;\nbottom: 1rem;\nright: 1rem;\n--_nys-button-border-radius: var(--nys-radius-round);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible position=\"left\"></nys-backtotop>\n<nys-button prefixIcon=\"sms\" variant=\"outline\" label=\"Chat with us\" size=\"sm\"></nys-button>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
+              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\nnys-button {\nposition: fixed;\nbottom: 1rem;\nright: 1rem;\n--_nys-button-border-radius: var(--nys-radius-round);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible position=\"left\"></nys-backtotop>\n<nys-button prefixIcon=\"sms\" variant=\"outline\" label=\"Chat with us\" size=\"sm\"></nys-button>\n<nys-globalfooter agencyName=\"Office of Information Technology Services\"></nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
             }
           ],
           "usage": [
@@ -10813,9 +10805,24 @@
             },
             {
               "kind": "method",
-              "name": "_hideBodyScroll",
+              "name": "_showDialog",
               "privacy": "private",
               "description": "Functions\n--------------------------------------------------------------------------"
+            },
+            {
+              "kind": "field",
+              "name": "_handleCancel",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_handleDialogClose",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_hideBodyScroll",
+              "privacy": "private"
             },
             {
               "kind": "method",
@@ -10982,6 +10989,10 @@
               "code": "<nys-modal\nid=\"modal4\"\nheading=\"There is no way to X out of here\"\nsubheading=\"Don't use this prop unless you add in the actions slot so the user does not get stuck in here.\"\nmandatory\n>\n<div slot=\"actions\">\n<nys-button label=\"Get me out\"></nys-button>\n</div>\n</nys-modal>",
               "lang": "html",
               "render": "<div id=\"modal-wrapper4\">\n<nys-button label=\"Open Modal\" onclick=\"document.querySelector('.modal4').open = true; document.getElementById('modal-wrapper4').style.padding = '100px 0'\"></nys-button>\n<nys-modal\nclass=\"modal4\"\nid=\"modal4\"\nheading=\"There is no way to X out of here\"\nsubheading=\"Don't use this prop unless you add in the actions slot so the user does not get stuck in here.\"\nmandatory\n>\n<div slot=\"actions\">\n<nys-button label=\"Get me out\" onclick=\"alert('Ok, ok. You can go now.'); document.querySelector('.modal4').open = false; document.getElementById('modal-wrapper4').style.padding = '0'\"></nys-button>\n</div>\n</nys-modal>\n</div>"
+            },
+            {
+              "title": "Testing",
+              "code": "<nys-modal heading=\"About the beta\" open>\n<p><a href=\"#inside\">Link inside the dialog</a></p>\n</nys-modal>\n<a href=\"#behind\">Link behind the overlay</a>"
             }
           ],
           "usage": [
@@ -11242,7 +11253,7 @@
               "kind": "field",
               "name": "_rebuild",
               "privacy": "private",
-              "description": "*\nCollects the headings, assigns ids where missing, and updates state if changed.\nRebuilds the content in this function."
+              "description": "*\nThis function rebuilds the nav contents to account for site changes.\nEssentially this function collects the headings, assigns ids where missing, and updates state if changed."
             },
             {
               "kind": "method",
@@ -11401,7 +11412,7 @@
             },
             {
               "title": "Exclude a heading",
-              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2 data-nys-onthispage-ignore>Ignored Heading</h2>\n<p>This heading does not appear in the list.</p>\n</main>\n</div>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2 data-nys-onthispage-ignore>Ignored Heading</h2>\n<p>This heading does not appear in the list.</p>\n\n<div data-nys-onthispage-ignore>\n<h2>You should not see this heading</h2>\n<h2>Or this one</h2>\n<h2>And this</h2>\n</div>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
@@ -11421,7 +11432,7 @@
             },
             {
               "title": "Page layout",
-              "code": "<nys-unavheader></nys-unavheader>\n\n<nys-globalheader appName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Item 1</a></li>\n<li><a href=\"#\">Item 2</a></li>\n<li><a href=\"#\">Item 3</a></li>\n<li><a href=\"#\">Item 4</a></li>\n<li><a href=\"#\">Item 5</a></li>\n</ul>\n</nys-globalheader>\n\n<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Welcome to the Empire State of Mind</h1>\n<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope. Here, we say: grab a bagel, check the Erie Canal, and see what the Adirondacks are up to today.</p>\n\n<h2>Apple picking season</h2>\n<p style=\"min-height: 60vh;\">Orchards from the Hudson Valley to the Finger Lakes are open. Bring a basket, a sweater, and a strong opinion about cider donuts. Honeycrisp is the correct answer, but we will hear other opinions.</p>\n\n<h2>Pizza by the slice</h2>\n<p style=\"min-height: 60vh;\">Fold it. Do not eat it with a fork. A proper slice is hot, floppy, and cheaper than your parking meter. Every borough believes theirs is the best, and every borough is slightly right.</p>\n\n<h2>Road trip to Niagara Falls</h2>\n<p style=\"min-height: 60vh;\">Pack snacks and head west on the Thruway. Rest stops are plentiful, the falls are loud, and the mist is free. Bring a poncho if you plan to get close.</p>\n\n<h2>Snow day survival guide</h2>\n<p style=\"min-height: 60vh;\">Upstate gets a lot of snow, and Upstate is not impressed. Shovel early, check on your neighbors, and keep the hot chocolate within reach.</p>\n</main>\n\n<aside class=\"nys-desktop:nys-grid-col-3 nys-order-first nys-desktop:nys-order-last\" style=\"margin-top: var(--nys-space-600)\">\n<nys-onthispage offset=\"24\"></nys-onthispage>\n</aside>\n</div>\n</div>\n\n<nys-globalfooter agencyName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Privacy Policy</a></li>\n<li><a href=\"#\">Terms of Use</a></li>\n</ul>\n</nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>",
+              "code": "<nys-unavheader></nys-unavheader>\n\n<nys-globalheader appName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Item 1</a></li>\n<li><a href=\"#\">Item 2</a></li>\n<li><a href=\"#\">Item 3</a></li>\n<li><a href=\"#\">Item 4</a></li>\n<li><a href=\"#\">Item 5</a></li>\n</ul>\n</nys-globalheader>\n\n<div class=\"nys-grid-container\">\n<h1 class=\"nys-grid-row\">Welcome to the Empire State of Mind</h1>\n\n<div class=\"nys-grid-row nys-grid-gap\">\n<aside class=\"nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last\">\n<nys-onthispage offset=\"24\"></nys-onthispage>\n</aside>\n\n<main class=\"nys-desktop:nys-grid-col-fill\">\n<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope. Here, we say: grab a bagel, check the Erie Canal, and see what the Adirondacks are up to today.</p>\n\n<h2>Apple picking season</h2>\n<p style=\"min-height: 60vh;\">Orchards from the Hudson Valley to the Finger Lakes are open. Bring a basket, a sweater, and a strong opinion about cider donuts. Honeycrisp is the correct answer, but we will hear other opinions.</p>\n\n<h2>Pizza by the slice</h2>\n<p style=\"min-height: 60vh;\">Fold it. Do not eat it with a fork. A proper slice is hot, floppy, and cheaper than your parking meter. Every borough believes theirs is the best, and every borough is slightly right.</p>\n\n<h2>Road trip to Niagara Falls</h2>\n<p style=\"min-height: 60vh;\">Pack snacks and head west on the Thruway. Rest stops are plentiful, the falls are loud, and the mist is free. Bring a poncho if you plan to get close.</p>\n\n<h2>Snow day survival guide</h2>\n<p style=\"min-height: 60vh;\">Upstate gets a lot of snow, and Upstate is not impressed. Shovel early, check on your neighbors, and keep the hot chocolate within reach.</p>\n</main>\n</div>\n</div>\n\n<nys-globalfooter agencyName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Privacy Policy</a></li>\n<li><a href=\"#\">Terms of Use</a></li>\n</ul>\n</nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>",
               "lang": "html"
             },
             {
@@ -11443,7 +11454,8 @@
             "Don't use on pages with minimal content or a small number of sections, where scrolling isn't an issue.",
             "Don't use to link to other pages. Use `<nys-verticalnav>` instead.",
             "Don't use for heading levels lower than H3, such as H4, H5, or H6.",
-            "Don't shorten, rephrase, or summarize a heading for its link."
+            "Don't shorten, rephrase, or summarize a heading for its link.",
+            "Place it before `<main>` in the source so reading and tab order match its position above the content on mobile and tablet."
           ]
         }
       ],
@@ -16786,6 +16798,16 @@
             },
             {
               "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"\"",
+              "description": "Hint for browser autofill, passed to the native input. Use a WCAG 1.3.5\ntoken such as `name`, `email`, `tel`, `street-address`, `current-password`.",
+              "attribute": "autocomplete"
+            },
+            {
+              "kind": "field",
               "name": "showError",
               "type": {
                 "text": "boolean"
@@ -17220,6 +17242,15 @@
               "fieldName": "inverted"
             },
             {
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"\"",
+              "description": "Hint for browser autofill, passed to the native input. Use a WCAG 1.3.5\ntoken such as `name`, `email`, `tel`, `street-address`, `current-password`.",
+              "fieldName": "autocomplete"
+            },
+            {
               "name": "showError",
               "type": {
                 "text": "boolean"
@@ -17320,6 +17351,11 @@
               "title": "Suffix Button (RTL)",
               "code": "<div dir=\"rtl\">\n<nys-textinput id=\"search-demo\" type=\"search\" placeholder=\"Search\">\n<nys-button\nslot=\"endButton\"\nariaLabel=\"Search\"\nprefixIcon=\"search\"\nonclick=\"alert('searching for: ' + document.getElementById('search-demo').value)\"\n></nys-button>\n</nys-textinput>\n</div>",
               "lang": "html"
+            },
+            {
+              "title": "Autocomplete",
+              "code": "<nys-textinput label=\"Full Name\" name=\"name\" autocomplete=\"name\"></nys-textinput>\n<nys-textinput label=\"Email Address\" type=\"email\" name=\"email\" autocomplete=\"email\"></nys-textinput>",
+              "lang": "html"
             }
           ],
           "usage": [
@@ -17330,7 +17366,8 @@
             "Don't use for long or multi-line responses. Use `<nys-textarea>` instead.",
             "Don't use when input can be chosen from predefined options. Use `<nys-select>`, `<nys-radiobutton>`, or `<nys-checkbox>` instead.",
             "Don't overwhelm users with too many fields. Group related inputs.",
-            "Don't use placeholders as labels."
+            "Don't use placeholders as labels.",
+            "Set `autocomplete` on fields that collect information about the user (name, email, phone)."
           ],
           "formControl": {
             "kind": "value",
@@ -18532,6 +18569,16 @@
             },
             {
               "kind": "field",
+              "name": "_translateDisclaimer",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "Active translation disclaimer HTML string (null when English or dismissed)."
+            },
+            {
+              "kind": "field",
               "name": "hideTranslate",
               "type": {
                 "text": "boolean"
@@ -19011,6 +19058,11 @@
               },
               "privacy": "private",
               "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "_renderTranslateDisclaimer",
+              "privacy": "private"
             }
           ],
           "events": [
@@ -19868,15 +19920,6 @@
               "kind": "method",
               "name": "_renderPlayIcon",
               "privacy": "private"
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "Event"
-              },
-              "description": "Fired when the user clicks the thumbnail to load the player.",
-              "name": "nys-video-play"
             }
           ],
           "attributes": [

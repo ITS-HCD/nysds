@@ -28,7 +28,7 @@ Your assistant starts the server once per session. After a new NYSDS release, re
 The server ships under the same version number as `@nysds/components`. If your project pins an older version of the components, pin the server to the same version so its answers match the components you use:
 
 ```json
-"args": ["-y", "@nysds/mcp-server@1.24.1"]
+"args": ["-y", "@nysds/mcp-server@1.24.2"]
 ```
 
 ### Optional: Local Installation

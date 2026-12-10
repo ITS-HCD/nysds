@@ -287,9 +287,28 @@ a#nys-unavheader__logolink {
 .nys-unavheader__trustpanel.wrapper > .content,
 .nys-unavheader__main.wrapper > .content,
 .nys-unavheader__trustbar > .content,
-.nys-unavheader__searchdropdown.wrapper > .content {
+.nys-unavheader__searchdropdown.wrapper > .content,
+.nys-unavheader__disclaimer.wrapper > .content {
   max-width: var(--_nys-unavheader-max-width--content);
   margin: 0 auto;
+}
+
+.nys-unavheader__disclaimer.wrapper {
+  background-color: var(--_nys-unavheader-background-color--section-raised);
+
+  nys-alert {
+    --_nys-alert-background-color: var(
+      --_nys-unavheader-background-color--section-raised
+    );
+    --_nys-alert-border-radius: 0;
+    --_nys-alert-border-width: 0;
+    --_nys-alert-border-color: transparent;
+    --_nys-alert-padding: var(--nys-space-250, 20px) 0;
+
+    display: block;
+    max-width: var(--_nys-unavheader-max-width--content);
+    margin: 0 auto;
+  }
 }
 
 .nys-unavheader__search {
