@@ -176,7 +176,7 @@ describe("nys-onthispage", () => {
     expect(el.shadowRoot!.querySelector("nav")).to.not.exist;
   });
 
-  it("skips headings marked data-nys-onthispage-ignore", async () => {
+  it("skips headings & sections marked data-nys-onthispage-ignore", async () => {
     const wrapper = await fixture(html`
       <div>
         <nys-onthispage></nys-onthispage>
@@ -184,6 +184,12 @@ describe("nys-onthispage", () => {
           <h2>Eligibility</h2>
           <h2>How to apply</h2>
           <h2 data-nys-onthispage-ignore>Related links</h2>
+          <div data-nys-onthispage-ignore>
+            <h2 data-nys-onthispage-ignore>You</h2>
+            <h2 data-nys-onthispage-ignore>Can't</h2>
+            <h2 data-nys-onthispage-ignore>See</h2>
+            <h2 data-nys-onthispage-ignore>Me</h2>
+          </div>
         </main>
       </div>
     `);

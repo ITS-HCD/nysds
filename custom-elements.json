@@ -194,6 +194,11 @@
               "title": "Heading level",
               "code": "<h2>Fishing licenses</h2>\n<nys-accordion headingLevel=\"h3\">\n<nys-accordionitem heading=\"Who needs a license?\">\n<p>Anyone 16 or older fishing in New York State freshwater.</p>\n</nys-accordionitem>\n<nys-accordionitem heading=\"How long is a license valid?\">\n<p>Annual licenses are valid for 365 days from the date of purchase.</p>\n</nys-accordionitem>\n</nys-accordion>",
               "lang": "html"
+            },
+            {
+              "title": "Testing",
+              "code": "<nys-accordion singleselect=\"\" id=\"nys-accordion-1794982429589-2\" headinglevel=\"h3\">\n<nys-accordionitem heading=\"FAQ 1\" id=\"nys-accordionitem-1794982429588-0\">Answer 1</nys-accordionitem>\n<nys-accordionitem heading=\"FAQ 2\" id=\"nys-accordionitem-1794982429589-1\" expanded=\"\">Answer 2</nys-accordionitem>\n</nys-accordion>",
+              "lang": "html"
             }
           ],
           "usage": [
@@ -316,19 +321,6 @@
               "kind": "method",
               "name": "_handleExpand",
               "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_handleKeydown",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
             },
             {
               "kind": "field",
@@ -1415,13 +1407,13 @@
               "title": "Basic",
               "code": "<footer>\n<nys-backtotop></nys-backtotop>\n<!-- Other footer content -->\n</footer>",
               "lang": "html",
-              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible></nys-backtotop>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
+              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible></nys-backtotop>\n<nys-globalfooter agencyName=\"Office of Information Technology Services\"></nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
             },
             {
               "title": "Left",
               "code": "<footer>\n<nys-backtotop position=\"left\"></nys-backtotop>\n<!-- Other footer content -->\n</footer>",
               "lang": "html",
-              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\nnys-button {\nposition: fixed;\nbottom: 1rem;\nright: 1rem;\n--_nys-button-border-radius: var(--nys-radius-round);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible position=\"left\"></nys-backtotop>\n<nys-button prefixIcon=\"sms\" variant=\"outline\" label=\"Chat with us\" size=\"sm\"></nys-button>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
+              "render": "<style>\ncode {\nwhite-space: nowrap;\npadding: var(--nys-space-1px) var(--nys-space-2px);\nborder-radius: var(--nys-radius-md);\ncolor: var(--nys-color-red-600);\nbackground: var(--nys-color-neutral-10);\nfont-size: var(--nys-font-size-sm);\n}\nnys-button {\nposition: fixed;\nbottom: 1rem;\nright: 1rem;\n--_nys-button-border-radius: var(--nys-radius-round);\n}\n</style>\n<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>\n<nys-globalheader appName=\"Back to Top Example\"></nys-globalheader>\n<main style=\"padding: 0 2rem\">\n<h1>Sample Content on page</h1>\n<p>\nThis is a sample content area used to demonstrate the functionality of\nthe Back to Top button. In an actual application,\n<code>nys-backtotop</code> would not be visible until the user scrolls\ndown the page.\n</p>\n</main>\n<footer>\n<nys-backtotop visible position=\"left\"></nys-backtotop>\n<nys-button prefixIcon=\"sms\" variant=\"outline\" label=\"Chat with us\" size=\"sm\"></nys-button>\n<nys-globalfooter agencyName=\"Office of Information Technology Services\"></nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>\n</footer>"
             }
           ],
           "usage": [
@@ -4393,7 +4385,7 @@
             "Use for binary decisions (agree/disagree), confirmation, or multi-select lists.",
             "Use for selecting multiple options from a list of up to 10 choices.",
             "Use `nys-checkboxgroup` to group checkboxes with a shared label and description.",
-            "Don't use when users need to select only one option. Use a `<nys-radiobutton>` for 1–6 choices or a <nys-select> for 7 or more.",
+            "Don't use when users need to select only one option. Use a `<nys-radiobutton>` for 1–6 choices or a `<nys-select>` for 7 or more.",
             "Don't use when you have more than 10 options to choose from.",
             "Don't change the state of one checkbox based on another being clicked."
           ],
@@ -10813,9 +10805,24 @@
             },
             {
               "kind": "method",
-              "name": "_hideBodyScroll",
+              "name": "_showDialog",
               "privacy": "private",
               "description": "Functions\n--------------------------------------------------------------------------"
+            },
+            {
+              "kind": "field",
+              "name": "_handleCancel",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_handleDialogClose",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_hideBodyScroll",
+              "privacy": "private"
             },
             {
               "kind": "method",
@@ -10982,6 +10989,10 @@
               "code": "<nys-modal\nid=\"modal4\"\nheading=\"There is no way to X out of here\"\nsubheading=\"Don't use this prop unless you add in the actions slot so the user does not get stuck in here.\"\nmandatory\n>\n<div slot=\"actions\">\n<nys-button label=\"Get me out\"></nys-button>\n</div>\n</nys-modal>",
               "lang": "html",
               "render": "<div id=\"modal-wrapper4\">\n<nys-button label=\"Open Modal\" onclick=\"document.querySelector('.modal4').open = true; document.getElementById('modal-wrapper4').style.padding = '100px 0'\"></nys-button>\n<nys-modal\nclass=\"modal4\"\nid=\"modal4\"\nheading=\"There is no way to X out of here\"\nsubheading=\"Don't use this prop unless you add in the actions slot so the user does not get stuck in here.\"\nmandatory\n>\n<div slot=\"actions\">\n<nys-button label=\"Get me out\" onclick=\"alert('Ok, ok. You can go now.'); document.querySelector('.modal4').open = false; document.getElementById('modal-wrapper4').style.padding = '0'\"></nys-button>\n</div>\n</nys-modal>\n</div>"
+            },
+            {
+              "title": "Testing",
+              "code": "<nys-modal heading=\"About the beta\" open>\n<p><a href=\"#inside\">Link inside the dialog</a></p>\n</nys-modal>\n<a href=\"#behind\">Link behind the overlay</a>"
             }
           ],
           "usage": [
@@ -11242,7 +11253,7 @@
               "kind": "field",
               "name": "_rebuild",
               "privacy": "private",
-              "description": "*\nCollects the headings, assigns ids where missing, and updates state if changed.\nRebuilds the content in this function."
+              "description": "*\nThis function rebuilds the nav contents to account for site changes.\nEssentially this function collects the headings, assigns ids where missing, and updates state if changed."
             },
             {
               "kind": "method",
@@ -11381,52 +11392,52 @@
           "examples": [
             {
               "title": "Basic",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage style=\"flex: 0 0 220px;\"></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n<p>Use this guide to find out if you qualify and how to apply.</p>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n<p>Additional eligibility requirements may apply.</p>\n<p>Review the requirements before submitting your application.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n<p>Make sure all information is accurate before submitting.</p>\n<p>Keep a copy of your application for your records.</p>\n\n<h2>Required documents</h2>\n<p>Bring a valid proof of identity, proof of address, and any other supporting documentation.</p>\n<p>Additional documents may be requested during review.</p>\n<p>Ensure your documents are current and legible.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n<p>You may be contacted if additional information is needed.</p>\n<p>You will receive a notification when a decision has been made.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n<p>Use this guide to find out if you qualify and how to apply.</p>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n<p>Additional eligibility requirements may apply.</p>\n<p>Review the requirements before submitting your application.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n<p>Make sure all information is accurate before submitting.</p>\n<p>Keep a copy of your application for your records.</p>\n\n<h2>Required documents</h2>\n<p>Bring a valid proof of identity, proof of address, and any other supporting documentation.</p>\n<p>Additional documents may be requested during review.</p>\n<p>Ensure your documents are current and legible.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n<p>You may be contacted if additional information is needed.</p>\n<p>You will receive a notification when a decision has been made.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Turn off sticky",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage disableSticky offset=\"24\"></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n<p>Use this guide to find out if you qualify and how to apply.</p>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n<p style=\"min-height: 60vh;\">Review the requirements before submitting your application.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n<p style=\"min-height: 60vh;\">Keep a copy of your application for your records.</p>\n\n<h2>Required documents</h2>\n<p>Bring a valid proof of identity, proof of address, and any other supporting documentation.</p>\n<p style=\"min-height: 60vh;\">Ensure your documents are current and legible.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n<p style=\"min-height: 60vh;\">You will receive a notification when a decision has been made.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage disableSticky offset=\"24\"></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n<p>Use this guide to find out if you qualify and how to apply.</p>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n<p style=\"min-height: 60vh;\">Review the requirements before submitting your application.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n<p style=\"min-height: 60vh;\">Keep a copy of your application for your records.</p>\n\n<h2>Required documents</h2>\n<p>Bring a valid proof of identity, proof of address, and any other supporting documentation.</p>\n<p style=\"min-height: 60vh;\">Ensure your documents are current and legible.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n<p style=\"min-height: 60vh;\">You will receive a notification when a decision has been made.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Custom heading",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage\nheading=\"In this guide\"\n></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage\nheading=\"In this guide\"\n></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Track a different heading level",
-              "code": "<nys-onthispage headingTracker=\"h3\" scope=\"#guide\"></nys-onthispage>\n\n<article id=\"guide\">\n<h1>Part 1 (h1 tag)</h1>\n<h2>Part 2 (h2 tag)</h2>\n<h3>Eligibility (h3 tag)</h3>\n<h3>How to apply (h3 tag)</h3>\n</article>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage headingTracker=\"h3\" scope=\"#guide\"></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\" id=\"guide\">\n\n<h1>Part 1 (h1 tag)</h1>\n<h2>Part 2 (h2 tag)</h2>\n<h3>Eligibility (h3 tag)</h3>\n<h3>How to apply (h3 tag)</h3>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Exclude a heading",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2 data-nys-onthispage-ignore>Related links</h2>\n<p>This heading does not appear in the list.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2 data-nys-onthispage-ignore>Ignored Heading</h2>\n<p>This heading does not appear in the list.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Use your own heading ids",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage style=\"flex: 0 0 220px;\"></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2 id=\"eligibility\">Eligibility</h2>\n<p>The link uses your id: #eligibility.</p>\n\n<h2>How to apply</h2>\n<p>No id set, so one is generated: #how-to-apply.</p>\n\n<h2>How to apply</h2>\n<p>Same text, so the generated id gets a suffix: #how-to-apply-2.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Apply for a permit</h1>\n\n<h2 id=\"eligibility\">Eligibility</h2>\n<p>The link uses your id: #eligibility.</p>\n\n<h2>How to apply</h2>\n<p>No id set, so one is generated: #how-to-apply.</p>\n\n<h2>How to apply</h2>\n<p>Same text, so the generated id gets a suffix: #how-to-apply-2.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Update the URL hash",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage\nhashBehavior=\"replace\"\nstyle=\"flex: 0 0 220px;\"\n></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p style=\"min-height: 80vh;\">You must be a New York State resident.</p>\n\n<h2>How to apply</h2>\n<p style=\"min-height: 80vh;\">Complete the online form.</p>\n\n<h2>What happens next</h2>\n<p style=\"min-height: 80vh;\">We review applications within 10 business days.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage\nhashBehavior=\"replace\"\n></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\" id=\"guide\">\n\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p style=\"min-height: 80vh;\">You must be a New York State resident.</p>\n\n<h2>How to apply</h2>\n<p style=\"min-height: 80vh;\">Complete the online form.</p>\n\n<h2>What happens next</h2>\n<p style=\"min-height: 80vh;\">We review applications within 10 business days.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Turn off smooth scrolling",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage\ndisableSmoothScroll\nstyle=\"flex: 0 0 220px;\"\n></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p style=\"min-height: 80vh;\">You must be a New York State resident.</p>\n\n<h2>How to apply</h2>\n<p style=\"min-height: 80vh;\">Complete the online form.</p>\n\n<h2>What happens next</h2>\n<p style=\"min-height: 80vh;\">We review applications within 10 business days.</p>\n</main>\n</div>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage\ndisableSmoothScroll\n></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p style=\"min-height: 80vh;\">You must be a New York State resident.</p>\n\n<h2>How to apply</h2>\n<p style=\"min-height: 80vh;\">Complete the online form.</p>\n\n<h2>What happens next</h2>\n<p style=\"min-height: 80vh;\">We review applications within 10 business days.</p>\n</main>\n</div>\n</div>",
               "lang": "html"
             },
             {
               "title": "Page layout",
-              "code": "<nys-unavheader></nys-unavheader>\n\n<nys-globalheader appName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Item 1</a></li>\n<li><a href=\"#\">Item 2</a></li>\n<li><a href=\"#\">Item 3</a></li>\n<li><a href=\"#\">Item 4</a></li>\n<li><a href=\"#\">Item 5</a></li>\n</ul>\n</nys-globalheader>\n\n<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<main class=\"nys-desktop:nys-grid-col-9\">\n<h1>Welcome to the Empire State of Mind</h1>\n<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope. Here, we say: grab a bagel, check the Erie Canal, and see what the Adirondacks are up to today.</p>\n\n<h2>Apple picking season</h2>\n<p style=\"min-height: 60vh;\">Orchards from the Hudson Valley to the Finger Lakes are open. Bring a basket, a sweater, and a strong opinion about cider donuts. Honeycrisp is the correct answer, but we will hear other opinions.</p>\n\n<h2>Pizza by the slice</h2>\n<p style=\"min-height: 60vh;\">Fold it. Do not eat it with a fork. A proper slice is hot, floppy, and cheaper than your parking meter. Every borough believes theirs is the best, and every borough is slightly right.</p>\n\n<h2>Road trip to Niagara Falls</h2>\n<p style=\"min-height: 60vh;\">Pack snacks and head west on the Thruway. Rest stops are plentiful, the falls are loud, and the mist is free. Bring a poncho if you plan to get close.</p>\n\n<h2>Snow day survival guide</h2>\n<p style=\"min-height: 60vh;\">Upstate gets a lot of snow, and Upstate is not impressed. Shovel early, check on your neighbors, and keep the hot chocolate within reach.</p>\n</main>\n\n<aside class=\"nys-desktop:nys-grid-col-3 nys-order-first nys-desktop:nys-order-last\" style=\"margin-top: var(--nys-space-600)\">\n<nys-onthispage offset=\"24\"></nys-onthispage>\n</aside>\n</div>\n</div>\n\n<nys-globalfooter agencyName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Privacy Policy</a></li>\n<li><a href=\"#\">Terms of Use</a></li>\n</ul>\n</nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>",
+              "code": "<nys-unavheader></nys-unavheader>\n\n<nys-globalheader appName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Item 1</a></li>\n<li><a href=\"#\">Item 2</a></li>\n<li><a href=\"#\">Item 3</a></li>\n<li><a href=\"#\">Item 4</a></li>\n<li><a href=\"#\">Item 5</a></li>\n</ul>\n</nys-globalheader>\n\n<div class=\"nys-grid-container\">\n<h1>Welcome to the Empire State of Mind</h1>\n\n<div class=\"nys-grid-row nys-grid-gap\">\n<aside class=\"nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last\">\n<nys-onthispage offset=\"24\"></nys-onthispage>\n</aside>\n\n<main class=\"nys-desktop:nys-grid-col-fill\">\n<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope. Here, we say: grab a bagel, check the Erie Canal, and see what the Adirondacks are up to today.</p>\n\n<h2>Apple picking season</h2>\n<p style=\"min-height: 60vh;\">Orchards from the Hudson Valley to the Finger Lakes are open. Bring a basket, a sweater, and a strong opinion about cider donuts. Honeycrisp is the correct answer, but we will hear other opinions.</p>\n\n<h2>Pizza by the slice</h2>\n<p style=\"min-height: 60vh;\">Fold it. Do not eat it with a fork. A proper slice is hot, floppy, and cheaper than your parking meter. Every borough believes theirs is the best, and every borough is slightly right.</p>\n\n<h2>Road trip to Niagara Falls</h2>\n<p style=\"min-height: 60vh;\">Pack snacks and head west on the Thruway. Rest stops are plentiful, the falls are loud, and the mist is free. Bring a poncho if you plan to get close.</p>\n\n<h2>Snow day survival guide</h2>\n<p style=\"min-height: 60vh;\">Upstate gets a lot of snow, and Upstate is not impressed. Shovel early, check on your neighbors, and keep the hot chocolate within reach.</p>\n</main>\n</div>\n</div>\n\n<nys-globalfooter agencyName=\"NYS Design System\" homepageLink=\"/\">\n<ul>\n<li><a href=\"#\">Privacy Policy</a></li>\n<li><a href=\"#\">Terms of Use</a></li>\n</ul>\n</nys-globalfooter>\n<nys-unavfooter></nys-unavfooter>",
               "lang": "html"
             },
             {
               "title": "Listen for link activation",
-              "code": "<div style=\"display: flex; gap: 2rem; align-items: flex-start;\">\n<nys-onthispage id=\"toc\" style=\"flex: 0 0 220px;\"></nys-onthispage>\n\n<main style=\"flex: 1; min-width: 0;\">\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n</main>\n</div>\n\n<script>\ndocument.querySelector(\"#toc\").addEventListener(\"nys-click\", (e) => {\nconst { id, label, index } = e.detail;\nconsole.log(`Clicked \"${label}\" (#${id}, position ${index})`);\n});\n</script>",
+              "code": "<div class=\"nys-grid-container\">\n<div class=\"nys-grid-row nys-grid-gap\">\n<div class=\"nys-desktop:nys-grid-col-3\">\n<nys-onthispage id=\"toc\" style=\"flex: 0 0 220px;\"></nys-onthispage>\n</div>\n<main class=\"nys-desktop:nys-grid-col-9\">\n\n<h1>Apply for a permit</h1>\n\n<h2>Eligibility</h2>\n<p>You must be a New York State resident aged 18 or older.</p>\n\n<h2>How to apply</h2>\n<p>Complete the online form and upload your supporting documents.</p>\n\n<h2>What happens next</h2>\n<p>We review applications within 10 business days.</p>\n</main>\n</div>\n</div>\n\n<script>\ndocument.querySelector(\"#toc\").addEventListener(\"nys-click\", (e) => {\nconst { id, label, index } = e.detail;\nconsole.log(`Clicked \"${label}\" (#${id}, position ${index})`);\n});\n</script>",
               "lang": "html"
             }
           ],
@@ -11443,7 +11454,8 @@
             "Don't use on pages with minimal content or a small number of sections, where scrolling isn't an issue.",
             "Don't use to link to other pages. Use `<nys-verticalnav>` instead.",
             "Don't use for heading levels lower than H3, such as H4, H5, or H6.",
-            "Don't shorten, rephrase, or summarize a heading for its link."
+            "Don't shorten, rephrase, or summarize a heading for its link.",
+            "Place it before `<main>` in the source so reading and tab order match its position above the content on mobile and tablet."
           ]
         }
       ],
@@ -13444,6 +13456,16 @@
               "lang": "html"
             }
           ],
+          "usage": [
+            "Use when a user needs to select only one option from a list of 7 or fewer choices.",
+            "Always wrap a group of `<nys-radiobutton>` with a `<nys-radiogroup>`.",
+            "Group radio buttons vertically for easier scanning, especially when labels are lengthy.",
+            "Set a clear default when one choice is recommended or most common. Don't leave all options unselected if a helpful default can guide users.",
+            "Use concise, descriptive labels for each option.",
+            "Don't use when users need to select multiple options. Use checkboxes instead.",
+            "Don't use when there are more than 7 options. Use a dropdown for better space utilization.",
+            "Don't use for yes/no questions. Consider `<nys-toggle>` or `<nys-checkbox>` instead."
+          ],
           "formControl": {
             "kind": "value",
             "changeEvent": "nys-change"
@@ -14930,6 +14952,16 @@
               "code": "<nys-tabgroup name=\"Reports\">\n<nys-tab label=\"Summary\"></nys-tab>\n<nys-tab label=\"Details\" selected></nys-tab>\n<nys-tabpanel><p>Summary view</p></nys-tabpanel>\n<nys-tabpanel><p>Detailed view (shown by default)</p></nys-tabpanel>\n</nys-tabgroup>",
               "lang": "html"
             }
+          ],
+          "usage": [
+            "Use to organize related content into distinct sections within the same context (e.g., Overview, Specs, Reviews), especially when a page would otherwise be overwhelmingly long.",
+            "Keep tab labels short and clear, limited to 2–9 tabs and one row. Avoid wrapping.",
+            "Only one tab should ever be in the active state.",
+            "Don't use when users need to compare information across sections simultaneously. Tabs require clicking back and forth.",
+            "Don't use for linear, step-by-step processes. Use a stepper instead.",
+            "Don't use when you only have two small pieces of content. Display them consecutively instead.",
+            "Don't nest tabs inside other tabs.",
+            "Don't use tabs for page navigation."
           ]
         }
       ],
@@ -15225,16 +15257,6 @@
               "code": "<style>\nnys-tabpanel {\n--_nys-tabpanel-background-color: var(--nys-color-theme-faint);\nborder: solid 2px var(--nys-color-theme-strong);\n--nys-button-background-color: var(--nys-color-success);\n}\n</style>\n<nys-tabgroup>\n<nys-tab label=\"Tab 1\"></nys-tab>\n<nys-tab label=\"Tab 2\"></nys-tab>\n<nys-tabpanel>\n<p>Content for tab 1</p>\n<nys-button>Click me</nys-button>\n</nys-tabpanel>\n<nys-tabpanel>\n<p>Content for tab 2</p>\n</nys-tabpanel>\n</nys-tabgroup>",
               "lang": "html"
             }
-          ],
-          "usage": [
-            "Use to organize related content into distinct sections within the same context (e.g., Overview, Specs, Reviews), especially when a page would otherwise be overwhelmingly long.",
-            "Keep tab labels short and clear, limited to 2–9 tabs and one row. Avoid wrapping.",
-            "Only one tab should ever be in the active state.",
-            "Don't use when users need to compare information across sections simultaneously. Tabs require clicking back and forth.",
-            "Don't use for linear, step-by-step processes. Use a stepper instead.",
-            "Don't use when you only have two small pieces of content. Display them consecutively instead.",
-            "Don't nest tabs inside other tabs.",
-            "Don't use tabs for page navigation."
           ]
         }
       ],
