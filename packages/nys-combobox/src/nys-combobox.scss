@@ -158,7 +158,9 @@
   outline-width: var(--_nys-combobox-outline-width);
   outline-style: solid;
   padding: var(--_nys-combobox-padding);
-  padding-right: calc(var(--nys-size-400, 32px) + var(--nys-space-100, 8px));
+  padding-inline-end: calc(
+    var(--nys-size-400, 32px) + var(--nys-space-100, 8px)
+  );
 
   /* Space for toggle button */
   width: 100%;
@@ -173,7 +175,7 @@
 
 /* Add extra padding when clear button is visible */
 .nys-combobox__input:not(:placeholder-shown) {
-  padding-right: calc(
+  padding-inline-end: calc(
     var(--nys-size-400, 32px) * 2 + var(--nys-space-100, 8px)
   );
 }
@@ -203,7 +205,7 @@
 .nys-combobox__buttons {
   display: flex;
   position: absolute;
-  right: var(--nys-space-150, 12px);
+  inset-inline-end: var(--nys-space-150, 12px);
   gap: var(--nys-space-150, 12px);
 
   nys-button {
@@ -223,8 +225,8 @@
 /* Listbox (Dropdown) */
 .nys-combobox__listbox {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   top: calc(100% + var(--nys-space-50, 4px));
   background-color: var(--_nys-combobox-background-color--dropdown);
   border: solid var(--_nys-combobox-border-color--dropdown)
@@ -299,7 +301,7 @@
   letter-spacing: var(--nys-font-letterspacing-ui-md, 0.044px);
 
   ~ .nys-combobox__option {
-    padding-left: var(--nys-space-300, 24px);
+    padding-inline-start: var(--nys-space-300, 24px);
   }
 }
 
