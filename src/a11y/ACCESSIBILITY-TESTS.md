@@ -2,6 +2,8 @@
 
 Each component package holds the accessibility tests for that component in `packages/nys-{name}/src/nys-{name}.a11y.json5`, next to its stories and `.figma.ts` file. The tests version with the code, so a PR that changes a component's behavior can update its tests in the same change.
 
+The same files build each pull request's accessibility testing issue. See [the testing plan](ACCESSIBILITY-TESTING.md).
+
 The build combines every file into `dist/a11y-tests.json` in `@nysds/components`. The docs site reads that file and builds a page at `/components/{name}/accessibility-tests/` for every component, plus a test status table on the component page.
 
 To check your changes, run:
@@ -19,7 +21,7 @@ Files use [JSON5](https://json5.org/), so you can add comments.
 ```json5
 {
   // Packages whose changes can affect this component. Release scoping uses
-  // this list to decide what to test. List the component's own package first.
+  // this list to decide what to test.
   watch: ["nys-accordion", "nys-icon"],
 
   // The release and date of the last full test run, or null.
@@ -54,7 +56,7 @@ Files use [JSON5](https://json5.org/), so you can add comments.
 ## Rules
 
 - **File name.** Name the file after its package folder, such as `packages/nys-accordion/src/nys-accordion.a11y.json5`. The docs site uses the name without `nys-` as the page URL.
-- **Watch list.** List at least one package, using its folder name in `packages/`, such as `nys-icon`. Each entry must be a folder that exists.
+- **Watch list.** List the component's own package, such as `nys-accordion`, plus every package it renders, such as `nys-icon`. Use folder names in `packages/`. Each entry must be a folder that exists.
 - **Test categories.** Use only `keyboard`, `mouse`, `screenReader`, `screenReaderMobile`, `voice`, and `zoom`. Pages show them in that order.
 - **Test IDs.** Each test needs an `id` that's unique within the file. Use only lowercase letters, numbers, and hyphens. The page uses it as an anchor, such as `#accordion-kb-1`, so release issues and bug reports can link to one test.
 - **Keep IDs stable.** Don't renumber existing tests. Give a new test the next unused number in its category.

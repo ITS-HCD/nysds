@@ -1,4 +1,4 @@
-// Accessibility tests for the stepper component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the stepper component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 {
   // nys-step ships in the nys-stepper package. nys-button renders in the actions slot,
   // and the stepper resizes those buttons.

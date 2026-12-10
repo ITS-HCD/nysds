@@ -1,4 +1,4 @@
-// Accessibility tests for the text area component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the text area component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 {
   "watch": [
     "nys-textarea",

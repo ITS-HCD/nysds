@@ -1,0 +1,286 @@
+// Accessibility tests for the on this page component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
+{
+  // nys-onthispage renders no other nys-* components. It reads the page's headings, so
+  // changes to nys-accordion's markup can change which headings it leaves out.
+  "watch": [
+    "nys-onthispage",
+    "nys-accordion"
+  ],
+  "lastTested": null,
+  "keyboard": [
+    {
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move through the on this page navigation",
+      "requirements": [
+        "THEN I see focus moves through the links in the same order as the headings on the page",
+        "THEN I see the heading <q>On this page</q> does not receive focus"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-2",
+      "scenario": "WHEN focus is on a link, such as <q>How to apply</q>, and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I see the page scrolls to the <q>How to apply</q> heading",
+        "THEN I see focus moves to that heading"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-3",
+      "scenario": "WHEN I have used <kbd>Enter</kbd> on a link and then use <kbd>Tab</kbd>",
+      "requirements": [
+        "THEN I see focus moves to the next focusable element after that heading, not back to the navigation"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "kb-4",
+      "scenario": "WHEN I have used <kbd>Enter</kbd> on a link and the page has a sticky header",
+      "requirements": [
+        "THEN I see the focused heading is fully visible below the sticky header"
+      ],
+      // REVIEW: Assumes the docs page sets offset to clear its sticky header.
+      "status": "todo"
+    }
+  ],
+  "mouse": [
+    {
+      "id": "mouse-1",
+      "scenario": "WHEN I use a mouse and I hover over a link",
+      "requirements": [
+        "THEN I see hover is strongly visually indicated"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-2",
+      "scenario": "WHEN I click a link, such as <q>Required documents</q>",
+      "requirements": [
+        "THEN I see the page scrolls to the <q>Required documents</q> heading",
+        "THEN I see the <q>Required documents</q> link is shown as current"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-3",
+      "scenario": "WHEN I scroll down the page past each section heading",
+      "requirements": [
+        "THEN I see the current link changes to the section I'm reading",
+        "THEN I see only one link is shown as current at a time"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-4",
+      "scenario": "WHEN I scroll to the bottom of a page whose last section is short",
+      "requirements": [
+        "THEN I see the link for the last section is shown as current"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-5",
+      "scenario": "WHEN the page has a heading with <code>data-nys-onthispage-ignore</code>, or a heading inside an accordion",
+      "requirements": [
+        "THEN I see no link for that heading"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-6",
+      "scenario": "WHEN the page has fewer than two headings at the tracked level",
+      "requirements": [
+        "THEN I see the on this page navigation does not appear"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-7",
+      "scenario": "WHEN the page has two headings with the same text, such as <q>How to apply</q>, and I click each link",
+      "requirements": [
+        "THEN I see each link scrolls to its own heading"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "mouse-8",
+      "scenario": "WHEN I turn on reduce motion in my operating system and click a link",
+      "requirements": [
+        "THEN I see the page jumps to the heading without a smooth scrolling animation"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReader": [
+    {
+      "id": "sr-1",
+      "scenario": "WHEN I use a desktop screen reader and list the page's landmarks",
+      "requirements": [
+        "THEN I hear a navigation landmark named <q>On this page</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-2",
+      "scenario": "WHEN the navigation has <code>heading=\"In this guide\"</code> and I list the page's landmarks",
+      "requirements": [
+        "THEN I hear a navigation landmark named <q>In this guide</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-3",
+      "scenario": "WHEN I use <kbd>Arrow</kbd> to read the navigation",
+      "requirements": [
+        "THEN I hear <q>On this page</q> as a level 2 heading",
+        "THEN I hear a list and the number of items in it"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-4",
+      "scenario": "WHEN I scroll to the <q>Eligibility</q> section and move focus to its link",
+      "requirements": [
+        "THEN I hear the link text matches the heading text exactly",
+        "THEN I hear it announced as <q>current location</q>"
+      ],
+      // REVIEW: Wording of aria-current="location" varies by screen reader, such as "current location" or "current".
+      "status": "todo"
+    },
+    {
+      "id": "sr-5",
+      "scenario": "WHEN I move focus to a link for a section I'm not reading",
+      "requirements": [
+        "THEN I hear it is not announced as current"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "sr-6",
+      "scenario": "WHEN focus is on a link, such as <q>How to apply</q>, and I use <kbd>Enter</kbd>",
+      "requirements": [
+        "THEN I hear the <q>How to apply</q> heading read",
+        "THEN I hear the content after it when I continue reading"
+      ],
+      "status": "todo"
+    }
+  ],
+  "screenReaderMobile": [
+    {
+      "id": "srm-1",
+      "scenario": "WHEN I use a mobile screen reader and use the landmarks rotor or menu",
+      "requirements": [
+        "THEN I hear a navigation landmark named <q>On this page</q>"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "srm-2",
+      "scenario": "WHEN I double-tap a link, such as <q>How to apply</q>",
+      "requirements": [
+        "THEN I hear the <q>How to apply</q> heading read",
+        "THEN I hear the content after it when I swipe right"
+      ],
+      "status": "todo"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice-1",
+      "scenario": "WHEN I use a voice control system to command, <q>Click <em>link text</em></q>, such as <q>Click How to apply</q>",
+      "requirements": [
+        "THEN I see the page scrolls to the <q>How to apply</q> heading"
+      ],
+      "status": "todo"
+    }
+  ],
+  "zoom": [
+    {
+      "id": "zoom-1",
+      "scenario": "WHEN I magnify the screen to 200% on a desktop and scroll down the page",
+      "requirements": [
+        "THEN I see the navigation stays in view without covering the content I'm reading",
+        "THEN I see long link text, such as <q>Bring proof of identity and New York State residency</q>, wraps instead of being cut off"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-2",
+      "scenario": "WHEN I set my browser to 320 CSS pixels wide, or magnify the screen to 400%, and scroll down the page",
+      "requirements": [
+        "THEN I see the navigation scrolls with the page instead of staying in view"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "zoom-3",
+      "scenario": "WHEN I turn on a Windows contrast theme (forced colors) and use <kbd>Tab</kbd> to move through the navigation",
+      "requirements": [
+        "THEN I see the current link indicator",
+        "THEN I see the focus indicator"
+      ],
+      "status": "todo"
+    }
+  ],
+  "checklist": {
+    "blindness": [
+      {
+        "text": "Track the heading level that marks the page's main sections, usually h2",
+        "sc": "1.3.1"
+      },
+      {
+        "text": "If the page has more than one on this page navigation, give each a distinct heading",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Put main before the aside that holds the navigation in the HTML, and change the visual order with order classes",
+        "sc": "1.3.2"
+      }
+    ],
+    "cognitive": [
+      {
+        "text": "Use on pages with at least three sections, and keep link text identical to each heading",
+        "sc": "2.4.6"
+      },
+      {
+        "text": "Place the navigation in the same spot on every page that uses it",
+        "sc": "3.2.3"
+      },
+      {
+        "text": "Long link text wraps, not truncates, when users increase text spacing",
+        "sc": "1.4.12"
+      }
+    ],
+    "color perception": [
+      {
+        "text": "The current link indicator uses a visual cue other than color alone",
+        "sc": "1.4.1"
+      }
+    ],
+    "low vision": [
+      {
+        "text": "Link text and the heading meet 4.5:1 against the background, including the current link",
+        "sc": "1.4.3"
+      },
+      {
+        "text": "The current link indicator meets 3:1 against the background",
+        "sc": "1.4.11"
+      },
+      {
+        "text": "Set offset so a sticky page header never covers the heading a link scrolls to",
+        "sc": "2.4.11"
+      }
+    ],
+    "motor": [
+      {
+        "text": "Each link is no smaller than 24 by 24 CSS pixels",
+        "sc": "2.5.8"
+      },
+      {
+        "text": "The focus indicator meets 3:1 against the navigation background",
+        "sc": "1.4.11"
+      }
+    ]
+  }
+}

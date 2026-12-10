@@ -18,11 +18,15 @@
 //
 // Run `git fetch origin --tags` first so the tag and branch are current.
 //
-// Guide: ACCESSIBILITY-RELEASE-SCOPING.md
+// The test categories, their titles, the Core battery's tools, and the design
+// checklist groups all come from src/a11y/battery.a11y.json5, the same file
+// each PR's testing issue uses, so release and PR testing stay in step.
+//
+// Guide: src/a11y/ACCESSIBILITY-RELEASE-SCOPING.md
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { ROOT, loadA11yTests } from "./a11y-tests.mjs";
+import { ROOT, loadBattery, readA11yTestFiles } from "./a11y-tests.mjs";
 
 const REPO = "ITS-HCD/nysds";
 const SITE = "https://designsystem.ny.gov";
@@ -37,23 +41,17 @@ const IGNORED_PACKAGES = ["mcp-server", "codegen", "react", "angular", "vue"];
 // PRs that touch every package without changing behavior.
 const IGNORED_TITLES = [/bump version/i, /^NYS Design System\b/i];
 
-const INTERACTIVE = [
-  "keyboard",
-  "mouse",
-  "screenReader",
-  "screenReaderMobile",
-  "voice",
-];
-const VISUAL = ["zoom", "mouse"];
-
-const CATEGORY_LABELS = {
-  keyboard: "Keyboard",
-  mouse: "Mouse",
-  screenReader: "Desktop screen reader",
-  screenReaderMobile: "Mobile screen reader",
-  voice: "Voice",
-  zoom: "Zoom",
-};
+// Which test categories each kind of change can break. Only categories the
+// battery assigns tools to are listed, so voice (out of scope) never appears.
+function categoryRules(battery) {
+  const inBattery = Object.keys(battery.categories);
+  const interactive = inBattery.filter((key) => key !== "zoom");
+  return {
+    interactive, // script changes: behavior, keyboard, and announcements
+    visual: ["mouse", "zoom"].filter((key) => inBattery.includes(key)), // style changes
+    unknown: inBattery, // any other file: test everything
+  };
+}
 
 function parseArgs(argv) {
   const args = { to: "origin/develop" };
@@ -160,6 +158,7 @@ function classify({ filename: file, patch }) {
   return { pkg, kind: "unknown" };
 }
 
+// Issue lines are plain text, so drop the test files' inline HTML.
 function stripHtml(html) {
   return html
     .replace(/<[^>]+>/g, "")
@@ -179,16 +178,23 @@ function main() {
   verifyRef(args.to);
 
   const prs = listPullRequests(args.from, args.to);
+  const battery = loadBattery();
+  const rules = categoryRules(battery);
 
-  const components = loadA11yTests();
+  // slug -> { pkg, data }. `pkg` is the component's own package folder.
+  const components = {};
+  // package folder -> slugs of the components whose `watch` lists it
   const packageToComponents = {};
-  for (const [slug, data] of Object.entries(components)) {
-    for (const pkg of data.watch || []) {
-      (packageToComponents[pkg] ||= []).push(slug);
+  for (const { slug, pkg, data } of readA11yTestFiles()) {
+    if (!data) continue; // a file that doesn't parse; `npm run a11y:check` reports it
+    components[slug] = { pkg, data };
+    for (const watched of data.watch || []) {
+      (packageToComponents[watched] ||= []).push(slug);
     }
   }
 
-  const scope = {}; // slug -> { categories: Set, prs: Map(label -> via) }
+  // Walk every PR and record which components it touches, and how.
+  const scope = {}; // slug -> { categories: Set, prs: Map(label -> via), visual }
   const shared = new Map(); // label -> pr
   const unmapped = new Map(); // package -> Set of labels
   const skipped = [];
@@ -214,12 +220,7 @@ function main() {
         (unmapped.get(pkg) || unmapped.set(pkg, new Set()).get(pkg)).add(label);
         continue;
       }
-      const categories =
-        kind === "visual"
-          ? VISUAL
-          : kind === "interactive"
-            ? INTERACTIVE
-            : [...INTERACTIVE, "zoom"];
+      const categories = rules[kind];
       for (const slug of slugs) {
         scope[slug] ||= {
           categories: new Set(),
@@ -228,8 +229,9 @@ function main() {
         };
         categories.forEach((c) => scope[slug].categories.add(c));
         if (kind !== "interactive") scope[slug].visual = true;
-        // The first package in a watch list is the component's own package.
-        const via = components[slug].watch[0] === pkg ? null : pkg;
+        // A change to the component's own package is direct (null); any
+        // other watched package is "via" that dependency.
+        const via = components[slug].pkg === pkg ? null : pkg;
         // Keep a direct match (null) over a match through a dependency.
         if (!scope[slug].prs.has(label) || via === null)
           scope[slug].prs.set(label, via);
@@ -262,18 +264,13 @@ function main() {
     "When you finish, open a PR in ITS-HCD/nysds that updates each tested component's `status` values and `lastTested` in `packages/nys-{name}/src/nys-{name}.a11y.json5`.",
     "",
   );
+  // One box per Core battery tool, straight from the battery file.
   lines.push("## AT Battery", "");
   lines.push(
     "- [ ] **Core battery**",
-    "  - [ ] JAWS (Windows, Chrome)",
-    "  - [ ] Keyboard (Windows, Chrome)",
-    "  - [ ] NVDA (Windows, Chrome)",
-    "  - [ ] Reflow (Chrome)",
-    "  - [ ] Reflow (iOS, Safari)",
-    "  - [ ] Resize (Chrome)",
-    "  - [ ] Resize (iOS, Safari)",
-    "  - [ ] TalkBack (Android, Chrome)",
-    "  - [ ] VoiceOver (iOS, Safari)",
+    ...battery.tools
+      .filter((tool) => tool.battery === "core")
+      .map((tool) => `  - [ ] ${tool.name}`),
     "",
   );
 
@@ -282,7 +279,7 @@ function main() {
     lines.push("No component code changed in this release.", "");
   for (const slug of slugs) {
     const { categories, prs: compPrs, visual } = scope[slug];
-    const data = components[slug];
+    const { data } = components[slug];
     const page = `${SITE}/components/${slug}/accessibility-tests/`;
     lines.push(`### ${slug}`, "");
     const changedBy = [...compPrs.entries()].map(([label, via]) =>
@@ -290,9 +287,10 @@ function main() {
     );
     lines.push(`Changed by: ${changedBy.join(", ")}`);
     lines.push(`Checklist: ${page}`, "");
-    for (const key of Object.keys(CATEGORY_LABELS)) {
+    // Categories in battery order, with the battery's titles.
+    for (const [key, { title }] of Object.entries(battery.categories)) {
       if (!categories.has(key) || !data[key]?.length) continue;
-      lines.push(`**${CATEGORY_LABELS[key]}**`, "");
+      lines.push(`**${title}**`, "");
       for (const test of data[key]) {
         lines.push(
           `- [ ] [${test.id}](${page}#${slug}-${test.id}): ${stripHtml(test.scenario)}`,
@@ -300,8 +298,9 @@ function main() {
       }
       lines.push("");
     }
+    // A style change also means rechecking the visual checklist groups.
     if (visual && data.checklist) {
-      const groups = ["low vision", "color perception"].filter(
+      const groups = (battery.checklist?.groups ?? []).filter(
         (g) => data.checklist[g],
       );
       if (groups.length) {

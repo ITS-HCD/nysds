@@ -1,4 +1,4 @@
-// Accessibility tests for the back to top component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the back to top component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 {
   // REVIEW: MCP doesn't document which nys-* packages back to top renders. nys-button
   // and nys-icon are inferred from the button and its mobile circle-icon form.

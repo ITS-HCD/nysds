@@ -1,4 +1,4 @@
-// Accessibility tests for the dropdown menu component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the dropdown menu component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 //
 // MCP says the menu renders as <ul role="menu"> named by `label` (falling back to "Menu"),
 // and that nys-dropdownmenuitem renders a link when `href` is set and a button when it's empty.

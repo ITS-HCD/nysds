@@ -1,4 +1,4 @@
-// Accessibility tests for the universal header component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the universal header component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 //
 // Translate and search are the component's own features. Their outcomes are the events NYSDS
 // fires (nys-language-select and nys-search-submit), not the translated or searched page,
@@ -8,6 +8,7 @@
   // REVIEW: MCP doesn't document which other nys-* packages the universal header renders.
   // nys-icon, nys-button, and nys-textinput are inferred from its icons, buttons, and search field.
   "watch": [
+    "nys-unavheader",
     "nys-unavbundle",
     "nys-icon",
     "nys-button",

@@ -14,7 +14,7 @@ The script answers one question: which components changed in this release, and w
 
    | What changed                                                                                                             | What to test                                                                                 |
    | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-   | `.ts` or `.js` source                                                                                                    | Keyboard, mouse, desktop screen reader, mobile screen reader, and voice                      |
+   | `.ts` or `.js` source                                                                                                    | Keyboard, mouse, desktop screen reader, and mobile screen reader                             |
    | `.scss` or `.css`                                                                                                        | Zoom and mouse, plus the low vision and color perception items in the design-stage checklist |
    | The `tokens`, `styles`, or `internals` package                                                                           | Listed under "Needs a decision," because it can affect every component                       |
    | Stories, unit tests, Figma files, accessibility test data, Markdown, JSON, or a source change that touches only comments | Nothing                                                                                      |
@@ -24,7 +24,7 @@ The script answers one question: which components changed in this release, and w
 5. It sorts the components into two lists:
    - **Components to test:** the component's own package changed. These get a checkbox for each test in the affected categories.
    - **Spot checks:** only a package the component uses changed, such as `nys-button`. These get one checkbox each. A shared fix can touch a dozen components this way, and a spot check of the part that package renders keeps the assignment a reasonable size.
-6. It prints a draft issue in the shape of the Accessibility Task template: the Core battery checklist, the components to test, and the spot checks. Each test's checkbox links to that test on the component's checklist page.
+6. It prints a draft issue in the shape of the Accessibility Task template: the Core battery checklist (from `src/a11y/battery.a11y.json5`), the components to test, and the spot checks. Each test's checkbox links to that test on the component's checklist page.
 
 For example, the v1.24.0 release produces 10 components to test and 11 spot checks. A single `nys-button` and `nys-tooltip` fix (#2002) accounts for all 11 spot checks.
 
@@ -72,6 +72,6 @@ Scoping follows direct changes only, so it can miss side effects. Full sweeps co
 
 ## Keep the `watch` lists accurate
 
-The `watch` list is the map from code to components. When a component starts using another package, such as `nys-icon` or `nys-button`, add that package to its `watch` list in the same PR. List the component's own package first, because the script uses it to tell direct changes from changes that come through a dependency.
+The `watch` list is the map from code to components. When a component starts using another package, such as `nys-icon` or `nys-button`, add that package to its `watch` list in the same PR. The script treats a change to the component's own package (the folder its test file is in) as direct, and a change to any other listed package as a dependency change.
 
 The format and rules for the test data files are in [ACCESSIBILITY-TESTS.md](ACCESSIBILITY-TESTS.md).

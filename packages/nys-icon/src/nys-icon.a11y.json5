@@ -1,4 +1,4 @@
-// Accessibility tests for the icon component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the icon component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 // nys-icon is static and never takes focus, so keyboard, mouse, and voice
 // tests are left out. Icons inside buttons and links are covered by those
 // components' tests.

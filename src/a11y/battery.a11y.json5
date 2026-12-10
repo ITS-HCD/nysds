@@ -1,31 +1,68 @@
-// The assistive technology (AT) battery: every tool a checklist section can
-// name, and whether it belongs to the Core battery (every PR) or only the Full
-// battery (new components, or PRs labelled "a11y: full battery").
+// The assistive technology (AT) battery for each PR's testing issue.
 //
-// Based on the Core/Full lists in .github/ISSUE_TEMPLATE/task-a11y.md, plus
-// mouse and visual inspection. Voice control, high contrast themes and
-// keyboard on phones are out of scope.
+// `tools` lists every tool, and whether it belongs to the Core battery (every
+// PR) or only the Full battery (new components, or PRs labelled
+// "a11y: full battery"). `guide` is the heading anchor in
+// src/a11y/ACCESSIBILITY-HOW-TO-TEST.md that explains how to set the tool up and use it.
 //
-// `guide` is the heading anchor in ACCESSIBILITY-HOW-TO-TEST.md that explains how
-// to set the tool up and use it.
+// `categories` maps each test category in the component test files
+// (packages/nys-{name}/src/nys-{name}.a11y.json5) to the tools that run it.
+// Each test runs once with each of its category's tools that are in the
+// battery. List NVDA before JAWS: a spot check uses the first tool, and NVDA is
+// free. The `voice` category isn't listed, because voice control is out of
+// scope, so voice tests never appear in a testing issue.
+//
+// `checklist` runs the listed design-stage checklist groups as visual checks.
 {
   tools: [
     // --- Core battery -------------------------------------------------------
     { id: "keyboard-windows-chrome", name: "Keyboard (Windows, Chrome)", battery: "core", guide: "keyboard" },
     { id: "mouse-windows-chrome", name: "Mouse (Windows, Chrome)", battery: "core", guide: "mouse" },
     { id: "visual-chrome", name: "Visual inspection (Chrome)", battery: "core", guide: "visual-inspection" },
-    { id: "jaws-windows-chrome", name: "JAWS (Windows, Chrome)", battery: "core", guide: "jaws" },
     { id: "nvda-windows-chrome", name: "NVDA (Windows, Chrome)", battery: "core", guide: "nvda" },
+    { id: "jaws-windows-chrome", name: "JAWS (Windows, Chrome)", battery: "core", guide: "jaws" },
     { id: "voiceover-ios-safari", name: "VoiceOver (iOS, Safari)", battery: "core", guide: "voiceover-on-ios" },
     { id: "talkback-android-chrome", name: "TalkBack (Android, Chrome)", battery: "core", guide: "talkback" },
-    { id: "resize-chrome", name: "Text resize (Chrome)", battery: "core", guide: "text-resize" },
-    { id: "resize-ios-safari", name: "Text resize (iOS, Safari)", battery: "core", guide: "text-resize" },
-    { id: "reflow-chrome", name: "Reflow (Chrome)", battery: "core", guide: "reflow" },
-    { id: "reflow-ios-safari", name: "Reflow (iOS, Safari)", battery: "core", guide: "reflow" },
+    { id: "zoom-chrome", name: "Zoom and text size (Chrome)", battery: "core", guide: "reflow" },
+    { id: "zoom-ios-safari", name: "Zoom and text size (iOS, Safari)", battery: "core", guide: "reflow" },
 
     // --- Added for the Full battery -----------------------------------------
     { id: "voiceover-mac-safari", name: "VoiceOver (Mac, Safari)", battery: "full", guide: "voiceover-on-mac" },
-    { id: "resize-android-chrome", name: "Text resize (Android, Chrome)", battery: "full", guide: "text-resize" },
-    { id: "reflow-android-chrome", name: "Reflow (Android, Chrome)", battery: "full", guide: "reflow" },
+    { id: "zoom-android-chrome", name: "Zoom and text size (Android, Chrome)", battery: "full", guide: "reflow" },
   ],
+
+  categories: {
+    keyboard: {
+      title: "Keyboard",
+      tools: ["keyboard-windows-chrome"],
+      setup: "Put the mouse away. Use only Tab, Shift+Tab, Enter, Spacebar, Escape and the arrow keys.",
+    },
+    mouse: {
+      title: "Mouse",
+      tools: ["mouse-windows-chrome"],
+      setup: "Use a two-button mouse with a scroll wheel. Keep the browser's developer tools console open (F12, Console tab).",
+    },
+    screenReader: {
+      title: "Desktop screen reader",
+      tools: ["nvda-windows-chrome", "jaws-windows-chrome", "voiceover-mac-safari"],
+      setup: "Start the screen reader before opening the page. Don't use the mouse.",
+    },
+    screenReaderMobile: {
+      title: "Mobile screen reader",
+      tools: ["voiceover-ios-safari", "talkback-android-chrome"],
+      setup: "Turn the screen reader on before opening the page. Navigate by swiping, not by touching the screen.",
+    },
+    zoom: {
+      title: "Zoom",
+      tools: ["zoom-chrome", "zoom-ios-safari", "zoom-android-chrome"],
+      setup: "The Text resize and Reflow guides have the exact settings for each browser and phone.",
+    },
+  },
+
+  checklist: {
+    title: "Design checklist",
+    tools: ["visual-chrome"],
+    groups: ["low vision", "color perception"],
+    setup: "Use the Chrome inspect tool's contrast check, or a contrast checker app with the eyedropper. Check default, hover, focus, selected, disabled and error states.",
+  },
 }

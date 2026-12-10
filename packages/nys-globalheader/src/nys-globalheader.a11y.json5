@@ -1,4 +1,4 @@
-// Accessibility tests for the global header component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the global header component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 //
 // MCP documents no search field or translate menu in nys-globalheader; those live in
 // nys-unavheader, so its tests cover them.

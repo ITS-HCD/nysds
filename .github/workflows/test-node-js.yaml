@@ -29,7 +29,7 @@ jobs:
     - name: Install dependencies
       run: npm i # default is `npm ci` but that causes issues ALL THE TIME, so we're reverting back to `npm i` this should NOT be changed back to npm ci.
     # Fails the PR when a packages/nys-*/src/nys-*.a11y.json5 file breaks a
-    # rule in ACCESSIBILITY-TESTS.md. Runs before the build so it fails fast.
+    # rule in src/a11y/ACCESSIBILITY-TESTS.md. Runs before the build so it fails fast.
     - name: Check accessibility test data
       run: npm run a11y:check
     # Playwright browsers are cached per Playwright version, so they're only
@@ -70,10 +70,10 @@ jobs:
       # node:test suites that start the built server and compare its token
       # and theme output against packages/tokens/dist/tokens.css.
       run: npm test -w @nysds/mcp-server
-    - name: Test accessibility checklists
-      # Validates every *.a11y.json5 checklist and tests the script that
-      # builds the accessibility testing issue (node:test).
-      run: npm run a11y:check && npm run test:review
+    - name: Test the accessibility testing issue
+      # Tests the script that builds each PR's accessibility testing issue
+      # (node:test). The test data itself is checked by an earlier step.
+      run: npm run test:review
     - name: Test Components
       run: npm run test:ai
       # continue-on-error: true

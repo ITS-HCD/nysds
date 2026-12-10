@@ -6,15 +6,19 @@ import path from "path";
 import { fileURLToPath } from "url";
 import {
   loadChecklists,
-  validateAll,
-  validateChecklist,
-  testApplies,
   planComponent,
   renderIssue,
   parseChecks,
   checkKey,
+  inlineMarkdown,
   syncTestingIssue,
 } from "./testing-issue.mjs";
+import {
+  validateA11yTests,
+  UNIVERSAL_FILE,
+  BATTERY_FILE,
+  HOW_TO_DOC,
+} from "../a11y-tests/a11y-tests.mjs";
 import { affectedPackages } from "./build-preview.mjs";
 
 const ROOT = path.resolve(
@@ -23,28 +27,30 @@ const ROOT = path.resolve(
 );
 const checklists = loadChecklists(ROOT);
 const { battery, universal } = checklists;
+const modal = checklists.components.get("nys-modal");
 
 const changed = { type: "changed", sources: [] };
 const usesButton = { type: "dependency", sources: ["nys-button"] };
 const usesTokens = { type: "shared", sources: ["tokens"] };
+const plan = (trigger, { checklist = modal, full = false } = {}) =>
+  planComponent({ checklist, universal, trigger, battery, full });
 const countBoxes = (sections) =>
   sections.reduce(
     (sum, section) =>
       sum + section.runs.reduce((n, run) => n + run.tests.length, 0),
     0,
   );
+const toolsOf = (sections) =>
+  new Set(sections.flatMap((section) => section.runs.map((run) => run.tool)));
 
-test("every checklist in the repo is valid", () => {
-  assert.deepEqual(validateAll(checklists), []);
+test("every test file, the universal tests and the battery are valid", () => {
+  assert.deepEqual(validateA11yTests(ROOT), []);
 });
 
 test("every tool's guide is a heading in the how-to-test guide", () => {
-  const plan = fs.readFileSync(
-    path.join(ROOT, "ACCESSIBILITY-HOW-TO-TEST.md"),
-    "utf8",
-  );
+  const howTo = fs.readFileSync(path.join(ROOT, HOW_TO_DOC), "utf8");
   const slugs = new Set(
-    [...plan.matchAll(/^#{1,6} (.+)$/gm)].map((match) =>
+    [...howTo.matchAll(/^#{1,6} (.+)$/gm)].map((match) =>
       match[1]
         .trim()
         .toLowerCase()
@@ -61,93 +67,91 @@ test("every tool's guide is a heading in the how-to-test guide", () => {
 });
 
 test("validation catches common mistakes", () => {
-  const bad = {
-    id: "nys-x",
-    title: "X",
-    skipUniversal: ["nope"],
-    sections: [
-      {
-        id: "keyboard",
-        title: "Keyboard",
-        tools: ["keyboard-windows-chrome", "laser-pointer"],
-        tests: [
+  // A scratch repo with one bad component file and bad universal and
+  // battery files.
+  const root = fs.mkdtempSync(path.join(ROOT, "node_modules/.a11y-check-"));
+  const write = (rel, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), text);
+  };
+  try {
+    fs.mkdirSync(path.join(root, "src/scripts/a11y-tests"), {
+      recursive: true,
+    });
+    fs.copyFileSync(
+      path.join(ROOT, "src/scripts/a11y-tests/wcag.json"),
+      path.join(root, "src/scripts/a11y-tests/wcag.json"),
+    );
+    write(
+      "packages/nys-x/src/nys-x.a11y.json5",
+      JSON.stringify({
+        watch: ["nys-nope"],
+        extra: true,
+        keyboard: [
           {
-            id: "x-1",
-            title: "T",
-            action: "A",
-            expected: "E",
-            level: "AA",
-            runWhen: ["sometimes"],
+            id: "kb-1",
+            scenario: "WHEN",
+            requirements: ["THEN"],
+            status: "passed",
           },
+          { id: "kb-1", scenario: "WHEN", requirements: [], status: "pass" },
+        ],
+        checklist: { vision: [{ text: "T", sc: "9.9.9" }] },
+      }),
+    );
+    write(
+      UNIVERSAL_FILE,
+      JSON.stringify({
+        mouse: [{ id: "ms-1", scenario: "WHEN", requirements: ["THEN"] }],
+      }),
+    );
+    write(
+      BATTERY_FILE,
+      JSON.stringify({
+        tools: [
           {
-            id: "u-kb-01",
-            title: "T",
-            action: "A",
-            expected: "E",
-            level: "Z",
-            wcag: ["2.1"],
+            id: "kb",
+            name: "Keyboard",
+            battery: "sometimes",
+            guide: "keyboard",
           },
         ],
-      },
-    ],
-  };
-  const errors = validateChecklist(bad, {
-    battery,
-    universal,
-    name: "nys-x",
-  }).join("\n");
-  assert.match(errors, /unknown test "nope"/);
-  assert.match(errors, /unknown tool "laser-pointer"/);
-  assert.match(errors, /must list its `wcag`/);
-  assert.match(errors, /unknown runWhen tag "sometimes"/);
-  assert.match(errors, /duplicate test id/);
-  assert.match(errors, /`level` must be one of/);
-  assert.match(errors, /"2.1" is not a WCAG/);
+        categories: { typing: { title: "T", tools: ["laser-pointer"] } },
+      }),
+    );
+    const errors = validateA11yTests(root).join("\n");
+    assert.match(errors, /"watch" lists "nys-nope"/);
+    assert.match(
+      errors,
+      /"watch" must include the component's own package, "nys-x"/,
+    );
+    assert.match(errors, /unknown field "extra"/);
+    assert.match(errors, /status "passed" must be one of/);
+    assert.match(errors, /id "kb-1" is used more than once/);
+    assert.match(errors, /needs at least one requirement/);
+    assert.match(errors, /checklist group "vision"/);
+    assert.match(errors, /cites "9.9.9"/);
+    assert.match(errors, /id "ms-1" must start with "u-"/);
+    assert.match(errors, /must be in the "core" or "full" battery/);
+    assert.match(errors, /category "typing" must be one of/);
+    assert.match(errors, /unknown tool "laser-pointer"/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
-test("runWhen decides which tests a dependency or shared change runs", () => {
-  const test = { runWhen: ["dependency:nys-button", "shared:tokens"] };
-  assert.equal(testApplies(test, changed), true);
-  assert.equal(testApplies({}, changed), true);
-  assert.equal(testApplies(test, usesButton), true);
+test("inline HTML in a test becomes GitHub Markdown", () => {
   assert.equal(
-    testApplies(test, { type: "dependency", sources: ["nys-icon"] }),
-    false,
-  );
-  assert.equal(
-    testApplies(
-      { runWhen: ["dependency"] },
-      { type: "dependency", sources: ["nys-icon"] },
+    inlineMarkdown(
+      "WHEN I use <kbd>Tab</kbd> on <code>nys-modal</code>, I hear <q>Close</q> <em>once</em> <span>x</span> 1 < 2",
     ),
-    true,
+    "WHEN I use <kbd>Tab</kbd> on `nys-modal`, I hear “Close” _once_ x 1 &lt; 2",
   );
-  assert.equal(testApplies(test, usesTokens), true);
-  assert.equal(
-    testApplies(test, { type: "shared", sources: ["styles"] }),
-    false,
-  );
-  assert.equal(
-    testApplies(
-      { runWhen: ["shared"] },
-      { type: "shared", sources: ["codegen"] },
-    ),
-    true,
-  );
-  assert.equal(testApplies({}, usesButton), false);
 });
 
 test("a changed component runs every test with every Core tool", () => {
-  const modal = checklists.components.get("nys-modal");
-  const sections = planComponent({
-    checklist: modal,
-    universal,
-    trigger: changed,
-    battery,
-    full: false,
-  });
-  const tools = new Set(
-    sections.flatMap((section) => section.runs.map((run) => run.tool)),
-  );
+  const sections = plan(changed);
+  const tools = toolsOf(sections);
   assert.ok(
     tools.has("jaws-windows-chrome") && tools.has("nvda-windows-chrome"),
   );
@@ -155,75 +159,58 @@ test("a changed component runs every test with every Core tool", () => {
     !tools.has("voiceover-mac-safari"),
     "Mac VoiceOver is Full battery only",
   );
-  const fullSections = planComponent({
-    checklist: modal,
-    universal,
-    trigger: changed,
-    battery,
-    full: true,
-  });
-  assert.ok(
-    fullSections.some((section) =>
-      section.runs.some((run) => run.tool === "voiceover-mac-safari"),
-    ),
+  const keyboard = sections.find((section) => section.id === "keyboard");
+  assert.deepEqual(
+    keyboard.runs[0].tests.map((test) => test.id),
+    [...universal.keyboard, ...modal.keyboard].map((test) => test.id),
+    "universal tests first, then the component's",
   );
+  const fullSections = plan(changed, { full: true });
+  assert.ok(toolsOf(fullSections).has("voiceover-mac-safari"));
   assert.ok(countBoxes(fullSections) > countBoxes(sections));
 });
 
-test("a dependency change is a spot check with one tool per test", () => {
-  const modal = checklists.components.get("nys-modal");
-  const sections = planComponent({
-    checklist: modal,
-    universal,
-    trigger: usesButton,
-    battery,
-    full: false,
-  });
-  const ids = sections.flatMap((section) =>
+test("voice tests are out of scope and never listed", () => {
+  assert.ok(modal.voice.length > 0, "the modal has voice tests to leave out");
+  const ids = plan(changed, { full: true }).flatMap((section) =>
     section.runs.flatMap((run) => run.tests.map((test) => test.id)),
   );
-  assert.equal(new Set(ids).size, ids.length, "each test appears once");
-  assert.ok(ids.includes("modal-kb-06"), "button-specific test included");
-  assert.ok(!ids.includes("modal-kb-04"), "untagged test left out");
-  const desktop = sections.find(
-    (section) => section.id === "screen-reader-desktop",
-  );
+  for (const test of modal.voice) assert.ok(!ids.includes(test.id));
+  assert.ok(!plan(changed).some((section) => section.id === "voice"));
+});
+
+test("a dependency change is a spot check: one box per category, one tool each", () => {
+  const sections = plan(usesButton);
   assert.deepEqual(
-    desktop.runs.map((run) => run.tool),
-    ["nvda-windows-chrome"],
+    sections.map((section) => section.id),
+    ["keyboard", "mouse", "screenReader", "screenReaderMobile", "zoom"],
+  );
+  for (const section of sections) {
+    assert.equal(section.runs.length, 1);
+    assert.equal(section.runs[0].tests.length, 1);
+    assert.ok(section.runs[0].tests[0].spot);
+  }
+  assert.equal(
+    sections.find((section) => section.id === "screenReader").runs[0].tool,
+    "nvda-windows-chrome",
   );
 });
 
-test("a component without its own checklist still gets the universal checklist", () => {
-  const sections = planComponent({
-    checklist: undefined,
-    universal,
-    trigger: changed,
-    battery,
-    full: false,
-  });
+test("a tokens change spot checks mouse, zoom and the design checklist", () => {
+  assert.deepEqual(
+    plan(usesTokens).map((section) => section.id),
+    ["mouse", "zoom", "checklist"],
+  );
+});
+
+test("a component without its own test file still gets the universal tests", () => {
+  const sections = plan(changed, { checklist: null });
   assert.ok(countBoxes(sections) > 10);
-});
-
-test("skipUniversal leaves universal tests out", () => {
-  const checklist = {
-    id: "nys-divider",
-    title: "Divider",
-    skipUniversal: ["u-kb-01"],
-    sections: [],
-  };
-  const sections = planComponent({
-    checklist,
-    universal,
-    trigger: changed,
-    battery,
-    full: false,
-  });
-  const ids = sections.flatMap((section) =>
-    section.runs.flatMap((run) => run.tests.map((test) => test.id)),
-  );
-  assert.ok(!ids.includes("u-kb-01"));
-  assert.ok(ids.includes("u-kb-02"));
+  for (const section of sections) {
+    for (const run of section.runs) {
+      assert.ok(run.tests.every((test) => test.universal));
+    }
+  }
 });
 
 const manifest = {
@@ -268,8 +255,10 @@ test("the issue lists every component and links the review app", () => {
   assert.match(body, /https:\/\/pr-42\.example\/modal\/basic\//);
   assert.match(
     body,
-    /The dismiss \(X\) button and the action buttons are nys-button/,
+    /\[`kb-1`\]\(https:\/\/designsystem\.ny\.gov\/components\/button\/accessibility-tests\/#button-kb-1\)/,
+    "a component's own test links to it on the docs site",
   );
+  assert.match(body, /\*\*Spot check\.\*\*.*`nys-button` renders/);
   assert.equal((body.match(/^- \[ \]/gm) ?? []).length, total);
 });
 
@@ -289,7 +278,7 @@ test("a new component, or the full battery label, uses the Full battery", () => 
 
 test("checked boxes survive a re-render", () => {
   const first = renderIssue({ pr, manifest, checklists });
-  const key = checkKey("nys-modal", "modal-kb-06", "keyboard-windows-chrome");
+  const key = checkKey("nys-button", "kb-1", "keyboard-windows-chrome");
   const edited = first.body
     .split("\n")
     .map((line) =>

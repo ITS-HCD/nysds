@@ -1,10 +1,11 @@
-// Accessibility tests for the universal footer component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the universal footer component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 //
 // MCP lists the footer's content as the NY.gov logo and six statewide links (Agencies,
 // App Directory, Counties, Events, Programs, Services). It lists no social media links.
 {
   // nys-unavfooter ships in the nys-unavbundle package.
   "watch": [
+    "nys-unavfooter",
     "nys-unavbundle"
   ],
   "lastTested": null,

@@ -1,4 +1,4 @@
-// Accessibility tests for the icon list component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the icon list component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 // nys-iconlist is static and never takes focus, so keyboard, mouse, and voice
 // tests are left out. Links placed in an item are covered by link testing.
 {

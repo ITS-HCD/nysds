@@ -1,4 +1,4 @@
-// Accessibility tests for the vertical navigation component. Format and rules: src/_data/a11yTests/README.md
+// Accessibility tests for the vertical navigation component. Format and rules: src/a11y/ACCESSIBILITY-TESTS.md
 {
   // nys-verticalnavgroup ships in the nys-verticalnav package. On tablet and mobile the
   // navigation collapses into nys-accordion.

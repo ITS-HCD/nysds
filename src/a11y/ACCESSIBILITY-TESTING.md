@@ -14,10 +14,10 @@ Rough test counts per PR:
 
 | PR | Checks |
 | --- | --- |
-| One component changed (e.g. modal) | ~55 |
-| Widely used component changed (e.g. button) | ~130 |
-| New component | ~70 |
-| Design tokens changed | ~250 |
+| One component changed (e.g. modal) | ~65 |
+| Widely used component changed (e.g. button) | ~150 |
+| New component | ~80 |
+| Design tokens changed | ~120 |
 
 ## Roles
 
@@ -25,7 +25,7 @@ Rough test counts per PR:
 | --- | --- |
 | PR author | Describes shared-code changes. Adds the `a11y: full battery` label to breaking changes. |
 | Tester | Runs testing issues in week 1, files bugs, retests fixes in week 2. |
-| Accessibility team | Owns the checklists and answers questions. |
+| Accessibility team | Owns the tests and answers questions. |
 | Engineers | Fix bugs, Urgent and High first. |
 
 ## How a PR becomes a testing issue
@@ -43,23 +43,26 @@ Rough test counts per PR:
 
 | Component is in the issue because it... | Tests | Tools |
 | --- | --- | --- |
-| is **new** | its checklist + universal checklist | Full battery |
-| **changed** | its checklist + universal checklist | Core battery (Full with the `a11y: full battery` label) |
-| **uses a changed component** | tests tagged for that change + the component's note | one tool per test |
-| **uses changed shared code** (tokens, styles, internals, codegen, stories) | tests tagged for that package + the component's note | one tool per test |
+| is **new** | its tests + universal tests | Full battery |
+| **changed** | its tests + universal tests | Core battery (Full with the `a11y: full battery` label) |
+| **uses a changed component** | spot check: keyboard, mouse, desktop and mobile screen reader, zoom | first tool of each |
+| **uses changed tokens or styles** | spot check: mouse, zoom, design checklist | first tool of each |
+| **uses changed internals or codegen** | spot check: keyboard, mouse, desktop and mobile screen reader | first tool of each |
+| **uses changed stories** | spot check: mouse | first tool |
 
-- A component with no checklist of its own gets the universal checklist only.
+- A spot check is one box per category: run the component's tests in that category that cover the change.
+- A component with no test file of its own gets the universal tests only.
+- Voice tests are out of scope and never listed. The design checklist's low vision and color perception rows run as visual checks.
 - Internal components (`nys-label`, `nys-errormessage`, `nys-fileitem`) are tested through the components that use them.
-- Which tests run for which change is set in each checklist. See [the checklist format](src/a11y/README.md).
 
 ### Batteries
 
 | Core (every PR) | Full adds |
 | --- | --- |
 | Keyboard, mouse, visual inspection (Windows, Chrome) | VoiceOver (Mac) |
-| JAWS, NVDA (Windows, Chrome) | Text resize, reflow (Android) |
+| NVDA, JAWS (Windows, Chrome) | Zoom and text size (Android) |
 | VoiceOver (iOS), TalkBack (Android) | |
-| Text resize, reflow (Chrome, iOS) | |
+| Zoom and text size (Chrome, iOS) | |
 
 Phones are tested with their screen reader and zoom only, not a keyboard or mouse. Voice control and high contrast themes are out of scope.
 
@@ -79,7 +82,7 @@ If week 1 can't fit everything, test changed components first, then spot checks.
 
 1. Open the issue and the review app link.
 2. Test one component at a time, and finish one tool before switching.
-3. Read the component's "What to look at" note first.
+3. For a spot check, read the component's tests on its docs page and run the ones that cover the change.
 4. Check a box only when the test passes on every story it applies to.
 5. When a test fails, leave the box unchecked. File a bug and link it in a comment.
 6. When you're done, every box is either checked or has a bug. Post a one-line summary and close the issue.
@@ -88,7 +91,7 @@ You don't need to retest what the axe scan already reports. Just make sure each 
 
 ## Bugs and severity
 
-File one bug per problem with the [Accessibility Bug template](.github/ISSUE_TEMPLATE/bug-a11y.md). Include:
+File one bug per problem with the [Accessibility Bug template](../../.github/ISSUE_TEMPLATE/bug-a11y.md). Include:
 
 - the story URL
 - the assistive technology, browser and versions
@@ -103,11 +106,11 @@ File one bug per problem with the [Accessibility Bug template](.github/ISSUE_TEM
 | Low | Minor AA issue or AAA failure | No |
 | Backlog | Best practice | No |
 
-## Checklists
+## Where the tests live
 
-- Component checklists are in `packages/<component>/src/<component>.a11y.json5`.
-- The universal checklist and the battery are in `src/a11y/`.
-- The universal checklist came from the Modal page. The accessibility team will replace or extend it.
+- Each component's tests are in `packages/<component>/src/<component>.a11y.json5`, the same file the docs site publishes. Format: [ACCESSIBILITY-TESTS.md](ACCESSIBILITY-TESTS.md).
+- The universal tests and the battery are in `src/a11y/`. See [its README](README.md).
+- The universal tests came from the Modal page. The accessibility team will replace or extend them.
 - New features add tests. Bugs that no test caught add tests.
 - CI runs `npm run a11y:check`.
 
