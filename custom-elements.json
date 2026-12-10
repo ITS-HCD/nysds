@@ -18569,6 +18569,16 @@
             },
             {
               "kind": "field",
+              "name": "_translateDisclaimer",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "Active translation disclaimer HTML string (null when English or dismissed)."
+            },
+            {
+              "kind": "field",
               "name": "hideTranslate",
               "type": {
                 "text": "boolean"
@@ -19048,6 +19058,11 @@
               },
               "privacy": "private",
               "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "_renderTranslateDisclaimer",
+              "privacy": "private"
             }
           ],
           "events": [
