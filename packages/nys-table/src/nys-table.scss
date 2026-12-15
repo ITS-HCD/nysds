@@ -7,6 +7,8 @@
 // inherit down (through the <slot>) into the slotted table.
 
 :host {
+  display: block;
+
   --_nys-table-width: 100%;
   --_nys-table-radius: var(--nys-radius-xl, 12px);
   --_nys-table-padding: var(--nys-space-100, 8px);
@@ -51,6 +53,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--nys-space-150, 12px);
+}
+
+/* After :host([download]) so it wins at equal specificity. */
+:host([hidden]) {
+  display: none;
 }
 
 .nys-table {

@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Anything that can be overridden should be defined here */
 
   /* Global Stepper Styles */
@@ -20,6 +22,10 @@
   );
   --_nys-step-color: var(--nys-color-text, #1b1b1b);
   --_nys-stepper-background-color: var(--nys-color-surface-raised, #f6f6f6);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .nys-stepper {

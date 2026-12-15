@@ -36,6 +36,18 @@
   --_nys-tabpanel-max-height: var(--nys-tabpanel-max-height);
 }
 
+:host(nys-tabgroup) {
+  display: block;
+}
+
+:host(nys-tab) {
+  display: inline-flex;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
 .nys-tab {
   display: inline-flex;
   align-items: center;

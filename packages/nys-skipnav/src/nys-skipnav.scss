@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Skipnav Styles */
   --_nys-skipnav-padding--y: var(--nys-space-100, 8px);
   --_nys-skipnav-padding--x: var(--nys-space-200, 16px);
@@ -32,6 +34,10 @@
   /* Color */
   --_nys-skipnav-color: var(--nys-color-link, #004dd1);
   --_nys-skipnav-background-color: var(--nys-color-surface, #ffffff);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .nys-skipnav__link {

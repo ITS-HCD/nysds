@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Anything that can be overridden should be defined here */
 
   /* Global Breadcrumbs Styles */
@@ -38,6 +40,10 @@
     --nys-max-width--content,
     var(--nys-breadcrumbs-max-width--content, 1280px)
   );
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .nys-breadcrumbs {
