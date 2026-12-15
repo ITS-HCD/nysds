@@ -83,7 +83,7 @@ test("validation catches common mistakes", () => {
       path.join(root, "src/scripts/a11y-tests/wcag.json"),
     );
     write(
-      "packages/nys-x/src/nys-x.a11y.json5",
+      "packages/nys-x/src/nys-x.a11y.json",
       JSON.stringify({
         watch: ["nys-nope"],
         extra: true,

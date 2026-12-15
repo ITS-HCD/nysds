@@ -3,7 +3,7 @@
 //
 // Lists the pull requests merged since the last release tag from the local
 // git history, maps their changed files to components through each
-// component's `watch` list in packages/nys-{name}/src/nys-{name}.a11y.json5,
+// component's `watch` list in packages/nys-{name}/src/nys-{name}.a11y.json,
 // and picks the test categories each change could break. Prints a GitHub
 // issue body in the shape of the "Accessibility Task" template. It doesn't
 // file or assign anything.
@@ -19,7 +19,7 @@
 // Run `git fetch origin --tags` first so the tag and branch are current.
 //
 // The test categories, their titles, the Core battery's tools, and the design
-// checklist groups all come from src/a11y/battery.a11y.json5, the same file
+// checklist groups all come from src/a11y/battery.a11y.json, the same file
 // each PR's testing issue uses, so release and PR testing stay in step.
 //
 // Guide: src/a11y/ACCESSIBILITY-RELEASE-SCOPING.md
@@ -150,7 +150,7 @@ function classify({ filename: file, patch }) {
   const name = parts[parts.length - 1];
   if (/\.(stories|test|spec|figma)\.[jt]sx?$/.test(name)) return null;
   // The accessibility test data itself.
-  if (/\.a11y\.json5$/.test(name)) return null;
+  if (/\.a11y\.json$/.test(name)) return null;
   if (/\.(md|mdx|json)$/.test(name)) return null;
   if (/\.(s?css)$/.test(name)) return { pkg, kind: "visual" };
   if (/\.[jt]sx?$/.test(name))
@@ -261,7 +261,7 @@ function main() {
   );
   if (args.preview) lines.push(`**Test on:** ${args.preview}`, "");
   lines.push(
-    "When you finish, open a PR in ITS-HCD/nysds that updates each tested component's `status` values and `lastTested` in `packages/nys-{name}/src/nys-{name}.a11y.json5`.",
+    "When you finish, open a PR in ITS-HCD/nysds that updates each tested component's `status` values and `lastTested` in `packages/nys-{name}/src/nys-{name}.a11y.json`.",
     "",
   );
   // One box per Core battery tool, straight from the battery file.
