@@ -80,7 +80,18 @@ export type NysSelectChangeEvent = CustomEvent<NysSelectChangeDetail>;
  *
  * @example Placeholder
  * ```html
- * <nys-select label="Select your favorite borough" id="borough" placeholder="Choose a borough" required>
+ * <nys-select label="Select your favorite borough" id="borough" placeholder required>
+ *   <option value="bronx" label="The Bronx"></option>
+ *   <option value="brooklyn" label="Brooklyn"></option>
+ *   <option value="manhattan" label="Manhattan"></option>
+ *   <option value="staten_island" label="Staten Island"></option>
+ *   <option value="queens" label="Queens"></option>
+ * </nys-select>
+ * ```
+ *
+ * @example Custom placeholder
+ * ```html
+ * <nys-select label="Select your favorite borough" id="borough" placeholder="Choose..." required>
  *   <option value="bronx" label="The Bronx"></option>
  *   <option value="brooklyn" label="Brooklyn"></option>
  *   <option value="manhattan" label="Manhattan"></option>
