@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Onthispage Styles */
   --_nys-onthispage-gap: var(--nys-space-150, 12px);
   --_nys-onthispage-border-radius: var(--nys-radius-round, 1776px);
@@ -68,6 +70,10 @@
       sans-serif
     )
   );
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 // Sticky is desktop-only + tablet (not sticky for mobile).

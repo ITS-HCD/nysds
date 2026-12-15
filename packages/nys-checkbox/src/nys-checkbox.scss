@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Anything that can be overridden should be defined here */
 
   /* Global Checkbox Styles */
@@ -94,6 +96,10 @@
     --nys-color-neutral-100,
     #d0d0ce
   );
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 /* Small Variant */

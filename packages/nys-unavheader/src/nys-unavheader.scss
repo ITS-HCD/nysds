@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Unav Header Styles */
   --_nys-unavheader-padding--gutter: var(--nys-gutter-xs, 20px);
   --_nys-unavheader-background-color: var(
@@ -46,6 +48,10 @@
       sans-serif
     )
   );
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .nys-unavheader {

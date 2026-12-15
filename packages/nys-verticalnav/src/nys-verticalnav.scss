@@ -190,3 +190,8 @@ nys-accordion {
     }
   }
 }
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+:host([hidden]) {
+  display: none;
+}
