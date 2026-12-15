@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Datepicker Styles */
   --_nys-datepicker-width: fit-content;
   --_nys-datepicker-width--input: var(--nys-form-width-md, 200px);
@@ -117,6 +119,10 @@
   );
   --_nys-datepicker-box-shadow-border--navigation: inset 0 0 0 1px
     var(--nys-color-neutral-900, #1b1b1b);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 :host([width="lg"]) {

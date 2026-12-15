@@ -58,6 +58,14 @@
   --_nys-dropdownmenuitem-outline-color: var(--nys-color-focus, #004dd1);
 }
 
+:host(nys-dropdownmenuitem) {
+  display: block;
+}
+
+:host(nys-dropdownmenuitem[hidden]) {
+  display: none;
+}
+
 .nys-dropdownmenu {
   position: fixed;
   top: 0;

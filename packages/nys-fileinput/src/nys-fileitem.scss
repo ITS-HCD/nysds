@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global fileitem Styles */
   --_nys-fileitem-border-radius: var(--nys-radius-md, 4px);
   --_nys-fileitem-padding: var(--nys-space-100, 8px) var(--nys-space-200, 16px);
@@ -31,6 +33,10 @@
     --nys-color-info,
     #004dd1
   );
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 /***** File List Item *****/

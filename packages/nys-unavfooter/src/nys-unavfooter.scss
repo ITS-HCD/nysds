@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Footer Styles */
   --_nys-unavfooter-color: var(
     --nys-color-link-reverse-neutral,
@@ -39,6 +41,10 @@
   );
   --_nys-unavfooter-text-decoration-thickness: var(--nys-size-2px, 2px);
   box-sizing: border-box;
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 *,

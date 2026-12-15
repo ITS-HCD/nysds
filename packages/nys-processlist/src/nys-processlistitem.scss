@@ -143,3 +143,8 @@
   line-height: var(--_nys-processlistitem-line-height--description);
   letter-spacing: var(--_nys-processlistitem-letter-spacing--description);
 }
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+:host([hidden]) {
+  display: none;
+}

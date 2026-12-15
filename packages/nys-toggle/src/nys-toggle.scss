@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Toggle Styles */
   --_nys-toggle-width: var(--nys-font-size-8xl, 44px);
   --_nys-toggle-height: var(--nys-size-300, 24px);
@@ -42,6 +44,10 @@
   );
   --_nys-toggle-color-ink-reverse: var(--nys-color-ink-reverse, #ffffff);
   --_nys-toggle-color--disabled: var(--nys-color-neutral-500, #797c7f);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 :host([inverted]) {
