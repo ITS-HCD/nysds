@@ -14,10 +14,10 @@
  *     generator), gets a spot check: one box per kind of testing that change
  *     can break, each with one tool.
  *
- * Tests come from src/a11y/universal.a11y.json5 and, for each component,
- * packages/<component>/src/<component>.a11y.json5 when it exists, the same
+ * Tests come from src/a11y/universal.a11y.json and, for each component,
+ * packages/<component>/src/<component>.a11y.json when it exists, the same
  * files the docs site publishes (format: src/a11y/ACCESSIBILITY-TESTS.md).
- * src/a11y/battery.a11y.json5 maps each test category to its tools: the Core
+ * src/a11y/battery.a11y.json maps each test category to its tools: the Core
  * battery for every PR, the Full battery for new components or PRs labelled
  * "a11y: full battery". Voice tests are out of scope and never listed.
  *
@@ -345,7 +345,7 @@ export function renderComponent({
   if (!checklist) {
     lines.push(
       "> [!NOTE]",
-      `> This component has no test file of its own yet (\`packages/${dir}/src/${dir}.a11y.json5\`), so only the universal tests are listed. While you test, also try every story the way a user would and file anything that seems wrong.`,
+      `> This component has no test file of its own yet (\`packages/${dir}/src/${dir}.a11y.json\`), so only the universal tests are listed. While you test, also try every story the way a user would and file anything that seems wrong.`,
       "",
     );
   }

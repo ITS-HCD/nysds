@@ -20,11 +20,11 @@ The script answers one question: which components changed in this release, and w
    | Stories, unit tests, Figma files, accessibility test data, Markdown, JSON, or a source change that touches only comments | Nothing                                                                                      |
    | The `mcp-server`, `codegen`, `react`, `angular`, or `vue` package                                                        | Nothing                                                                                      |
 
-4. It maps each changed package to components through the `watch` list in each component's test data file, `packages/nys-{name}/src/nys-{name}.a11y.json5`. A component is in scope only if a changed package is on its `watch` list.
+4. It maps each changed package to components through the `watch` list in each component's test data file, `packages/nys-{name}/src/nys-{name}.a11y.json`. A component is in scope only if a changed package is on its `watch` list.
 5. It sorts the components into two lists:
    - **Components to test:** the component's own package changed. These get a checkbox for each test in the affected categories.
    - **Spot checks:** only a package the component uses changed, such as `nys-button`. These get one checkbox each. A shared fix can touch a dozen components this way, and a spot check of the part that package renders keeps the assignment a reasonable size.
-6. It prints a draft issue in the shape of the Accessibility Task template: the Core battery checklist (from `src/a11y/battery.a11y.json5`), the components to test, and the spot checks. Each test's checkbox links to that test on the component's checklist page.
+6. It prints a draft issue in the shape of the Accessibility Task template: the Core battery checklist (from `src/a11y/battery.a11y.json`), the components to test, and the spot checks. Each test's checkbox links to that test on the component's checklist page.
 
 For example, the v1.24.0 release produces 10 components to test and 11 spot checks. A single `nys-button` and `nys-tooltip` fix (#2002) accounts for all 11 spot checks.
 
@@ -57,7 +57,7 @@ You need a clone of this repo with current tags and branches. To file the issue,
 3. Tick each test that passes.
 4. For each failure, file a bug with the **Accessibility Bug** template. Include the test's link, and link the bug next to the test in the issue.
 5. Before the release merges, tell the release lead about open failures. The release lead decides whether each failure blocks the release or goes under "Known accessibility issues" in the release notes.
-6. Open a PR in this repo that updates `packages/nys-{name}/src/nys-{name}.a11y.json5` for each tested component:
+6. Open a PR in this repo that updates `packages/nys-{name}/src/nys-{name}.a11y.json` for each tested component:
    - Set each tested test's `status` to `pass` or `fail`.
    - Set `lastTested` to the release version and the test date, such as `{ version: "1.25.0", date: "2027-01-15" }`.
 

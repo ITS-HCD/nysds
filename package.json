@@ -1,6 +1,6 @@
 {
   "name": "@nysds/components",
-  "version": "1.24.1",
+  "version": "1.24.3-alpha-1",
   "description": "New York State's design system and code component library.",
   "type": "module",
   "workspaces": [
@@ -124,7 +124,6 @@
     "eslint-plugin-prettier": "^5.5.5",
     "eslint-plugin-storybook": "10.6.3",
     "i": "^0.3.7",
-    "json5": "^2.2.3",
     "lit": "^3.3.1",
     "lit-analyzer": "^2.0.3",
     "pixelmatch": "^7.2.0",

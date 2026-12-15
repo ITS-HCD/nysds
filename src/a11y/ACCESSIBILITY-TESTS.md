@@ -1,6 +1,6 @@
 # Accessibility test data
 
-Each component package holds the accessibility tests for that component in `packages/nys-{name}/src/nys-{name}.a11y.json5`, next to its stories and `.figma.ts` file. The tests version with the code, so a PR that changes a component's behavior can update its tests in the same change.
+Each component package holds the accessibility tests for that component in `packages/nys-{name}/src/nys-{name}.a11y.json`, next to its stories and `.figma.ts` file. The tests version with the code, so a PR that changes a component's behavior can update its tests in the same change.
 
 The same files build each pull request's accessibility testing issue. See [the testing plan](ACCESSIBILITY-TESTING.md).
 
@@ -16,46 +16,45 @@ CI runs the same check on every pull request and fails the PR if a file breaks a
 
 ## File format
 
-Files use [JSON5](https://json5.org/), so you can add comments.
+Files are plain JSON: double-quoted keys and strings, no comments, and no trailing commas.
 
-```json5
+```json
 {
-  // Packages whose changes can affect this component. Release scoping uses
-  // this list to decide what to test.
-  watch: ["nys-accordion", "nys-icon"],
-
-  // The release and date of the last full test run, or null.
-  lastTested: { version: "1.24.0", date: "2026-11-20" },
-
-  // Test categories. Leave out a category that doesn't apply to the component.
-  keyboard: [
+  "watch": ["nys-accordion", "nys-icon"],
+  "lastTested": { "version": "1.24.0", "date": "2026-11-20" },
+  "keyboard": [
     {
-      id: "kb-1",
-      scenario: "WHEN I use <kbd>Tab</kbd> to move focus to an accordion",
-      requirements: [
-        "THEN I see focus is strongly visually indicated on the header by outline and background color.",
+      "id": "kb-1",
+      "scenario": "WHEN I use <kbd>Tab</kbd> to move focus to an accordion",
+      "requirements": [
+        "THEN I see focus is strongly visually indicated on the header by outline and background color."
       ],
-      status: "pass",
-    },
+      "status": "pass"
+    }
   ],
-  mouse: [],
-  screenReader: [],
-  screenReaderMobile: [],
-  voice: [],
-  zoom: [],
-
-  // Design-stage checklist, grouped by disability.
-  checklist: {
+  "mouse": [],
+  "screenReader": [],
+  "screenReaderMobile": [],
+  "voice": [],
+  "zoom": [],
+  "checklist": {
     "low vision": [
-      { text: "Text has a 4.5:1 minimum contrast ratio", sc: "1.4.3" },
-    ],
-  },
+      { "text": "Text has a 4.5:1 minimum contrast ratio", "sc": "1.4.3" }
+    ]
+  }
 }
 ```
 
+| Field | What it holds |
+| --- | --- |
+| `watch` | Packages whose changes can affect this component. Release scoping uses this list to decide what to test. |
+| `lastTested` | The release and date of the last full test run, or `null`. |
+| `keyboard`, `mouse`, `screenReader`, `screenReaderMobile`, `voice`, `zoom` | The tests in each category. Leave out a category that doesn't apply to the component. |
+| `checklist` | The design-stage checklist, grouped by disability. |
+
 ## Rules
 
-- **File name.** Name the file after its package folder, such as `packages/nys-accordion/src/nys-accordion.a11y.json5`. The docs site uses the name without `nys-` as the page URL.
+- **File name.** Name the file after its package folder, such as `packages/nys-accordion/src/nys-accordion.a11y.json`. The docs site uses the name without `nys-` as the page URL.
 - **Watch list.** List the component's own package, such as `nys-accordion`, plus every package it renders, such as `nys-icon`. Use folder names in `packages/`. Each entry must be a folder that exists.
 - **Test categories.** Use only `keyboard`, `mouse`, `screenReader`, `screenReaderMobile`, `voice`, and `zoom`. Pages show them in that order.
 - **Test IDs.** Each test needs an `id` that's unique within the file. Use only lowercase letters, numbers, and hyphens. The page uses it as an anchor, such as `#accordion-kb-1`, so release issues and bug reports can link to one test.
@@ -72,7 +71,7 @@ A tester runs these tests on the component's own docs page. Write tests that can
 - **Test what NYSDS controls.** Test the component's roles, names, states, keyboard behavior, focus movement, announcements, and visual states. Leave out browser behavior, such as Enter following a link, and host page behavior, such as search results loading. Test the component's own output instead, such as a `nys-change` event or an updated current page.
 - **Give each requirement one outcome.** A requirement that passes either way, such as "the screen reader announces a separator, or nothing," can't fail. Decide which outcome the component should have, and test that.
 - **Skip categories that don't apply.** A static component, such as a divider, may need only a few tests. Don't add a test to a category only to fill it.
-- **Mark unconfirmed behavior.** When the component's documentation doesn't describe a behavior a test depends on, add a `// REVIEW:` comment before `status`. The first test run confirms it.
+- **Confirm unclear behavior first.** When the component's documentation doesn't describe a behavior a test depends on, confirm it with the component's owner before you add the test, or note the question in the pull request. JSON has no comments, so the file can't carry the note.
 - **Put author duties in the checklist.** Choices that belong to the team building a page, such as writing a heading for each section, go in `checklist`, not in a test.
 - **Name the part in checklist rows.** "The toggle track meets 3:1 against the background in on, off, and inverted states" tells a designer what to check. "Non-text contrast is 3:1" doesn't.
 

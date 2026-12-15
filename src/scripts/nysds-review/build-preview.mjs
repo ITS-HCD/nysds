@@ -75,10 +75,10 @@ const NYSDS_BUNDLE = path.join(ROOT, "dist/nysds.js");
 const SHARED_PACKAGES = new Set(["tokens", "styles", "internals", "codegen"]);
 const SHARED_FILES = new Set(["src/scripts/generate-stories.mjs"]);
 // Changed files that never make a component "affected" (see changedFiles).
-// Accessibility checklists (*.a11y.json5) are ignored too: editing a checklist
+// Accessibility checklists (*.a11y.json) are ignored too: editing a checklist
 // changes what testers check, not what the component renders.
 const IGNORED_CHANGES =
-  /(\.md|(^|\/)package\.json|\.test\.ts|\.stories\.ts|\.a11y\.json5)$/;
+  /(\.md|(^|\/)package\.json|\.test\.ts|\.stories\.ts|\.a11y\.json)$/;
 
 // --- Affected packages ------------------------------------------------------
 

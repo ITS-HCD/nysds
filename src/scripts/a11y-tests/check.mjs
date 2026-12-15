@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks every accessibility test file: each component's
-// packages/nys-{name}/src/nys-{name}.a11y.json5, plus src/a11y/universal.a11y.json5
-// and src/a11y/battery.a11y.json5. Exits with code 1 and lists every problem
+// packages/nys-{name}/src/nys-{name}.a11y.json, plus src/a11y/universal.a11y.json
+// and src/a11y/battery.a11y.json. Exits with code 1 and lists every problem
 // when any file breaks a rule, so CI fails the PR.
 //
 // Usage: npm run a11y:check

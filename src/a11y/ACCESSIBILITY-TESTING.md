@@ -108,7 +108,7 @@ File one bug per problem with the [Accessibility Bug template](../../.github/ISS
 
 ## Where the tests live
 
-- Each component's tests are in `packages/<component>/src/<component>.a11y.json5`, the same file the docs site publishes. Format: [ACCESSIBILITY-TESTS.md](ACCESSIBILITY-TESTS.md).
+- Each component's tests are in `packages/<component>/src/<component>.a11y.json`, the same file the docs site publishes. Format: [ACCESSIBILITY-TESTS.md](ACCESSIBILITY-TESTS.md).
 - The universal tests and the battery are in `src/a11y/`. See [its README](README.md).
 - The universal tests came from the Modal page. The accessibility team will replace or extend them.
 - New features add tests. Bugs that no test caught add tests.

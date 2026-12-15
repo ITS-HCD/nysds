@@ -3,12 +3,12 @@
 // the validation rules live in one place.
 //
 // The data comes in three kinds of file:
-//   packages/nys-{name}/src/nys-{name}.a11y.json5
+//   packages/nys-{name}/src/nys-{name}.a11y.json
 //       One per component: that component's own tests and design checklist.
 //       The docs site builds the component's test page from it.
-//   src/a11y/universal.a11y.json5
+//   src/a11y/universal.a11y.json
 //       Tests every component gets in a PR's testing issue, on top of its own.
-//   src/a11y/battery.a11y.json5
+//   src/a11y/battery.a11y.json
 //       The assistive technology (AT) tools, and which tools run each test
 //       category. It holds no tests.
 //
@@ -22,7 +22,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import JSON5 from "json5";
 
 // The repository root. Every function takes an optional `root` so the tests
 // can point them at a scratch copy of the repo.
@@ -34,8 +33,8 @@ export const ROOT = path.resolve(
 // --- Locations (relative to the repo root) ----------------------------------
 
 export const A11Y_DIR = "src/a11y";
-export const UNIVERSAL_FILE = `${A11Y_DIR}/universal.a11y.json5`;
-export const BATTERY_FILE = `${A11Y_DIR}/battery.a11y.json5`;
+export const UNIVERSAL_FILE = `${A11Y_DIR}/universal.a11y.json`;
+export const BATTERY_FILE = `${A11Y_DIR}/battery.a11y.json`;
 // Guides. Testing issues link to these, so keep the paths in step with the files.
 export const FORMAT_DOC = `${A11Y_DIR}/ACCESSIBILITY-TESTS.md`;
 export const PLAN_DOC = `${A11Y_DIR}/ACCESSIBILITY-TESTING.md`;
@@ -43,7 +42,7 @@ export const HOW_TO_DOC = `${A11Y_DIR}/ACCESSIBILITY-HOW-TO-TEST.md`;
 // WCAG 2.2 A and AA success criteria, used to check each checklist row's `sc`.
 const WCAG_FILE = "src/scripts/a11y-tests/wcag.json";
 
-const FILE_SUFFIX = ".a11y.json5";
+const FILE_SUFFIX = ".a11y.json";
 
 // --- Vocabulary --------------------------------------------------------------
 
@@ -115,7 +114,7 @@ export function readA11yTestFiles(root = ROOT) {
         rel: path.relative(root, file),
       };
       try {
-        entry.data = JSON5.parse(fs.readFileSync(file, "utf8"));
+        entry.data = JSON.parse(fs.readFileSync(file, "utf8"));
       } catch (err) {
         entry.error = err.message;
       }
@@ -127,12 +126,12 @@ export function readA11yTestFiles(root = ROOT) {
 
 /** Tests every component gets in a PR's testing issue, in the component format. */
 export function loadUniversal(root = ROOT) {
-  return JSON5.parse(fs.readFileSync(path.join(root, UNIVERSAL_FILE), "utf8"));
+  return JSON.parse(fs.readFileSync(path.join(root, UNIVERSAL_FILE), "utf8"));
 }
 
 /** The AT tools, and the tools that run each test category. */
 export function loadBattery(root = ROOT) {
-  return JSON5.parse(fs.readFileSync(path.join(root, BATTERY_FILE), "utf8"));
+  return JSON.parse(fs.readFileSync(path.join(root, BATTERY_FILE), "utf8"));
 }
 
 // --- Validation --------------------------------------------------------------
