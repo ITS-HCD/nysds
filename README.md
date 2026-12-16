@@ -33,3 +33,7 @@ npm install @nysds/components @nysds/styles
 <script type="module" src="[path-to-dir]/nysds.js"></script>
 <link rel="stylesheet" href="[path-to-dir]/nysds-full.min.css" />
 ```
+
+## Contributing & Local Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md#local-development) for monorepo layout, local setup, and development commands.
