@@ -54,9 +54,8 @@ npm install
 
 ### Common Commands
 
-- **Dev server (Vite):** `npm run dev`
 - **Storybook (port 6006):** `npm run storybook` (or `npm run storybook:build:all` to build all packages first)
-- **Tests (root-level):** `npm test` (runs Web Test Runner across the repo; note that `npm test` wraps `wtr --node-resolve || true`, and running `wtr` per package can exit non-zero if `pretest` Playwright browsers aren't installed or if a package has no matching test files)
+- **Tests (root-level):** `npm run test` (runs Web Test Runner across the repo; note that `npm run test` wraps `wtr --node-resolve || true`, and running `wtr` per package can exit non-zero if `pretest` Playwright browsers aren't installed or if a package has no matching test files)
 - **Build all packages & wrappers:** `npm run build:all` (or `npm run build:packages` for component packages only)
 - **Generators:**
   - Scaffold a new component: `npm run gen:new-comp`
