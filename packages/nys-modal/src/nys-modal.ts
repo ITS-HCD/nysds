@@ -185,6 +185,12 @@ export type NysModalCloseEvent = CustomEvent<NysModalCloseDetail>;
  *   </nys-modal>
  * </div>
  * ```
+ *
+ * @example Testing
+ * <nys-modal heading="About the beta" open>
+ * <p><a href="#inside">Link inside the dialog</a></p>
+ * </nys-modal>
+ * <a href="#behind">Link behind the overlay</a>
  */
 
 export class NysModal extends NysElement {
@@ -216,14 +222,9 @@ export class NysModal extends NysElement {
   /** Prevents dismissal via close button or Escape key. User must take an action. */
   @property({ type: Boolean, reflect: true }) mandatory = false;
 
-  /**
-   * Modal width: `sm` (400px), `md` (600px), or `lg` (800px).
-   * @default "md"
-   */
-  @property({ type: String, reflect: true }) width: "sm" | "md" | "lg" = "md";
-
   private _actionButtonSlot: HTMLSlotElement | null = null; // cache action button slots (if given) so we can manipulate their widths for mobile vs desktop
   private _prevFocusedElement: HTMLElement | null = null;
+  private _originalHtmlOverflow: string | null = null;
   private _originalBodyOverflow: string | null = null;
   private _mobileMedia = window.matchMedia("(max-width: 480px)");
 
@@ -267,15 +268,16 @@ export class NysModal extends NysElement {
   }
 
   async updated(changeProps: Map<string, any>) {
+    const wasOpen = changeProps.get("open") as boolean | undefined;
     // Hide main body's scroll bar if modal is open/active
     if (changeProps.has("open")) {
       if (this.open) {
-        this._hideBodyScroll();
-        this._dispatchOpenEvent();
-        await this.updateComplete;
         this._savePrevFocused();
+        this._hideBodyScroll();
+        this._showDialog();
+        this._dispatchOpenEvent();
         this._focusOnModal();
-      } else {
+      } else if (wasOpen) {
         this._restorePrevFocused();
         this._restoreBodyScroll();
         this._dispatchCloseEvent();
@@ -288,17 +290,47 @@ export class NysModal extends NysElement {
    * --------------------------------------------------------------------------
    */
 
+  private _showDialog() {
+    const dialog = this.shadowRoot?.querySelector<HTMLDialogElement>("dialog");
+    if (dialog?.isConnected && !dialog.open) dialog.showModal();
+  }
+
+  // When users press "Escape" key.
+  private _handleCancel = (e: Event) => {
+    if (this.mandatory) e.preventDefault();
+  };
+
+  // Native close that bypassed `open` (e.g. a repeated Escape or a
+  // method="dialog" form). Mandatory modals reopen, others sync `open`.
+  private _handleDialogClose = () => {
+    if (!this.open) return;
+
+    if (this.mandatory) {
+      this._showDialog();
+    } else {
+      this._closeModal();
+    }
+  };
+
   private _hideBodyScroll() {
     if (this._originalBodyOverflow === null) {
       this._originalBodyOverflow = document.body.style.overflow;
     }
+    if (this._originalHtmlOverflow === null) {
+      this._originalHtmlOverflow = document.documentElement.style.overflow;
+    }
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
   }
 
   private _restoreBodyScroll() {
     if (this._originalBodyOverflow !== null) {
       document.body.style.overflow = this._originalBodyOverflow;
       this._originalBodyOverflow = null;
+    }
+    if (this._originalHtmlOverflow !== null) {
+      document.documentElement.style.overflow = this._originalHtmlOverflow;
+      this._originalHtmlOverflow = null;
     }
   }
 
@@ -481,7 +513,6 @@ export class NysModal extends NysElement {
 
   private _closeModal() {
     this.open = false;
-    this._dispatchCloseEvent();
   }
 
   render() {
@@ -497,56 +528,55 @@ export class NysModal extends NysElement {
     const describedBy = this._getAriaDescribedBy() || undefined;
 
     return this.open
-      ? html`<div class="nys-modal-overlay">
-          <div
-            class="nys-modal"
-            tabindex="-1"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="${ifDefined(labelledBy)}"
-            aria-label="${ifDefined(label)}"
-            aria-describedby="${ifDefined(describedBy)}"
-          >
-            <div class="nys-modal_header">
-              <div class="nys-modal_header-inner">
-                ${hasHeading
-                  ? html`<h2 id="${this.id}-heading">${this.heading}</h2>`
-                  : ""}
-                ${!this.mandatory
-                  ? html`<nys-button
-                      id="dismiss-modal"
-                      circle
-                      icon="close"
-                      variant="ghost"
-                      label="Close this window"
-                      @nys-click=${this._closeModal}
-                    ></nys-button>`
+      ? html`<dialog
+          class="nys-modal-dialog"
+          aria-labelledby="${ifDefined(labelledBy)}"
+          aria-label="${ifDefined(label)}"
+          aria-describedby="${ifDefined(describedBy)}"
+          @cancel=${this._handleCancel}
+          @close=${this._handleDialogClose}
+        >
+          <div class="nys-modal-overlay">
+            <div class="nys-modal" tabindex="-1">
+              <div class="nys-modal_header">
+                <div class="nys-modal_header-inner">
+                  ${hasHeading
+                    ? html`<h2 id="${this.id}-heading">${this.heading}</h2>`
+                    : ""}
+                  ${!this.mandatory
+                    ? html`<nys-button
+                        id="dismiss-modal"
+                        circle
+                        icon="close"
+                        variant="ghost"
+                        label="Close this window"
+                        @nys-click=${this._closeModal}
+                      ></nys-button>`
+                    : ""}
+                </div>
+                ${this.subheading
+                  ? html`<p id="${this.id}-subheading">${this.subheading}</p>`
                   : ""}
               </div>
-              ${this.subheading
-                ? html`<p id="${this.id}-subheading">${this.subheading}</p>`
-                : ""}
-            </div>
-
-            <div
-              id="${this.id}-desc"
-              class="nys-modal_body ${!this.hasBodySlots ? "hidden" : ""}"
-            >
-              <div class="nys-modal_body-inner">
-                <slot @slotchange=${this._handleBodySlotChange}></slot>
+              <div
+                id="${this.id}-desc"
+                class="nys-modal_body ${!this.hasBodySlots ? "hidden" : ""}"
+              >
+                <div class="nys-modal_body-inner">
+                  <slot @slotchange=${this._handleBodySlotChange}></slot>
+                </div>
               </div>
-            </div>
-
-            <div
-              class="nys-modal_footer ${!this.hasActionSlots ? "hidden" : ""}"
-            >
-              <slot
-                name="actions"
-                @slotchange=${this._handleActionSlotChange}
-              ></slot>
+              <div
+                class="nys-modal_footer ${!this.hasActionSlots ? "hidden" : ""}"
+              >
+                <slot
+                  name="actions"
+                  @slotchange=${this._handleActionSlotChange}
+                ></slot>
+              </div>
             </div>
           </div>
-        </div>`
+        </dialog>`
       : "";
   }
 }

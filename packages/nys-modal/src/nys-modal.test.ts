@@ -24,8 +24,7 @@ function accessibleName(root: ShadowRoot, el: Element): string {
   return el.getAttribute("aria-label")?.trim() ?? "";
 }
 
-const getDialog = (el: NysModal) =>
-  el.shadowRoot!.querySelector('[role="dialog"]')!;
+const getDialog = (el: NysModal) => el.shadowRoot!.querySelector("dialog")!;
 
 describe("nys-modal", () => {
   it("renders the component", async () => {
@@ -198,6 +197,41 @@ describe("nys-modal", () => {
     expect(closeFired).to.be.false;
   });
 
+  it("fires nys-close only once when closed with Escape", async () => {
+    const el = await fixture<NysModal>(
+      html`<nys-modal heading="Test" open></nys-modal>`,
+    );
+    await el.updateComplete;
+
+    let closeCount = 0;
+    el.addEventListener("nys-close", () => closeCount++);
+
+    const event = new KeyboardEvent("keydown", {
+      key: "Escape",
+      cancelable: true,
+      bubbles: true,
+    });
+    window.dispatchEvent(event);
+    await el.updateComplete;
+
+    expect(closeCount).to.equal(1);
+  });
+
+  it("_closeModal fires nys-close only once", async () => {
+    const el = await fixture<NysModal>(
+      html`<nys-modal heading="Test" open></nys-modal>`,
+    );
+    await el.updateComplete;
+
+    let closeCount = 0;
+    el.addEventListener("nys-close", () => closeCount++);
+
+    (el as any)._closeModal();
+    await el.updateComplete;
+
+    expect(closeCount).to.equal(1);
+  });
+
   it("Tab does nothing special when there are no focusable elements", async () => {
     const el = await fixture<NysModal>(
       html`<nys-modal heading="Test" open mandatory></nys-modal>`,
@@ -290,6 +324,26 @@ describe("nys-modal", () => {
     expect(closeDetail.id).to.equal("my-modal");
   });
 
+  it("restores the previous html and body overflow on close", async () => {
+    document.documentElement.style.overflow = "scroll";
+    document.body.style.overflow = "auto";
+
+    const el = await fixture<NysModal>(
+      html`<nys-modal heading="Test" open></nys-modal>`,
+    );
+    expect(document.documentElement.style.overflow).to.equal("hidden");
+
+    el.open = false;
+    await el.updateComplete;
+
+    expect(document.documentElement.style.overflow).to.equal("scroll");
+    expect(document.body.style.overflow).to.equal("auto");
+
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+  });
+
+  /*** Accessibility ***/
   /*** Media query change ***/
   function setMobile(el: NysModal, isMobile: boolean) {
     const media = (el as any)._mobileMedia as MediaQueryList;
@@ -358,26 +412,22 @@ describe("nys-modal", () => {
   });
 
   /*** Regression (WCAG 4.1.2): dialog accessible name wiring ***/
-  it("puts role=dialog and aria-modal on the element that receives focus", async () => {
+  it("opens as a native dialog and focuses the modal box", async () => {
     const el = await fixture<NysModal>(
       html`<nys-modal heading="Update Available" open></nys-modal>`,
     );
     await el.updateComplete;
 
-    const dialog = getDialog(el);
-    // The dialog semantics belong on the modal box, not the backdrop.
-    expect(dialog.classList.contains("nys-modal")).to.be.true;
-    expect(dialog.getAttribute("aria-modal")).to.equal("true");
-    expect(dialog.getAttribute("tabindex")).to.equal("-1");
-
-    // The backdrop is presentational.
+    const dialog = getDialog(el) as HTMLDialogElement;
+    const box = el.shadowRoot!.querySelector(".nys-modal")!;
     const overlay = el.shadowRoot!.querySelector(".nys-modal-overlay")!;
-    expect(overlay.hasAttribute("role")).to.be.false;
-    expect(overlay.hasAttribute("aria-modal")).to.be.false;
 
-    // ...and it is the element focus is moved to when the modal opens.
+    expect(dialog.open).to.be.true;
+    expect(box.getAttribute("tabindex")).to.equal("-1");
+    expect(overlay.hasAttribute("role")).to.be.false;
+
     await nextFrame();
-    expect(el.shadowRoot!.activeElement).to.equal(dialog);
+    expect(el.shadowRoot!.activeElement).to.equal(box);
   });
 
   it("names the dialog from the visible heading via aria-labelledby", async () => {

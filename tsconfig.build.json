@@ -25,6 +25,7 @@
     { "path": "packages/nys-iconlist" },
     { "path": "packages/nys-label" },
     { "path": "packages/nys-modal" },
+    { "path": "packages/nys-onthispage" },
     { "path": "packages/nys-pagination" },
     { "path": "packages/nys-processlist" },
     { "path": "packages/nys-radiobutton" },
