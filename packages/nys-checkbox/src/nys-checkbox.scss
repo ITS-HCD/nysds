@@ -229,7 +229,7 @@
 .nys-checkbox__icon {
   position: absolute;
   top: 50%;
-  left: 50%;
+  inset-inline-start: 50%;
   transform: translate(-50%, -50%); /* Centering the icon visually */
   pointer-events: none;
   color: var(--nys-color-ink-reverse, #ffffff);

@@ -392,3 +392,31 @@ export const SuffixButtonRTL: Story = {
     },
   },
 };
+
+export const Autocomplete: Story = {
+  render: () => {
+    return html`
+      <nys-textinput
+        label="Full Name"
+        name="name"
+        autocomplete="name"
+      ></nys-textinput>
+      <nys-textinput
+        label="Email Address"
+        type="email"
+        name="email"
+        autocomplete="email"
+      ></nys-textinput>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-textinput label="Full Name" name="name" autocomplete="name"></nys-textinput>
+<nys-textinput label="Email Address" type="email" name="email" autocomplete="email"></nys-textinput>`,
+        type: "auto",
+      },
+    },
+  },
+};

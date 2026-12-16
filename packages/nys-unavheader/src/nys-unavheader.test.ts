@@ -4,6 +4,33 @@ import "../dist/nys-unavheader.js";
 import sinon from "sinon";
 
 describe("nys-unavheader", () => {
+  // --- Localize isolation -----------------------------------------------------
+  // The component looks for a <script id="nys-localize-api"> and, if it finds
+  // one, only attaches a `load` listener to it. Pre-seeding a src-less script
+  // means the real CDN script is never fetched and those listeners never fire,
+  // so nothing runs Localize.initialize outside a test's own control.
+  let localizeScript: HTMLScriptElement;
+
+  before(() => {
+    localizeScript = document.createElement("script");
+    localizeScript.id = "nys-localize-api";
+    document.head.appendChild(localizeScript);
+  });
+
+  after(() => {
+    localizeScript.remove();
+  });
+
+  // Always runs, even when a test fails midway, so a mock can't leak into the
+  // next fixture's connectedCallback.
+  afterEach(() => {
+    delete (window as any).Localize;
+  });
+
+  /** The translate disclaimer lives inside the component's shadow root. */
+  const disclaimerIn = (el: NysUnavHeader) =>
+    el.shadowRoot?.querySelector("nys-alert[data-translate-disclaimer='true']");
+
   it("should render with NYS logo link", async () => {
     const el = await fixture<NysUnavHeader>(
       html`<nys-unavheader></nys-unavheader>`,
@@ -28,19 +55,19 @@ describe("nys-unavheader", () => {
     ) as HTMLElement;
 
     expect(trustbarToggle).to.exist;
-    expect(el.trustbarVisible).to.be.false;
+    expect((el as any)._trustbarVisible).to.be.false;
 
     trustbarToggle.dispatchEvent(
       new MouseEvent("click", { bubbles: true, composed: true }),
     );
     await el.updateComplete;
-    expect(el.trustbarVisible).to.be.true;
+    expect((el as any)._trustbarVisible).to.be.true;
 
     trustbarToggle.dispatchEvent(
       new MouseEvent("click", { bubbles: true, composed: true }),
     );
     await el.updateComplete;
-    expect(el.trustbarVisible).to.be.false;
+    expect((el as any)._trustbarVisible).to.be.false;
   });
 
   it("toggles trustbar and manages focus when clicking the inline 'Here's how you know' button", async () => {
@@ -69,7 +96,7 @@ describe("nys-unavheader", () => {
     );
     await el.updateComplete;
 
-    expect(el.trustbarVisible).to.be.true;
+    expect((el as any)._trustbarVisible).to.be.true;
 
     // Focus should move to close button
     await el.updateComplete;
@@ -81,7 +108,7 @@ describe("nys-unavheader", () => {
     );
     await el.updateComplete;
 
-    expect(el.trustbarVisible).to.be.false;
+    expect((el as any)._trustbarVisible).to.be.false;
 
     // Focus should return to inline button
     await el.updateComplete;
@@ -162,8 +189,8 @@ describe("nys-unavheader", () => {
       html`<nys-unavheader></nys-unavheader>`,
     );
 
-    el.trustbarVisible = true;
-    el.languageVisible = true;
+    (el as any)._trustbarVisible = true;
+    (el as any)._languageVisible = true;
     await el.updateComplete;
 
     const searchBar = el.shadowRoot?.getElementById(
@@ -178,9 +205,9 @@ describe("nys-unavheader", () => {
     );
     await el.updateComplete;
 
-    expect(el.isSearchFocused).to.be.true;
-    expect(el.trustbarVisible).to.be.false;
-    expect(el.languageVisible).to.be.false;
+    expect((el as any)._isSearchFocused).to.be.true;
+    expect((el as any)._trustbarVisible).to.be.false;
+    expect((el as any)._languageVisible).to.be.false;
 
     // Blur
     searchBar.dispatchEvent(
@@ -188,7 +215,7 @@ describe("nys-unavheader", () => {
     );
     await el.updateComplete;
 
-    expect(el.isSearchFocused).to.be.false;
+    expect((el as any)._isSearchFocused).to.be.false;
   });
 
   it("blurs search input and clears focus on Escape key", async () => {
@@ -196,7 +223,7 @@ describe("nys-unavheader", () => {
       html`<nys-unavheader></nys-unavheader>`,
     );
 
-    el.isSearchFocused = true;
+    (el as any)._isSearchFocused = true;
     await el.updateComplete;
 
     const searchBar = el.shadowRoot?.getElementById(
@@ -218,7 +245,7 @@ describe("nys-unavheader", () => {
     await el.updateComplete;
 
     expect(blurSpy.calledOnce).to.be.true;
-    expect(el.isSearchFocused).to.be.false;
+    expect((el as any)._isSearchFocused).to.be.false;
   });
 
   it("triggers search handler on Enter key when value is non-empty", async () => {
@@ -661,6 +688,8 @@ describe("nys-unavheader", () => {
 
     const calls: string[] = [];
     (window as any).Localize = {
+      initialize: () => {},
+      hideWidget: () => {},
       setLanguage: (code: string) => calls.push(code),
     };
 
@@ -670,8 +699,6 @@ describe("nys-unavheader", () => {
     await el.updateComplete;
 
     expect(calls).to.deep.equal(["es"]);
-
-    delete (window as any).Localize;
   });
 
   it("shows the translate disclaimer when a language is clicked, even with Localize available", async () => {
@@ -690,7 +717,14 @@ describe("nys-unavheader", () => {
     ];
     await el.updateComplete;
 
-    (window as any).Localize = { setLanguage: () => {} };
+    (window as any).Localize = {
+      initialize: () => {},
+      hideWidget: () => {},
+      setLanguage: () => {},
+    };
+
+    // Nothing is shown before a user picks a language
+    expect(disclaimerIn(el)).to.not.exist;
 
     const langButtons = el.shadowRoot?.querySelectorAll(
       ".nys-unavheader__languagelink",
@@ -701,14 +735,15 @@ describe("nys-unavheader", () => {
     );
     await el.updateComplete;
 
-    const disclaimer = document.body.querySelector(
-      "nys-alert[data-translate-disclaimer='true']",
-    );
+    // The disclaimer renders inside the component's shadow root, not in
+    // document.body.
+    const disclaimer = disclaimerIn(el);
     expect(disclaimer).to.exist;
+    expect(disclaimer?.innerHTML).to.contain("Disclaimer text");
+    expect(document.body.querySelector("nys-alert[data-translate-disclaimer]"))
+      .to.not.exist;
 
-    disclaimer?.remove();
     document.documentElement.dir = "ltr";
-    delete (window as any).Localize;
   });
 
   it("initializes Localize with its default widget hidden and language directions configured", async () => {
@@ -745,8 +780,6 @@ describe("nys-unavheader", () => {
     expect(initOptions?.key).to.equal("test-key");
     expect(initOptions?.rememberLanguage).to.equal(true);
     expect(initOptions?.autoApprove).to.equal(true);
-
-    delete (window as any).Localize;
   });
 
   describe("localization and translation disclaimer updates", () => {
@@ -760,39 +793,38 @@ describe("nys-unavheader", () => {
     });
 
     afterEach(() => {
-      // Clean up document.body alerts
-      const existingDisclaimer = document.body.querySelector(
-        "nys-alert[data-translate-disclaimer='true']",
-      );
-      if (existingDisclaimer) {
-        existingDisclaimer.remove();
-      }
-      // Reset document direction
+      // Reset document direction and language
       document.documentElement.dir = "ltr";
       document.documentElement.lang = "en";
     });
 
     it("renders the correct disclaimer text for the active language if defined", async () => {
-      // Spanish should show the Spanish disclaimer
+      // Spanish should show the Spanish disclaimer. The alert is state-driven,
+      // so it only exists after the next render.
       (el as any)._updateTranslateDisclaimer("es");
-      const disclaimer = document.body.querySelector(
-        "nys-alert[data-translate-disclaimer='true']",
-      ) as HTMLElement;
+      await el.updateComplete;
+      const disclaimer = disclaimerIn(el) as HTMLElement;
       expect(disclaimer).to.exist;
       expect(disclaimer.innerHTML).to.contain(
         "Las traducciones automáticas no son perfectas",
       );
 
-      // Yiddish should show the Yiddish disclaimer
+      // Yiddish replaces it with the Yiddish disclaimer
       (el as any)._updateTranslateDisclaimer("yi");
-      const yiddishDisclaimer = document.body.querySelector(
-        "nys-alert[data-translate-disclaimer='true']",
-      ) as HTMLElement;
+      await el.updateComplete;
+      const yiddishDisclaimer = disclaimerIn(el) as HTMLElement;
       expect(yiddishDisclaimer).to.exist;
       expect(yiddishDisclaimer.innerHTML).to.contain("איבערזעצונג");
     });
 
     it("does not render a disclaimer alert if the selected language has no disclaimer", async () => {
+      // Show a real disclaimer first, so the final assertion proves the alert
+      // is removed rather than never having existed.
+      (el as any)._updateTranslateDisclaimer("es");
+      await el.updateComplete;
+      expect(disclaimerIn(el), "precondition: es disclaimer is showing").to
+        .exist;
+
       // Create a custom language with no disclaimer
       el.languages = [
         { code: "en", label: "English" },
@@ -801,10 +833,30 @@ describe("nys-unavheader", () => {
       await el.updateComplete;
 
       (el as any)._updateTranslateDisclaimer("custom");
-      const disclaimer = document.body.querySelector(
-        "nys-alert[data-translate-disclaimer='true']",
-      );
-      expect(disclaimer).to.not.exist;
+      await el.updateComplete;
+      expect(disclaimerIn(el)).to.not.exist;
+    });
+
+    it("removes the disclaimer when switching back to English", async () => {
+      (el as any)._updateTranslateDisclaimer("es");
+      await el.updateComplete;
+      expect(disclaimerIn(el)).to.exist;
+
+      (el as any)._updateTranslateDisclaimer("en");
+      await el.updateComplete;
+      expect(disclaimerIn(el)).to.not.exist;
+    });
+
+    it("removes a legacy light-DOM disclaimer instead of duplicating it", async () => {
+      const legacy = document.createElement("nys-alert");
+      legacy.setAttribute("data-translate-disclaimer", "true");
+      document.body.appendChild(legacy);
+
+      (el as any)._updateTranslateDisclaimer("es");
+      await el.updateComplete;
+
+      expect(legacy.isConnected).to.be.false;
+      expect(disclaimerIn(el)).to.exist;
     });
   });
 
@@ -898,7 +950,7 @@ describe("nys-unavheader", () => {
         );
       }
 
-      el.languageVisible = true;
+      (el as any)._languageVisible = true;
       await el.updateComplete;
       await aTimeout(0);
 
@@ -941,7 +993,7 @@ describe("nys-unavheader", () => {
       expect(list.classList.contains("hide")).to.be.true;
       expect(getComputedStyle(list).display).to.equal("none");
 
-      el.languageVisible = true;
+      (el as any)._languageVisible = true;
       await el.updateComplete;
       expect(list.classList.contains("show")).to.be.true;
       expect(getComputedStyle(list).display).to.not.equal("none");
@@ -968,7 +1020,7 @@ describe("nys-unavheader", () => {
         new CustomEvent("nys-click", { bubbles: true, composed: true }),
       );
       await el.updateComplete;
-      expect(el.languageVisible).to.be.true;
+      expect((el as any)._languageVisible).to.be.true;
 
       const option = el.shadowRoot?.querySelector(
         ".nys-unavheader__languagelink",
@@ -983,7 +1035,7 @@ describe("nys-unavheader", () => {
       await el.updateComplete;
       await aTimeout(0);
 
-      expect(el.languageVisible).to.be.false;
+      expect((el as any)._languageVisible).to.be.false;
       // Focus must not be dropped to the top of the page when the menu vanishes.
       // Compare ids, not elements — a failed element-to-element diff makes chai
       // serialize the whole Lit component graph, which freezes the test page.
@@ -1017,16 +1069,17 @@ describe("nys-unavheader", () => {
           .and.not.be.empty;
       });
 
-      // The label is slotted markup now, not an attribute: the native name in
-      // a notranslate span, with the English name in parens beside it.
+      // The label is slotted markup: the native name in a notranslate span.
       const byLabel = (label: string) =>
         options.find(
           (o) =>
             o.querySelector("span[notranslate]")?.textContent?.trim() === label,
         );
 
-      // The codes double as Localize language codes, so the Chinese ones are
-      // not valid language tags and have to be mapped.
+      // The default list's codes ("zh-cn", "zh-hk") are already valid BCP 47
+      // tags, so they pass through `languageTag` unchanged. (The component's
+      // LANGUAGE_TAGS map is keyed "zh" / "zh-traditional", which the default
+      // list never uses.)
       expect(
         byLabel("中文")
           ?.querySelector("span[notranslate]")
@@ -1079,8 +1132,8 @@ describe("nys-unavheader", () => {
     const options = (el: NysUnavHeader) =>
       Array.from(el.shadowRoot?.querySelectorAll<HTMLElement>(OPTION) ?? []);
 
-    // The listitem role and the roving tabindex live on the real <button> inside
-    // each nys-button, not on the host — the host has no role to carry them.
+    // The roving tabindex lives on the real <button> inside each nys-button,
+    // not on the host. The listitem role is on the host.
     const control = (option: HTMLElement) =>
       option.shadowRoot?.querySelector("button");
 
@@ -1096,7 +1149,7 @@ describe("nys-unavheader", () => {
     };
 
     const open = async (el: NysUnavHeader) => {
-      el.languageVisible = true;
+      (el as any)._languageVisible = true;
       await settle(el);
     };
 
@@ -1121,14 +1174,14 @@ describe("nys-unavheader", () => {
         "nys-unavheader__languagelist",
       );
       expect(menu?.getAttribute("role")).to.equal("list");
-      // A menu needs a name of its own; it matches the trigger that opens it.
+      // The list needs a name of its own; it matches the trigger that opens it.
       expect(menu?.getAttribute("aria-label")).to.equal("Translate");
 
       const items = options(el);
       expect(items).to.have.lengthOf(el.languages.length);
 
       items.forEach((option, i) => {
-        // The listitem role is on the nys-button host now.
+        // The listitem role is on the nys-button host.
         expect(option.getAttribute("role"), `option ${i} host`).to.equal(
           "listitem",
         );
@@ -1165,7 +1218,7 @@ describe("nys-unavheader", () => {
       ) as HTMLElement;
       await press(el, trigger, "ArrowDown");
 
-      expect(el.languageVisible).to.be.true;
+      expect((el as any)._languageVisible).to.be.true;
       expect(activeIndex(el)).to.equal(0);
     });
 
@@ -1180,7 +1233,7 @@ describe("nys-unavheader", () => {
       ) as HTMLElement;
       await press(el, trigger, "ArrowUp");
 
-      expect(el.languageVisible).to.be.true;
+      expect((el as any)._languageVisible).to.be.true;
       expect(activeIndex(el)).to.equal(el.languages.length - 1);
     });
 
@@ -1276,7 +1329,7 @@ describe("nys-unavheader", () => {
       });
       items[0].dispatchEvent(leaveWithin);
       await settle(el);
-      expect(el.languageVisible).to.be.true;
+      expect((el as any)._languageVisible).to.be.true;
 
       // Tab past the last option: the browser is already moving focus, so the menu
       // only has to get out of the way.
@@ -1291,7 +1344,7 @@ describe("nys-unavheader", () => {
         }),
       );
       await settle(el);
-      expect(el.languageVisible).to.be.false;
+      expect((el as any)._languageVisible).to.be.false;
     });
   });
 
@@ -1389,7 +1442,7 @@ describe("nys-unavheader", () => {
       ).to.equal("false");
     }
 
-    el.trustbarVisible = true;
+    (el as any)._trustbarVisible = true;
     await el.updateComplete;
     await aTimeout(0);
 

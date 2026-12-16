@@ -1,4 +1,4 @@
-import { LitElement, html, unsafeCSS } from "lit";
+import { LitElement, html, nothing, unsafeCSS } from "lit";
 import { property, state, query } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import {
@@ -75,6 +75,7 @@ export type NysTextinputChangeEvent = CustomEvent<NysTextinputChangeDetail>;
  * - Don't use when input can be chosen from predefined options. Use `<nys-select>`, `<nys-radiobutton>`, or `<nys-checkbox>` instead.
  * - Don't overwhelm users with too many fields. Group related inputs.
  * - Don't use placeholders as labels.
+ * - Set `autocomplete` on fields that collect information about the user (name, email, phone).
  *
  * @example Basic
  * ```html
@@ -170,6 +171,12 @@ export type NysTextinputChangeEvent = CustomEvent<NysTextinputChangeDetail>;
  *   </nys-textinput>
  * </div>
  * ```
+ *
+ * @example Autocomplete
+ * ```html
+ * <nys-textinput label="Full Name" name="name" autocomplete="name"></nys-textinput>
+ * <nys-textinput label="Email Address" type="email" name="email" autocomplete="email"></nys-textinput>
+ * ```
  */
 
 export class NysTextinput extends NysFormControlElement {
@@ -258,6 +265,12 @@ export class NysTextinput extends NysFormControlElement {
 
   /** Adjusts colors for dark backgrounds. */
   @property({ type: Boolean, reflect: true }) inverted = false;
+
+  /**
+   * Hint for browser autofill, passed to the native input. Use a WCAG 1.3.5
+   * token such as `name`, `email`, `tel`, `street-address`, `current-password`.
+   */
+  @property({ type: String }) autocomplete: AutoFill = "";
 
   /** Shows error message when true. Set by validation or manually. */
   @property({ type: Boolean, reflect: true }) showError = false;
@@ -704,7 +717,9 @@ export class NysTextinput extends NysFormControlElement {
             @slotchange=${() => this._validateButtonSlot("startButton")}
           ></slot>
           <div class="nys-textinput__container">
-            <span class="nys-textinput__mask-overlay"></span>
+            ${this._maskPatterns[this.type]
+              ? html`<span class="nys-textinput__mask-overlay"></span>`
+              : nothing}
             <input
               class="nys-textinput__input"
               type=${this.type === "password"
@@ -741,6 +756,7 @@ export class NysTextinput extends NysFormControlElement {
               )}
               step=${ifDefined(this.step !== null ? this.step : undefined)}
               max=${ifDefined(this.max !== null ? this.max : undefined)}
+              autocomplete=${ifDefined(this.autocomplete || undefined) as any}
               form=${ifDefined(this.form || undefined)}
               @input=${this._handleInput}
               @change=${this._handleChange}
@@ -762,9 +778,12 @@ export class NysTextinput extends NysFormControlElement {
                     slot="circle-icon"
                     size="2xl"
                     name=${this.showPassword ? "visibility_off" : "visibility"}
+                    label=${this.showPassword
+                      ? "hide password"
+                      : "show password"}
                   ></nys-icon>
                 </nys-button>`
-              : ""}
+              : nothing}
             ${this.type === "search" &&
             this.value &&
             !this.disabled &&
@@ -772,7 +791,7 @@ export class NysTextinput extends NysFormControlElement {
               ? html` <nys-button
                   class="inline-icon"
                   id="search-clear"
-                  ariaLabel="clear search"
+                  label="clear search"
                   variant="ghost"
                   circle
                   size="sm"
@@ -784,7 +803,7 @@ export class NysTextinput extends NysFormControlElement {
                     name="close"
                   ></nys-icon>
                 </nys-button>`
-              : ""}
+              : nothing}
           </div>
           <slot
             name="endButton"

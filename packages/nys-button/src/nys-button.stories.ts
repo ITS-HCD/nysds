@@ -38,10 +38,9 @@ export const Basic: Story = {
     icon: "",
     disabled: false,
     value: "",
-    ariaDescribedBy: "",
+    ariaDescription: "",
     type: "button",
     href: "",
-    target: "_self",
   },
   argTypes: {
     size: { control: { type: "select" }, options: ["sm", "md", "lg"] },
@@ -70,10 +69,6 @@ export const Basic: Story = {
       control: { type: "select" },
       options: ["submit", "reset", "button"],
     },
-    target: {
-      control: { type: "select" },
-      options: ["_self", "_blank", "_parent", "_top", "framename"],
-    },
   },
   render: (args) => {
     return html`
@@ -93,10 +88,9 @@ export const Basic: Story = {
         icon=${args.icon}
         ?disabled=${args.disabled}
         value=${args.value}
-        ariaDescribedBy=${args.ariaDescribedBy}
+        ariaDescription=${args.ariaDescription}
         type=${args.type}
         href=${args.href}
-        target=${args.target}
       ></nys-button>
     `;
   },

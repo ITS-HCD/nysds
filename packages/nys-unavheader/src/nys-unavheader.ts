@@ -1,6 +1,7 @@
 import { html, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { NysElement } from "@nysds/internals";
 
 // These elements are rendered inside this component's shadow DOM, so they must
@@ -322,17 +323,20 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
 export class NysUnavHeader extends NysElement {
   static styles = unsafeCSS(styles);
 
-  /** Internal: Whether trust bar panel is expanded. */
-  @property({ type: Boolean }) trustbarVisible = false;
+  /** Whether trust bar panel is expanded. */
+  @state() private _trustbarVisible = false;
 
-  /** Internal: Whether search dropdown is visible (mobile). */
-  @property({ type: Boolean }) searchDropdownVisible = false;
+  /** Whether search dropdown is visible (mobile). */
+  @state() private _searchDropdownVisible = false;
 
-  /** Internal: Whether language dropdown is visible. */
-  @property({ type: Boolean }) languageVisible = false;
+  /** Whether language dropdown is visible. */
+  @state() private _languageVisible = false;
 
-  /** Internal: Whether search input is focused. */
-  @property({ type: Boolean }) isSearchFocused = false;
+  /** Whether search input is focused. */
+  @state() private _isSearchFocused = false;
+
+  /** Active translation disclaimer HTML string (null when English or dismissed). */
+  @state() private _translateDisclaimer: string | null = null;
 
   /** Hides the translation dropdown. */
   @property({ type: Boolean }) hideTranslate = false;
@@ -491,9 +495,9 @@ export class NysUnavHeader extends NysElement {
 
     this._syncLanguageMenuAria();
 
-    if (!changed.has("languageVisible")) return;
+    if (!changed.has("_languageVisible")) return;
 
-    if (!this.languageVisible) {
+    if (!this._languageVisible) {
       // The next open starts at the top of the list
       this._openWithFocus = null;
       this._activeOption = 0;
@@ -523,11 +527,11 @@ export class NysUnavHeader extends NysElement {
   }
 
   private _toggleTrustbar(clickID?: string) {
-    this.trustbarVisible = !this.trustbarVisible;
+    this._trustbarVisible = !this._trustbarVisible;
 
-    if (this.trustbarVisible) {
-      this.languageVisible = false;
-      this.searchDropdownVisible = false;
+    if (this._trustbarVisible) {
+      this._languageVisible = false;
+      this._searchDropdownVisible = false;
     }
 
     if (clickID === "no focus") return;
@@ -536,7 +540,7 @@ export class NysUnavHeader extends NysElement {
       clickID === "nys-unavheader__know--inline" || !clickID;
 
     if (shouldMoveFocus) {
-      const targetId = this.trustbarVisible
+      const targetId = this._trustbarVisible
         ? "nys-unavheader__closetrustbar"
         : "nys-unavheader__know--inline";
 
@@ -579,11 +583,11 @@ export class NysUnavHeader extends NysElement {
   private _toggleLanguageList(triggerId?: string) {
     if (triggerId) this._translateTrigger = triggerId;
 
-    this.languageVisible = !this.languageVisible;
-    if (this.languageVisible) {
+    this._languageVisible = !this._languageVisible;
+    if (this._languageVisible) {
       this._openWithFocus ??= "first";
-      this.trustbarVisible = false;
-      this.searchDropdownVisible = false;
+      this._trustbarVisible = false;
+      this._searchDropdownVisible = false;
     }
   }
 
@@ -593,8 +597,8 @@ export class NysUnavHeader extends NysElement {
    * one would drop focus to the top of the page (WCAG 2.4.3).
    */
   private _closeLanguageList() {
-    if (!this.languageVisible) return;
-    this.languageVisible = false;
+    if (!this._languageVisible) return;
+    this._languageVisible = false;
 
     this.updateComplete.then(() => {
       const trigger =
@@ -713,6 +717,14 @@ export class NysUnavHeader extends NysElement {
   /** Builds the Smartling redirect URL for `languageCode`, preserving path/query/hash. */
   private _smartlingUrl(languageCode: string): string {
     const bareHost = this._stripLanguagePrefix(window.location.hostname);
+
+    // Smartling uses a different subdomain for these two chinese variants, so the language code has to be rewritten before building the URL.
+    if (languageCode.toLowerCase() === "zh-cn") {
+      languageCode = "zh";
+    } else if (languageCode.toLowerCase() === "zh-hk") {
+      languageCode = "zh-traditional";
+    }
+
     const host =
       languageCode.toLowerCase() === "en"
         ? bareHost
@@ -766,6 +778,7 @@ export class NysUnavHeader extends NysElement {
       if (typeof (window as any).Localize !== "undefined") {
         (window as any).Localize.initialize({
           key: this.translateKey,
+          cdnBase: "cdn.localizeapi.com/api/lib/",
           rememberLanguage: true,
           autoApprove: true,
           enableLanguageDirections: true,
@@ -792,7 +805,7 @@ export class NysUnavHeader extends NysElement {
       if (!script) {
         script = document.createElement("script");
         script.id = "nys-localize-api";
-        script.src = "https://global.localizecdn.com/localize.js";
+        script.src = "https://cdn.localizeapi.com/localize.js";
         document.head.appendChild(script);
       }
       script.addEventListener("load", setup);
@@ -800,10 +813,10 @@ export class NysUnavHeader extends NysElement {
   }
 
   private _toggleSearchDropdown() {
-    this.searchDropdownVisible = !this.searchDropdownVisible;
-    if (this.searchDropdownVisible) {
-      this.trustbarVisible = false;
-      this.languageVisible = false;
+    this._searchDropdownVisible = !this._searchDropdownVisible;
+    if (this._searchDropdownVisible) {
+      this._trustbarVisible = false;
+      this._languageVisible = false;
     }
   }
 
@@ -823,7 +836,7 @@ export class NysUnavHeader extends NysElement {
       (lang) => lang.code.toLowerCase() === languageCode.toLowerCase(),
     );
 
-    // Remove any existing translate disclaimer to prevent piling up
+    // Remove any legacy light-DOM translate disclaimer to prevent duplication
     const existingDisclaimer = document.body.querySelector(
       "nys-alert[data-translate-disclaimer=true]",
     );
@@ -833,18 +846,9 @@ export class NysUnavHeader extends NysElement {
 
     // Show disclaimer only for non-English languages
     if (languageCode !== "en" && matchingLanguage?.disclaimer) {
-      const translateDisclaimer = document.createElement("nys-alert");
-      translateDisclaimer.setAttribute("notranslate", "true");
-      translateDisclaimer.setAttribute("dismissible", "true");
-      translateDisclaimer.setAttribute("data-translate-disclaimer", "true");
-      translateDisclaimer.style.setProperty(
-        "--nys-alert-border-color",
-        "transparent",
-      );
-      translateDisclaimer.style.setProperty("--_nys-alert-border-radius", "0");
-      translateDisclaimer.innerHTML = matchingLanguage.disclaimer;
-
-      this.after(translateDisclaimer);
+      this._translateDisclaimer = matchingLanguage.disclaimer;
+    } else {
+      this._translateDisclaimer = null;
     }
   }
 
@@ -916,7 +920,7 @@ export class NysUnavHeader extends NysElement {
     if (!target) return;
 
     if (e.key === "Escape") {
-      if (!this.languageVisible) return;
+      if (!this._languageVisible) return;
       e.stopPropagation();
       this._closeLanguageList();
       return;
@@ -937,7 +941,7 @@ export class NysUnavHeader extends NysElement {
         // the page must not scroll out from under it
         e.preventDefault();
         const edge = e.key === "ArrowDown" ? "first" : "last";
-        if (this.languageVisible) {
+        if (this._languageVisible) {
           this._focusOption(edge === "first" ? 0 : -1);
         } else {
           this._openWithFocus = edge;
@@ -950,7 +954,7 @@ export class NysUnavHeader extends NysElement {
       case "Spacebar":
         // The button's own click follows and does the toggling. All this has to do
         // is say where focus goes if that click is the one that opens the menu.
-        this._openWithFocus = this.languageVisible ? null : "first";
+        this._openWithFocus = this._languageVisible ? null : "first";
         break;
       default:
         break;
@@ -989,7 +993,7 @@ export class NysUnavHeader extends NysElement {
    * focus is the point here: the browser is already moving it somewhere else.
    */
   private _handleTranslateFocusout(e: FocusEvent) {
-    if (!this.languageVisible) return;
+    if (!this._languageVisible) return;
 
     const wrapper = e.currentTarget as HTMLElement;
     const next = e.relatedTarget as Node | null;
@@ -998,7 +1002,7 @@ export class NysUnavHeader extends NysElement {
     if (next && wrapper.contains(next)) return;
 
     if (next) {
-      this.languageVisible = false;
+      this._languageVisible = false;
       return;
     }
 
@@ -1010,18 +1014,18 @@ export class NysUnavHeader extends NysElement {
     // removed option is disconnected by then.
     const option = e.target as Node;
     this.updateComplete.then(() => {
-      if (option.isConnected) this.languageVisible = false;
+      if (option.isConnected) this._languageVisible = false;
     });
   }
 
   private _handleSearchFocus() {
-    this.isSearchFocused = true;
-    this.trustbarVisible = false;
-    this.languageVisible = false;
+    this._isSearchFocused = true;
+    this._trustbarVisible = false;
+    this._languageVisible = false;
   }
 
   private _handleSearchBlur() {
-    this.isSearchFocused = false;
+    this._isSearchFocused = false;
   }
 
   private _handleSearchKeyup(e: KeyboardEvent) {
@@ -1192,6 +1196,26 @@ export class NysUnavHeader extends NysElement {
     );
   }
 
+  private _renderTranslateDisclaimer() {
+    if (!this._translateDisclaimer) return nothing;
+
+    return html`
+      <div class="nys-unavheader__disclaimer wrapper">
+        <nys-alert
+          class="content"
+          notranslate
+          dismissible
+          data-translate-disclaimer="true"
+          @nys-close=${() => {
+            this._translateDisclaimer = null;
+          }}
+        >
+          ${unsafeHTML(this._translateDisclaimer)}
+        </nys-alert>
+      </div>
+    `;
+  }
+
   render() {
     // The statewide header sits above an agency's own `nys-globalheader`, so a page
     // normally carries two banner landmarks. Naming this one keeps landmark
@@ -1223,7 +1247,7 @@ export class NysUnavHeader extends NysElement {
               variant="text"
               size="sm"
               ariaControls="nys-unavheader__trustpanel"
-              ariaExpanded="${this.trustbarVisible}"
+              ariaExpanded="${this._trustbarVisible}"
               @nys-click="${(e: CustomEvent) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -1233,14 +1257,14 @@ export class NysUnavHeader extends NysElement {
               <nys-icon
                 slot="suffix-icon"
                 size="12"
-                name="${this.trustbarVisible ? "chevron_up" : "chevron_down"}"
+                name="${this._trustbarVisible ? "chevron_up" : "chevron_down"}"
               ></nys-icon>
             </nys-button>
           </div>
         </div>
         <div
           id="nys-unavheader__trustpanel"
-          class="nys-unavheader__trustpanel wrapper ${this.trustbarVisible
+          class="nys-unavheader__trustpanel wrapper ${this._trustbarVisible
             ? "show"
             : "hide"}"
         >
@@ -1254,7 +1278,7 @@ export class NysUnavHeader extends NysElement {
               size="sm"
               label="Close this notice"
               ariaControls="nys-unavheader__trustpanel"
-              ariaExpanded="${this.trustbarVisible}"
+              ariaExpanded="${this._trustbarVisible}"
               @nys-click="${() =>
                 this._toggleTrustbar("nys-unavheader__know--inline")}"
             ></nys-button>
@@ -1302,7 +1326,7 @@ export class NysUnavHeader extends NysElement {
                 id="nys-unavheader__know--inline"
                 label="Here's how you know"
                 ariaControls="nys-unavheader__trustpanel"
-                ariaExpanded="${this.trustbarVisible}"
+                ariaExpanded="${this._trustbarVisible}"
                 variant="text"
                 size="sm"
                 @nys-click="${() =>
@@ -1311,7 +1335,9 @@ export class NysUnavHeader extends NysElement {
                 <nys-icon
                   slot="suffix-icon"
                   size="12"
-                  name="${this.trustbarVisible ? "chevron_up" : "chevron_down"}"
+                  name="${this._trustbarVisible
+                    ? "chevron_up"
+                    : "chevron_down"}"
                 ></nys-icon>
               </nys-button>
             </div>
@@ -1327,7 +1353,7 @@ export class NysUnavHeader extends NysElement {
                     circle
                     label="Translate"
                     ariaControls="${LANGUAGE_LIST_ID}"
-                    ariaExpanded="${this.languageVisible}"
+                    ariaExpanded="${this._languageVisible}"
                     id="nys-unavheader__translate--mobile"
                     class="nys-unavheader__iconbutton"
                     @nys-click=${() =>
@@ -1339,15 +1365,15 @@ export class NysUnavHeader extends NysElement {
                       size="16"
                     ></nys-icon>
                   </nys-button>
-                  ${!this.isSearchFocused
+                  ${!this._isSearchFocused
                     ? html`<!-- See Aaron's PR comment; 'ariaControls' removed, and nys-button role changed from presentation to listitem -->
                         <nys-button
                           variant="ghost"
                           label="Translate"
-                          ariaExpanded="${this.languageVisible}"
+                          ariaExpanded="${this._languageVisible}"
                           size="sm"
                           prefixIcon="language"
-                          suffixIcon=${this.languageVisible
+                          suffixIcon=${this._languageVisible
                             ? "chevron_up"
                             : "chevron_down"}
                           id="nys-unavheader__translate--desktop"
@@ -1359,7 +1385,7 @@ export class NysUnavHeader extends NysElement {
                     id="${LANGUAGE_LIST_ID}"
                     role="list"
                     aria-label="${LANGUAGE_MENU_LABEL}"
-                    class="nys-unavheader__languagelist ${this.languageVisible
+                    class="nys-unavheader__languagelist ${this._languageVisible
                       ? "show"
                       : "hide"}"
                   >
@@ -1396,7 +1422,7 @@ export class NysUnavHeader extends NysElement {
                     circle
                     label="Search"
                     ariaControls="nys-unavheader__searchdropdown"
-                    ariaExpanded="${this.searchDropdownVisible}"
+                    ariaExpanded="${this._searchDropdownVisible}"
                     id="nys-unavheader__searchbutton"
                     class="nys-unavheader__iconbutton"
                     @nys-click=${this._toggleSearchDropdown}
@@ -1434,7 +1460,7 @@ export class NysUnavHeader extends NysElement {
         <div
           id="nys-unavheader__searchdropdown"
           class="nys-unavheader__searchdropdown wrapper ${this
-            .searchDropdownVisible
+            ._searchDropdownVisible
             ? "show"
             : "hide"}"
         >
@@ -1461,7 +1487,7 @@ export class NysUnavHeader extends NysElement {
             >
           </div>
         </div>
-        ${this._renderAlerts()}
+        ${this._renderAlerts()} ${this._renderTranslateDisclaimer()}
       </header>
     `;
   }
