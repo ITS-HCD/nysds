@@ -38,11 +38,25 @@ export type NysVerticalnavgroupToggleEvent =
 export class NysVerticalnavGroup extends NysElement {
   static styles = unsafeCSS(styles);
 
-  @property({ type: String, reflect: true }) id = "";
-  @property({ type: String }) label = "";
-  @property({ type: Boolean, reflect: true }) expanded = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: Boolean, reflect: true }) active = false;
+  /** Unique identifier. Generated automatically if not provided. */
+  @property({ type: String, reflect: true })
+  id = "";
+
+  /** Text shown on the toggle button. */
+  @property({ type: String })
+  label = "";
+
+  /** Opens the group by default. */
+  @property({ type: Boolean, reflect: true })
+  expanded = false;
+
+  /** Prevents the group from being toggled. */
+  @property({ type: Boolean, reflect: true })
+  disabled = false;
+
+  /** Set automatically when the group contains the active link. Not meant to be set manually. */
+  @property({ type: Boolean, reflect: true })
+  active = false;
 
   // Ids come from NysElement (prefix = localName, shape
   // "nys-verticalnavgroup-<ts>-<n>"). The previous local counter generated ids

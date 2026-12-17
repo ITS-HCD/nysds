@@ -19591,6 +19591,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Unique identifier. Generated automatically if not provided.",
               "attribute": "id",
               "reflects": true
             },
@@ -19601,6 +19602,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Text shown on the toggle button.",
               "attribute": "label"
             },
             {
@@ -19610,6 +19612,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Opens the group by default.",
               "attribute": "expanded",
               "reflects": true
             },
@@ -19620,6 +19623,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Prevents the group from being toggled.",
               "attribute": "disabled",
               "reflects": true
             },
@@ -19630,6 +19634,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Set automatically when the group contains the active link. Not meant to be set manually.",
               "attribute": "active",
               "reflects": true
             },
@@ -19662,6 +19667,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Unique identifier. Generated automatically if not provided.",
               "fieldName": "id"
             },
             {
@@ -19670,6 +19676,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Text shown on the toggle button.",
               "fieldName": "label"
             },
             {
@@ -19678,6 +19685,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Opens the group by default.",
               "fieldName": "expanded"
             },
             {
@@ -19686,6 +19694,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Prevents the group from being toggled.",
               "fieldName": "disabled"
             },
             {
@@ -19694,6 +19703,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Set automatically when the group contains the active link. Not meant to be set manually.",
               "fieldName": "active"
             }
           ],
