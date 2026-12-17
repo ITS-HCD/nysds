@@ -1,4 +1,4 @@
-import { expect, html, fixture } from "@open-wc/testing";
+import { expect, html, fixture, nextFrame } from "@open-wc/testing";
 import { findUnregisteredChildren } from "@nysds/internals";
 import "../dist/nys-badge.js";
 import { NysBadge } from "./nys-badge.js";
@@ -224,6 +224,44 @@ describe("nys-badge", () => {
     el.removeAttribute("suffixicon");
     await el.updateComplete;
     expect(el.shadowRoot!.querySelectorAll("nys-icon").length).to.equal(0);
+  });
+
+  it("should allow for the prefix icon to be slotted in", async () => {
+    const el = await fixture<NysBadge>(
+      html`<nys-badge label="Slotted">
+        <nys-icon slot="prefix-icon" size="2xl" name="visibility"></nys-icon>
+      </nys-badge>`,
+    );
+    // slotchange fires after the first render; let the follow-up update land.
+    await nextFrame();
+    await el.updateComplete;
+    const prefixIcon = el.querySelector("nys-icon[name='visibility']");
+    const slot = el.shadowRoot!.querySelector<HTMLSlotElement>(
+      'slot[name="prefix-icon"]',
+    )!;
+
+    expect(prefixIcon).to.exist;
+    expect(slot.assignedElements()).to.include(prefixIcon);
+    expect(slot.hidden).to.be.false;
+  });
+
+  it("should allow for the suffix icon to be slotted in", async () => {
+    const el = await fixture<NysBadge>(
+      html`<nys-badge label="Slotted">
+        <nys-icon slot="suffix-icon" size="2xl" name="visibility"></nys-icon>
+      </nys-badge>`,
+    );
+    // slotchange fires after the first render; let the follow-up update land.
+    await nextFrame();
+    await el.updateComplete;
+    const suffixIcon = el.querySelector("nys-icon[name='visibility']");
+    const slot = el.shadowRoot!.querySelector<HTMLSlotElement>(
+      'slot[name="suffix-icon"]',
+    )!;
+
+    expect(suffixIcon).to.exist;
+    expect(slot.assignedElements()).to.include(suffixIcon);
+    expect(slot.hidden).to.be.false;
   });
 
   it("passes the a11y audit with a non-base intent", async () => {
