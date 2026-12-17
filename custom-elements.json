@@ -291,17 +291,6 @@
               "reflects": true
             },
             {
-              "kind": "field",
-              "name": "bordered",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adds border styling. Set by parent `nys-accordion`, not directly.",
-              "attribute": "bordered",
-              "reflects": true
-            },
-            {
               "kind": "method",
               "name": "_resolveHeadingLevel",
               "privacy": "private",
@@ -395,15 +384,6 @@
               "default": "false",
               "description": "Whether the content panel is visible. Toggle via click or keyboard.",
               "fieldName": "expanded"
-            },
-            {
-              "name": "bordered",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adds border styling. Set by parent `nys-accordion`, not directly.",
-              "fieldName": "bordered"
             }
           ],
           "superclass": {
@@ -10318,28 +10298,6 @@
               "attribute": "icon"
             },
             {
-              "kind": "field",
-              "name": "divider",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Draws a rule below the item. Set by the parent `<nys-iconlist divider>`; not intended to be\nset directly.",
-              "attribute": "divider",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "inverted",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adjusts colors for dark backgrounds. Set by the parent `<nys-iconlist inverted>`; not intended to be\nset directly.",
-              "attribute": "inverted",
-              "reflects": true
-            },
-            {
               "kind": "method",
               "name": "_handleSecondarySlotChange",
               "privacy": "private",
@@ -10362,24 +10320,6 @@
               "default": "\"\"",
               "description": "NYSDS icon name passed to `<nys-icon>`.",
               "fieldName": "icon"
-            },
-            {
-              "name": "divider",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Draws a rule below the item. Set by the parent `<nys-iconlist divider>`; not intended to be\nset directly.",
-              "fieldName": "divider"
-            },
-            {
-              "name": "inverted",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adjusts colors for dark backgrounds. Set by the parent `<nys-iconlist inverted>`; not intended to be\nset directly.",
-              "fieldName": "inverted"
             }
           ],
           "superclass": {
@@ -19628,17 +19568,6 @@
               "reflects": true
             },
             {
-              "kind": "field",
-              "name": "active",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Set automatically when the group contains the active link. Not meant to be set manually.",
-              "attribute": "active",
-              "reflects": true
-            },
-            {
               "kind": "method",
               "name": "_toggle",
               "privacy": "private"
@@ -19696,15 +19625,6 @@
               "default": "false",
               "description": "Prevents the group from being toggled.",
               "fieldName": "disabled"
-            },
-            {
-              "name": "active",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Set automatically when the group contains the active link. Not meant to be set manually.",
-              "fieldName": "active"
             }
           ],
           "superclass": {

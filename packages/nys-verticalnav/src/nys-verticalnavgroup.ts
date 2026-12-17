@@ -54,7 +54,10 @@ export class NysVerticalnavGroup extends NysElement {
   @property({ type: Boolean, reflect: true })
   disabled = false;
 
-  /** Set automatically when the group contains the active link. Not meant to be set manually. */
+  /**
+   * Set automatically when the group contains the active link. Not meant to be set manually.
+   * @internal
+   */
   @property({ type: Boolean, reflect: true })
   active = false;
 
