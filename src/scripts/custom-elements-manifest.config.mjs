@@ -156,6 +156,95 @@ const customJsDocTagsPlugin = () => ({
   },
 });
 
+/**
+ * Makes member/attribute `type` and `default` readable without the source:
+ *
+ * 1. Type aliases declared in the same module (e.g. `type HeadingLevel = "h1" | ...`)
+ *    are replaced by their definition, so `HeadingLevel` reads `"h1" | ... | "h6"`.
+ * 2. When a default is not a literal (e.g. `= DEFAULT_LANDMARK_LABEL`), the
+ *    member's JSDoc `@default` is used instead. Literal defaults are left alone.
+ *
+ * Runs before the framework wrapper plugins so they see the resolved types.
+ */
+const typeAndDefaultResolverPlugin = () => {
+  /** Map<modulePath, Map<aliasName, typeText>> */
+  const aliases = new Map();
+  /** Map<modulePath, Map<"Class.member", defaultText>> */
+  const jsdocDefaults = new Map();
+
+  const LITERAL_RE =
+    /^(?:"[\s\S]*"|'[\s\S]*'|`[\s\S]*`|-?\d[\d_.e]*|true|false|null|undefined|\[[\s\S]*\]|\{[\s\S]*\})$/;
+
+  const tagText = (tag) =>
+    (typeof tag.comment === "string"
+      ? tag.comment
+      : (tag.comment ?? []).map((c) => c.text).join("")
+    ).trim();
+
+  const resolveType = (text, moduleAliases) => {
+    let out = text;
+    for (const [name, def] of moduleAliases) {
+      out = out
+        .replace(new RegExp(`\\b${name}\\b(?=\\[\\])`, "g"), `(${def})`)
+        .replace(new RegExp(`\\b${name}\\b`, "g"), def);
+    }
+    return out;
+  };
+
+  return {
+    name: "nysds-type-and-default-resolver",
+    analyzePhase({ ts, node, moduleDoc }) {
+      if (ts.isTypeAliasDeclaration(node) && ts.isSourceFile(node.parent)) {
+        if (!aliases.has(moduleDoc.path)) aliases.set(moduleDoc.path, new Map());
+        aliases
+          .get(moduleDoc.path)
+          .set(node.name.getText(), node.type.getText().replace(/\s+/g, " ").replace(/^\| /, ""));
+      }
+
+      if (
+        (ts.isPropertyDeclaration(node) || ts.isGetAccessorDeclaration(node)) &&
+        ts.isClassDeclaration(node.parent) &&
+        node.parent.name
+      ) {
+        for (const doc of node.jsDoc ?? []) {
+          for (const tag of doc.tags ?? []) {
+            if (tag.tagName.getText() !== "default") continue;
+            if (!jsdocDefaults.has(moduleDoc.path)) jsdocDefaults.set(moduleDoc.path, new Map());
+            jsdocDefaults
+              .get(moduleDoc.path)
+              .set(`${node.parent.name.getText()}.${node.name.getText()}`, tagText(tag));
+          }
+        }
+      }
+    },
+    packageLinkPhase({ customElementsManifest }) {
+      for (const mod of customElementsManifest.modules) {
+        const moduleAliases = aliases.get(mod.path);
+        const moduleDefaults = jsdocDefaults.get(mod.path);
+        for (const decl of mod.declarations ?? []) {
+          const entries = [
+            ...(decl.members ?? []).map((m) => [m, m.name]),
+            ...(decl.attributes ?? []).map((a) => [a, a.fieldName ?? a.name]),
+          ];
+          for (const [entry, fieldName] of entries) {
+            if (moduleAliases && entry.type?.text) {
+              entry.type.text = resolveType(entry.type.text, moduleAliases);
+            }
+            const jsdocDefault = moduleDefaults?.get(`${decl.name}.${fieldName}`);
+            if (
+              jsdocDefault &&
+              entry.default !== undefined &&
+              !LITERAL_RE.test(String(entry.default).trim())
+            ) {
+              entry.default = jsdocDefault;
+            }
+          }
+        }
+      }
+    },
+  };
+};
+
 const vscodeOpts = {
   /** Output directory to write the VSCode autocompletes to- default is the root of the project */
   outdir: "./dist/.vscode",
@@ -221,6 +310,7 @@ export default {
     },
     cemExamplesPlugin(),
     renderTagsPlugin(),
+    typeAndDefaultResolverPlugin(),
     // @nysds/codegen plugins (framework-support WS2). formControlPlugin must
     // run before the wrapper plugins so they see declaration.formControl.
     // strict: true — every form component carries an @formControl tag

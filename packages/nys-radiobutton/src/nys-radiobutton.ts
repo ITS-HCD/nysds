@@ -226,7 +226,15 @@ export class NysRadiobutton extends NysFormControlElement {
 
   /** Renders as tile with larger clickable area. */
   @property({ type: Boolean, reflect: true }) tile = false;
+
+  /** Renders an additional free-text input when selected ("Other" option). */
   @property({ type: Boolean, reflect: true }) other = false;
+
+  /**
+   * Whether the "other" free-text field is in an error state. Managed by the
+   * component during validation; treat as read-only.
+   * @internal
+   */
   @property({ type: Boolean }) showOtherError = false;
 
   /**
