@@ -1877,7 +1877,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "\"\"",
+              "default": "\"Breadcrumb\"",
               "description": "Accessible label for the `<nav>` landmark. Defaults to \"Breadcrumb\" if not set.\nOverride when multiple crumbs exist on the same page.",
               "attribute": "ariaLabel"
             },
@@ -2172,7 +2172,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "\"\"",
+              "default": "\"Breadcrumb\"",
               "description": "Accessible label for the `<nav>` landmark. Defaults to \"Breadcrumb\" if not set.\nOverride when multiple crumbs exist on the same page.",
               "fieldName": "ariaLabel"
             },
