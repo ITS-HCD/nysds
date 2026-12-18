@@ -6,7 +6,7 @@ Setup and the keys or gestures needed for the NYSDS accessibility checklists. Fo
 
 | Device | Software |
 | --- | --- |
-| Windows | Chrome, NVDA (free), JAWS (licensed) |
+| Windows | Chrome, NVDA (free), JAWS (if licensed) |
 | Mac | Safari, VoiceOver (built in) |
 | iPhone | Safari, VoiceOver (built in) |
 | Android | Chrome, TalkBack (built in) |
