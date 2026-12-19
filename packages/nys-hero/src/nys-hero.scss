@@ -1,19 +1,80 @@
-:host {
-  /* Anything that can be overridden should be defined here */
+/*
+ * nys-hero
+ *
+ * Values marked `CONFIRM:` are placeholders chosen from the comps and still
+ * need to be checked against Figma. Search for "CONFIRM:" to find them all.
+ */
 
-  /* Global Hero Styles */
-  --_nys-hero-width: fit-content;
-  --_nys-hero-height: var(--nys-size-600, 48px);
-  --_nys-hero-border-radius: var(--nys-radius-xl, 12px);
-  --_nys-hero-padding: var(--nys-space-100, 8px);
-  --_nys-hero-gap: var(--nys-space-100, 8px);
+:host {
+  display: block;
+
+  /* Layout — matches nys-unavheader / nys-globalheader content alignment */
+  --_nys-hero-max-width--content: var(
+    --nys-max-width--content,
+    var(--nys-hero-max-width--content, 1280px)
+  );
+  --_nys-hero-padding--gutter: var(
+    --nys-gutter-xs,
+    20px
+  ); // Same gutter scale as nys-unavheader (overridden per breakpoint below)
+
+  /* Background + text color (background="theme" by default) */
+  --_nys-hero-background-color: var(
+    --nys-color-theme,
+    var(--nys-color-state-blue-700, #154973)
+  );
+  --_nys-hero-color: var(
+    --nys-color-text-reverse,
+    var(--nys-color-white, #ffffff)
+  );
+
+  /* Panel spacing */
+  --_nys-hero-padding-block: var(
+    --nys-space-500,
+    40px
+  ); // CONFIRM: top/bottom padding of the content area (mobile)
+
+  --_nys-hero-gap: var(
+    --nys-space-300,
+    24px
+  ); // CONFIRM: space between top slot, text, default slot, and actions
+
+  --_nys-hero-gap--text: var(
+    --nys-space-100,
+    8px
+  ); // CONFIRM: space between preheading, heading, and description
+
+  --_nys-hero-gap--columns: var(
+    --nys-space-600,
+    48px
+  ); // CONFIRM: space between main content and aside / image (desktop)
+
+  /* Media */
+  --_nys-hero-aspect-ratio--media: 16 / 9; // CONFIRM: mobile image ratio (comp is roughly 1.9:1)
+  --_nys-hero-min-height--media: 400px; // CONFIRM: minimum hero height on desktop when there is an image
+
+  /* Inset */
+  --_nys-hero-margin-block--inset: var(
+    --nys-space-400,
+    32px
+  ); // CONFIRM: how much image shows above/below the inset panel
+
+  --_nys-hero-padding--inset: var(
+    --nys-space-500,
+    40px
+  ); // CONFIRM: padding inside the inset panel
+
+  --_nys-hero-border-radius--inset: var(
+    --nys-radius-lg,
+    8px
+  ); // CONFIRM: inset panel corner radius
+
+  /* Aside */
+  --_nys-hero-width--aside: 40%; // CONFIRM: aside column width on desktop (comp is roughly 35–40%)
 
   /* Typography */
-  --_nys-hero-font-size: var(--nys-font-size-ui-md, 16px);
-  --_nys-hero-font-weight: var(--nys-font-weight-semibold, 600);
-  --_nys-hero-line-height: var(--nys-font-lineheight-ui-md, 24px);
   --_nys-hero-font-family: var(
-    --nys-font-family-ui,
+    --nys-font-family-body,
     var(
       --nys-font-family-sans,
       "Proxima Nova",
@@ -23,19 +84,263 @@
       sans-serif
     )
   );
+  --_nys-hero-font-family--heading: var(
+    --nys-font-family-heading,
+    var(
+      --nys-font-family-sans,
+      "Proxima Nova",
+      "Helvetica Neue",
+      "Helvetica",
+      "Arial",
+      sans-serif
+    )
+  );
+  --_nys-hero-font-size--preheading: var(
+    --nys-font-size-ui-sm,
+    14px
+  ); // CONFIRM: preheading size
+
+  --_nys-hero-font-weight--preheading: var(
+    --nys-font-weight-semibold,
+    600
+  ); // CONFIRM: preheading weight (comp looks bold)
+
+  --_nys-hero-line-height--preheading: var(
+    --nys-font-lineheight-ui-sm,
+    24px
+  ); // CONFIRM: preheading line height
+
+  --_nys-hero-font-size--heading: var(
+    --nys-font-size-h1,
+    36px
+  ); // CONFIRM: heading size (desktop)
+
+  --_nys-hero-font-weight--heading: var(
+    --nys-font-weight-bold,
+    700
+  ); // CONFIRM: heading weight
+
+  --_nys-hero-line-height--heading: var(
+    --nys-font-lineheight-h1,
+    40px
+  ); // CONFIRM: heading line height (desktop)
+
+  --_nys-hero-font-size--description: var(
+    --nys-font-size-body-lg,
+    18px
+  ); // CONFIRM: description size
+
+  --_nys-hero-font-weight--description: var(
+    --nys-font-weight-regular,
+    400
+  ); // CONFIRM: description weight
+
+  --_nys-hero-line-height--description: var(
+    --nys-font-lineheight-body-lg,
+    28px
+  ); // CONFIRM: description line height
 }
 
+/* Background options */
+:host([background="surface"]) {
+  --_nys-hero-background-color: var(--nys-color-surface, #ffffff);
+  --_nys-hero-color: var(--nys-color-text, #1b1b1b);
+}
+
+:host([background="surface-raised"]) {
+  --_nys-hero-background-color: var(--nys-color-surface-raised, #f6f6f6);
+  --_nys-hero-color: var(--nys-color-text, #1b1b1b);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/*
+ * Full-bleed grid. The background runs edge to edge; the `content` column
+ * matches the header's max-width content column, with the gutter as the
+ * minimum side space. `split` divides the content column in half for
+ * `image-end`.
+ */
 .nys-hero {
-  width: var(--_nys-hero-width);
-  height: var(--_nys-hero-height);
-  border-radius: var(--_nys-hero-radius);
-  padding: var(--_nys-hero-padding);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--_nys-hero-gap);
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--_nys-hero-padding--gutter), 1fr)
+    [content-start] minmax(0, calc(var(--_nys-hero-max-width--content) / 2))
+    [split] minmax(0, calc(var(--_nys-hero-max-width--content) / 2))
+    [content-end] minmax(var(--_nys-hero-padding--gutter), 1fr)
+    [full-end];
+  background-color: var(--_nys-hero-background-color);
+  color: var(--_nys-hero-color);
   font-family: var(--_nys-hero-font-family);
-  font-size: var(--_nys-hero-font-size);
-  font-weight: var(--_nys-hero-font-weight);
-  line-height: var(--_nys-hero-line-height);
+  box-sizing: border-box;
+}
+
+/* Media — image fills its area and crops */
+.nys-hero__media {
+  position: relative;
+  grid-column: full;
+  grid-row: 1;
+  aspect-ratio: var(--_nys-hero-aspect-ratio--media);
+  overflow: hidden;
+}
+
+::slotted([slot="media"]) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Panel — holds main content and aside */
+.nys-hero__panel {
+  grid-column: content;
+  display: flex;
+  flex-direction: column;
+  gap: var(--_nys-hero-gap);
+  padding-block: var(--_nys-hero-padding-block);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.nys-hero--has-media .nys-hero__panel {
+  grid-row: 2;
+}
+
+.nys-hero__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--_nys-hero-gap);
+  min-width: 0;
+}
+
+.nys-hero__top,
+.nys-hero__body {
+  width: 100%;
+}
+
+.nys-hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--_nys-hero-gap--text);
+}
+
+.nys-hero__preheading,
+.nys-hero__heading,
+.nys-hero__description {
+  margin: 0;
+}
+
+.nys-hero__preheading {
+  font-size: var(--_nys-hero-font-size--preheading);
+  font-weight: var(--_nys-hero-font-weight--preheading);
+  line-height: var(--_nys-hero-line-height--preheading);
+}
+
+.nys-hero__heading {
+  font-family: var(--_nys-hero-font-family--heading);
+  font-size: var(--_nys-hero-font-size--heading);
+  font-weight: var(--_nys-hero-font-weight--heading);
+  line-height: var(--_nys-hero-line-height--heading);
+}
+
+.nys-hero__description {
+  font-size: var(--_nys-hero-font-size--description);
+  font-weight: var(--_nys-hero-font-weight--description);
+  line-height: var(--_nys-hero-line-height--description);
+}
+
+.nys-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nys-space-200, 16px); // CONFIRM: gap if more than one action
+}
+
+/* Gutter breakpoints — mirror nys-unavheader */
+@media (width >= 480px) {
+  :host {
+    --_nys-hero-padding--gutter: var(--nys-gutter-sm, 20px);
+  }
+}
+
+@media (width >= 768px) {
+  :host {
+    --_nys-hero-padding--gutter: var(--nys-gutter-md, 32px);
+  }
+}
+
+/*
+ * Desktop — CONFIRM: 1024px is assumed as the point where the layout switches
+ * from stacked (mobile comp) to side-by-side (desktop comp).
+ */
+@media (width >= 1024px) {
+  :host {
+    --_nys-hero-padding--gutter: var(--nys-gutter-lg, 32px);
+    --_nys-hero-padding-block: var(
+      --nys-space-800,
+      64px
+    ); // CONFIRM: top/bottom padding of the content area (desktop)
+  }
+
+  .nys-hero__panel {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--_nys-hero-gap--columns);
+  }
+
+  .nys-hero__main {
+    flex: 1 1 0;
+  }
+
+  .nys-hero__aside {
+    flex: 0 0 var(--_nys-hero-width--aside);
+    min-width: 0;
+  }
+
+  /* Image end: content in the first half, image to the end edge */
+  :host([variant="image-end"]) .nys-hero--has-media {
+    min-height: var(--_nys-hero-min-height--media);
+
+    .nys-hero__media {
+      grid-column: split / full-end;
+      grid-row: 1;
+      aspect-ratio: auto;
+    }
+
+    .nys-hero__panel {
+      grid-column: content-start / split;
+      grid-row: 1;
+      padding-inline-end: var(--_nys-hero-gap--columns);
+    }
+  }
+
+  /* Inset: content panel over a full-bleed image */
+  :host([variant="inset"]) .nys-hero--has-media {
+    min-height: var(--_nys-hero-min-height--media);
+
+    .nys-hero__media {
+      grid-column: full;
+      grid-row: 1;
+      aspect-ratio: auto;
+    }
+
+    .nys-hero__panel {
+      position: relative; // stack above the image
+      grid-column: content;
+      grid-row: 1;
+      margin-block: var(--_nys-hero-margin-block--inset);
+      padding: var(--_nys-hero-padding--inset);
+      border-radius: var(--_nys-hero-border-radius--inset);
+      background-color: var(--_nys-hero-background-color);
+    }
+  }
+}
+
+@media (width >= 1280px) {
+  :host {
+    --_nys-hero-padding--gutter: var(--nys-gutter-xl, 64px);
+  }
 }

@@ -1,21 +1,104 @@
-import { html, unsafeCSS } from "lit";
+import { html, nothing, unsafeCSS } from "lit";
+import { property, state } from "lit/decorators.js";
 import { NysElement } from "@nysds/internals";
-import { property } from "lit/decorators.js";
 // @ts-ignore: SCSS module imported via bundler as inline
 import styles from "./nys-hero.scss?inline";
+
+type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+type HeroVariant = "default" | "image-end" | "inset";
+type HeroBackground = "theme" | "surface" | "surface-raised";
+
 /**
- * `<nys-hero>` is ...
+ * A full-width banner at the top of a page that introduces its purpose with a
+ * heading, supporting text, and an optional primary action.
  *
- * Extends `NysElement` from `@nysds/internals`, which provides
- * automatic
- * id generation. See `nys-alert` for a reference implementation.
+ * The hero's background extends to the edges of its container, and its content
+ * lines up with the content column of `nys-unavheader` and `nys-globalheader`.
+ *
+ * Text content is supplied through the `preheading`, `heading`, and
+ * `description` properties. Use the `top`, default, `actions`, `aside`, and
+ * `media` slots for richer content.
+ *
+ * Variants:
+ * - `default` — Content with an optional `aside` slot. No image.
+ * - `image-end` — Content beside an image that bleeds to the end edge.
+ * - `inset` — A content panel over a full-bleed image. On small screens it
+ *   stacks the same way as `image-end`.
+ *
+ * @summary Full-width page banner with a heading, supporting text, and optional media.
+ * @element nys-hero
+ *
+ * @slot top - Content above the preheading, such as breadcrumbs or a badge.
+ * @slot - Rich content below the description.
+ * @slot actions - A button or link for the hero's primary action.
+ * @slot aside - Supporting content shown beside the main content. Rendered in the `default` and `inset` variants.
+ * @slot media - An `<img>` or `<picture>`. Rendered in the `image-end` and `inset` variants.
+ *
+ * @usage
+ * - Use one hero per page, at the top of the main content.
+ * - Keep the heading short and focused on what the person can do on the page.
+ * - Give a meaningful `alt` to an informative image, or `alt=""` to a decorative one.
+ * - Don't put more than one primary action in the `actions` slot.
+ * - Don't rely on the image to convey information that appears nowhere else.
  *
  * @example Basic
  * ```html
- * <nys-hero></nys-hero>
+ * <nys-hero
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+ *   <div slot="aside">Aside content</div>
+ * </nys-hero>
+ * ```
+ *
+ * @example Image end
+ * ```html
+ * <nys-hero
+ *   variant="image-end"
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+ *   <img
+ *     slot="media"
+ *     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+ *     alt=""
+ *   />
+ * </nys-hero>
+ * ```
+ *
+ * @example Inset
+ * ```html
+ * <nys-hero
+ *   variant="inset"
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+ *   <div slot="aside">Aside content</div>
+ *   <img
+ *     slot="media"
+ *     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+ *     alt=""
+ *   />
+ * </nys-hero>
+ * ```
+ *
+ * @example Surface raised background
+ * ```html
+ * <nys-hero
+ *   background="surface-raised"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started"></nys-button>
+ * </nys-hero>
  * ```
  */
-
 export class NysHero extends NysElement {
   static styles = unsafeCSS(styles);
 
@@ -23,44 +106,159 @@ export class NysHero extends NysElement {
   @property({ type: String, reflect: true }) id = "";
 
   /**
-   * Lifecycle methods
-   * --------------------------------------------------------------------------
-   * Automatic id generation is provided by NysElement (@nysds/internals).
+   * Layout of the hero.
+   * @default "default"
    */
-  connectedCallback() {
-    super.connectedCallback(); // assigns an auto id when none is provided
-  }
+  @property({ type: String, reflect: true }) variant: HeroVariant = "default";
 
   /**
-   * Derive state BEFORE rendering.
-   *
-   * Anything computed from another property — a `@state`, a formatted label, a
-   * filtered list — belongs here. Setting a reactive property in `updated()`
-   * lands after the render finished, so Lit has to schedule a second one and
-   * warns about it (see https://lit.dev/msg/change-in-update).
-   *
-   * Reserve `updated()` for work that needs the rendered DOM: measuring
-   * layout, syncing a native element, or `ElementInternals` calls.
+   * Background color. `theme` uses reversed (light) text.
+   * @default "theme"
    */
-  willUpdate(changedProperties: Map<string | number | symbol, unknown>) {
-    if (changedProperties.has("id")) {
-      // e.g. this._describedById = `${this.id}--description`;
-    }
-  }
+  @property({ type: String, reflect: true }) background: HeroBackground =
+    "theme";
+
+  /** Short text shown above the heading. */
+  @property({ type: String }) preheading = "";
+
+  /** Main heading of the hero. */
+  @property({ type: String }) heading = "";
+
+  /**
+   * Semantic level of the heading. A hero usually holds the page title, so it
+   * defaults to `h1`.
+   * @default "h1"
+   */
+  @property({ type: String, reflect: true })
+  headingLevel: HeadingLevel = "h1";
+
+  /** Supporting text shown below the heading. */
+  @property({ type: String }) description = "";
+
+  @state() private _hasTop = false;
+  @state() private _hasDefault = false;
+  @state() private _hasActions = false;
+  @state() private _hasAside = false;
+  @state() private _hasMedia = false;
 
   /**
    * Functions
    * --------------------------------------------------------------------------
    */
 
+  private get _showsMedia() {
+    return this.variant === "image-end" || this.variant === "inset";
+  }
+
+  private get _showsAside() {
+    return this.variant !== "image-end";
+  }
+
+  /** True when a slot has elements or non-whitespace text assigned. */
+  private _slotHasContent(e: Event) {
+    const slot = e.target as HTMLSlotElement;
+    return slot
+      .assignedNodes({ flatten: true })
+      .some(
+        (node) =>
+          node.nodeType === Node.ELEMENT_NODE ||
+          (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
+      );
+  }
+
+  private _renderHeading() {
+    if (!this.heading) return nothing;
+    const headingTag = {
+      h1: html`<h1 class="nys-hero__heading">${this.heading}</h1>`,
+      h2: html`<h2 class="nys-hero__heading">${this.heading}</h2>`,
+      h3: html`<h3 class="nys-hero__heading">${this.heading}</h3>`,
+      h4: html`<h4 class="nys-hero__heading">${this.heading}</h4>`,
+      h5: html`<h5 class="nys-hero__heading">${this.heading}</h5>`,
+      h6: html`<h6 class="nys-hero__heading">${this.heading}</h6>`,
+    };
+    return headingTag[this.headingLevel] ?? headingTag.h1;
+  }
+
   /**
    * Event Handlers
    * --------------------------------------------------------------------------
    */
-  // Placeholder for event handlers if needed
+
+  private _handleTopSlotChange(e: Event) {
+    this._hasTop = this._slotHasContent(e);
+  }
+
+  private _handleDefaultSlotChange(e: Event) {
+    this._hasDefault = this._slotHasContent(e);
+  }
+
+  private _handleActionsSlotChange(e: Event) {
+    this._hasActions = this._slotHasContent(e);
+  }
+
+  private _handleAsideSlotChange(e: Event) {
+    this._hasAside = this._slotHasContent(e);
+  }
+
+  private _handleMediaSlotChange(e: Event) {
+    this._hasMedia = this._slotHasContent(e);
+  }
 
   render() {
-    return html`<div class="nys-hero"></div>`;
+    const showMedia = this._showsMedia && this._hasMedia;
+    const showAside = this._showsAside && this._hasAside;
+
+    return html`<section
+      class="nys-hero ${showMedia ? "nys-hero--has-media" : ""} ${showAside
+        ? "nys-hero--has-aside"
+        : ""}"
+    >
+      ${this._showsMedia
+        ? html`<div class="nys-hero__media" ?hidden=${!this._hasMedia}>
+            <slot
+              name="media"
+              @slotchange=${this._handleMediaSlotChange}
+            ></slot>
+          </div>`
+        : nothing}
+      <div class="nys-hero__panel">
+        <div class="nys-hero__main">
+          <div class="nys-hero__top" ?hidden=${!this._hasTop}>
+            <slot name="top" @slotchange=${this._handleTopSlotChange}></slot>
+          </div>
+          ${this.preheading || this.heading || this.description
+            ? html`<div class="nys-hero__text">
+                ${this.preheading
+                  ? html`<p class="nys-hero__preheading">${this.preheading}</p>`
+                  : nothing}
+                ${this._renderHeading()}
+                ${this.description
+                  ? html`<p class="nys-hero__description">
+                      ${this.description}
+                    </p>`
+                  : nothing}
+              </div>`
+            : nothing}
+          <div class="nys-hero__body" ?hidden=${!this._hasDefault}>
+            <slot @slotchange=${this._handleDefaultSlotChange}></slot>
+          </div>
+          <div class="nys-hero__actions" ?hidden=${!this._hasActions}>
+            <slot
+              name="actions"
+              @slotchange=${this._handleActionsSlotChange}
+            ></slot>
+          </div>
+        </div>
+        ${this._showsAside
+          ? html`<div class="nys-hero__aside" ?hidden=${!this._hasAside}>
+              <slot
+                name="aside"
+                @slotchange=${this._handleAsideSlotChange}
+              ></slot>
+            </div>`
+          : nothing}
+      </div>
+    </section>`;
   }
 }
 
