@@ -260,8 +260,7 @@ function renderAngularWrapper(component, warnings) {
     if (prop.name === "pattern") {
       // Only pass string patterns to the element; Signal Forms checks RegExps itself.
       setterType = `${type} | readonly RegExp[] | null | undefined`;
-      setterBody = `if (typeof v === "string" && v !== "") { 
-this.el.nativeElement.${prop.name} = v; }`;
+      setterBody = `if (typeof v === "string" && v !== "") { this.el.nativeElement.${prop.name} = v; }`;
     } else if (
       (prop.name === "min" ||
         prop.name === "max" ||
@@ -276,6 +275,9 @@ this.el.nativeElement.${prop.name} = v; }`;
 
     bodyLines.push(
       `  ${decorator} set ${prop.name}(v: ${setterType}) { ${setterBody} }`,
+    );
+    bodyLines.push(
+      `  get ${prop.name}(): ${type} { return this.el.nativeElement.${prop.name}; }`,
     );
   }
 
