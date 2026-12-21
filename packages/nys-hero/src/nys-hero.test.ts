@@ -61,7 +61,20 @@ describe("nys-hero", () => {
     expect($(el, ".nys-hero__top")!.hidden).to.be.true;
     expect($(el, ".nys-hero__body")!.hidden).to.be.true;
     expect($(el, ".nys-hero__actions")!.hidden).to.be.true;
+  });
+
+  it("hides the aside wrapper in the inset variant until content is slotted", async () => {
+    const el = await fixture<NysHero>(
+      html`<nys-hero variant="inset" heading="Hi"></nys-hero>`,
+    );
     expect($(el, ".nys-hero__aside")!.hidden).to.be.true;
+  });
+
+  it("does not render the aside in the default variant", async () => {
+    const el = await fixture<NysHero>(html`
+      <nys-hero heading="Hi"><div slot="aside">Aside</div></nys-hero>
+    `);
+    expect($(el, ".nys-hero__aside")).to.be.null;
   });
 
   it("shows slot wrappers when content is slotted", async () => {
@@ -70,14 +83,12 @@ describe("nys-hero", () => {
         <div slot="top">Top</div>
         <p>Body</p>
         <a slot="actions" href="#">Go</a>
-        <div slot="aside">Aside</div>
       </nys-hero>
     `);
     await el.updateComplete;
     expect($(el, ".nys-hero__top")!.hidden).to.be.false;
     expect($(el, ".nys-hero__body")!.hidden).to.be.false;
     expect($(el, ".nys-hero__actions")!.hidden).to.be.false;
-    expect($(el, ".nys-hero__aside")!.hidden).to.be.false;
   });
 
   it("ignores whitespace in the default slot", async () => {

@@ -9481,7 +9481,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero's background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nVariants:\n- `default` — Content with an optional `aside` slot. No image.\n- `image-end` — Content beside an image that bleeds to the end edge.\n- `inset` — A content panel over a full-bleed image. On small screens it\n  stacks the same way as `image-end`.",
+          "description": "A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero's background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nVariants:\n- `default` — Content only. No image.\n- `image-end` — Content beside an image that bleeds to the end edge.\n- `inset` — A content panel over a full-bleed image, with an optional\n  `aside` slot. On small screens it stacks the same way as `image-end`.",
           "name": "NysHero",
           "slots": [
             {
@@ -9497,7 +9497,7 @@
               "name": "actions"
             },
             {
-              "description": "Supporting content shown beside the main content. Rendered in the `default` and `inset` variants.",
+              "description": "Supporting content shown beside the main content. Rendered in the `inset` variant only. Appears below the actions on small screens and to the end of the main content on desktop.",
               "name": "aside"
             },
             {
@@ -9799,7 +9799,7 @@
           "examples": [
             {
               "title": "Basic",
-              "code": "<nys-hero\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" variant=\"outline\" inverted></nys-button>\n<div slot=\"aside\">Aside content</div>\n</nys-hero>",
+              "code": "<nys-hero\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" variant=\"outline\" inverted></nys-button>\n</nys-hero>",
               "lang": "html"
             },
             {
@@ -9819,11 +9819,17 @@
             }
           ],
           "usage": [
-            "Use one hero per page, at the top of the main content.",
-            "Keep the heading short and focused on what the person can do on the page.",
-            "Give a meaningful `alt` to an informative image, or `alt=\"\"` to a decorative one.",
-            "Don't put more than one primary action in the `actions` slot.",
-            "Don't rely on the image to convey information that appears nowhere else."
+            "Restrict usage primarily to homepages, major category pages, or high-intent landing pages to avoid user fatigue or \"banner blindness\"",
+            "Place the hero as the first child of `#main-content`",
+            "Include a CTA when possible. Write CTA text that says exactly where it goes (\"Apply for SNAP benefits,\" not \"Learn more\").",
+            "If using theme or a dark variant, use `invert` on any CTA components or content for readability.",
+            "Don't use more than one hero per page — a second hero competes with the first for attention and confuses the page's main message.",
+            "Don't place forms, search fields, or navigation menus inside the hero.",
+            "Don't bake text into the image — it does not scale, translate, or reach screen readers.",
+            "Don't include rich content; static text and CTA links only.",
+            "Don't add an image that does not add context.",
+            "Don't use when multiple equal priorities exist on the page.",
+            "Don't use when you need dense or highly scannable content at the top"
           ]
         }
       ],
