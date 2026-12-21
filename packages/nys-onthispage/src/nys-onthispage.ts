@@ -58,6 +58,7 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  * - Don't use to link to other pages. Use `<nys-verticalnav>` instead.
  * - Don't use for heading levels lower than H3, such as H4, H5, or H6.
  * - Don't shorten, rephrase, or summarize a heading for its link.
+ * - Place it before `<main>` in the source so reading and tab order match its position above the content on mobile and tablet.
  *
  * @example Basic
  * ```html
@@ -186,6 +187,12 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *
  *     <h2 data-nys-onthispage-ignore>Ignored Heading</h2>
  *     <p>This heading does not appear in the list.</p>
+ *
+ *     <div data-nys-onthispage-ignore>
+ *       <h2>You should not see this heading</h2>
+ *       <h2>Or this one</h2>
+ *       <h2>And this</h2>
+ *     </div>
  *   </main>
  * </div>
  * </div>
@@ -286,9 +293,14 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  * </nys-globalheader>
  *
  * <div class="nys-grid-container">
+ *   <h1 class="nys-grid-row">Welcome to the Empire State of Mind</h1>
+ *
  *   <div class="nys-grid-row nys-grid-gap">
- *     <main class="nys-desktop:nys-grid-col-9">
- *       <h1>Welcome to the Empire State of Mind</h1>
+ *     <aside class="nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last">
+ *       <nys-onthispage offset="24"></nys-onthispage>
+ *     </aside>
+ *
+ *     <main class="nys-desktop:nys-grid-col-fill">
  *       <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit? Nope. Here, we say: grab a bagel, check the Erie Canal, and see what the Adirondacks are up to today.</p>
  *
  *       <h2>Apple picking season</h2>
@@ -303,10 +315,6 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  *       <h2>Snow day survival guide</h2>
  *       <p style="min-height: 60vh;">Upstate gets a lot of snow, and Upstate is not impressed. Shovel early, check on your neighbors, and keep the hot chocolate within reach.</p>
  *     </main>
- *
- *     <aside class="nys-desktop:nys-grid-col-3 nys-order-first nys-desktop:nys-order-last" style="margin-top: var(--nys-space-600)">
- *       <nys-onthispage offset="24"></nys-onthispage>
- *     </aside>
  *   </div>
  * </div>
  *
@@ -318,19 +326,24 @@ export type NysOnThisPageClickEvent = CustomEvent<NysOnThisPageClickDetail>;
  * </nys-globalfooter>
  * <nys-unavfooter></nys-unavfooter>
  * ```
- * On mobile and tablet, the nav sits above the content. On desktop, this
- * example puts it in the right column, but it can go on the left too.
+ * On mobile and tablet, the nav sits above the content, below the page
+ * heading. On desktop, this example puts it in the right column, but it can
+ * go on the left too.
  *
- * In your HTML, put `main` before the `aside` so screen readers read the
- * content first. Then use order classes on the `aside` to change where it
- * shows up on screen:
- * - `nys-order-first` puts the nav on top for mobile and tablet.
+ * In your HTML, put the `aside` before `main` so the source order, reading
+ * order, and tab order match what users see on mobile and tablet. Then use
+ * order classes on the `aside` to set where it shows up on screen:
+ * - `nys-order-first` keeps the nav above the content on mobile and tablet.
  * - `nys-desktop:nys-order-last` moves it to the right on desktop. Leave this
  *   class off to keep it on the left.
  *
- * The grid classes set the widths. Here, `main` uses
- * `nys-desktop:nys-grid-col-9` and the `aside` uses
- * `nys-desktop:nys-grid-col-3`. See the grid utility docs for more.
+ * Keep the `h1` inside the `nys-grid-container`, above the row, so it gets
+ * the same side padding as the rest of the page content.
+ *
+ * The grid classes set the widths. Here, the `aside` uses
+ * `nys-desktop:nys-grid-col-2` and `main` uses
+ * `nys-desktop:nys-grid-col-fill` to take the remaining space. See the grid
+ * utility docs for more.
  *
  * @example Listen for link activation
  * ```html
@@ -453,7 +466,7 @@ export class NysOnthispage extends NysElement {
   }
 
   /**
-   * Derive state BEFORE rendering.
+   * "willUpdate" - derive state BEFORE rendering.
    *
    * Anything computed from another property — a `@state`, a formatted label, a
    * filtered list — belongs here. Setting a reactive property in `updated()`
@@ -498,9 +511,9 @@ export class NysOnthispage extends NysElement {
    * @returns {boolean} True if the element is trackable
    */
   private _isTrackable(el: HTMLElement): boolean {
-    if (el.hasAttribute("data-nys-onthispage-ignore")) return false;
-    if (el.closest("nys-accordion")) return false;
-    if (el.closest("[hidden]")) return false;
+    if (el.closest("[data-nys-onthispage-ignore], nys-accordion, [hidden]")) {
+      return false;
+    }
     return el.getClientRects().length > 0 && !!el.textContent?.trim();
   }
 
@@ -531,8 +544,8 @@ export class NysOnthispage extends NysElement {
   }
 
   /***
-   * Collects the headings, assigns ids where missing, and updates state if changed.
-   * Rebuilds the content in this function.
+   * This function rebuilds the nav contents to account for site changes.
+   * Essentially this function collects the headings, assigns ids where missing, and updates state if changed.
    */
   private _rebuild = () => {
     const scopeEl = this._getScope();
@@ -603,7 +616,7 @@ export class NysOnthispage extends NysElement {
       }
     }
 
-    // a short last section can never scroll up to the trigger line,
+    // Accounting for edge case: a short last section can never scroll up to the trigger line,
     // so at the bottom of the page the last heading counts as active.
     const atBottom =
       window.scrollY > 0 &&
