@@ -16819,16 +16819,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "_inputEl",
               "type": {
                 "text": "HTMLInputElement"
@@ -17267,14 +17257,6 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "fieldName": "errorMessage"
-            },
-            {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
-              "fieldName": "showError"
             }
           ],
           "superclass": {

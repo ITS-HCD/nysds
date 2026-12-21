@@ -41,8 +41,8 @@ export const Basic: Story = {
     ariaLabel: "",
     width: "full",
     inverted: false,
-    errorMessage: "",
     showError: false,
+    errorMessage: "",
   },
   argTypes: {
     type: {
@@ -69,8 +69,8 @@ export const Basic: Story = {
         ariaLabel=${args.ariaLabel}
         width=${args.width}
         ?inverted=${args.inverted}
-        errorMessage=${args.errorMessage}
         ?showError=${args.showError}
+        errorMessage=${args.errorMessage}
       ></nys-textinput>
     `;
   },
