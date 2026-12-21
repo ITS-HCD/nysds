@@ -117,7 +117,7 @@ export function triggerOf(component) {
 const rowId = (prefix, group, text) =>
   `${prefix}cl-${group.replace(/ /g, "-")}-${text
     .toLowerCase()
-    .replace(/<[^>]+>/g, "")
+    .replace(/[<>]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 48)}`;
