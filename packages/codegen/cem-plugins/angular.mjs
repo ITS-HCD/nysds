@@ -10,12 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import {
-  listComponents,
-  pascalize,
-  classToAngularClass,
-  NYS_BLUR_EVENT,
-} from "./lib/core.mjs";
+import { listComponents, pascalize, classToAngularClass, NYS_BLUR_EVENT } from "./lib/core.mjs";
 
 const GLOBAL_EVENT_TYPES = new Set([
   "Event",
@@ -128,9 +123,7 @@ function isPrimitiveType(typeText) {
     .filter(Boolean);
   // If any part is not a primitive keyword, it's not primitive
   return parts.every((part) =>
-    /^(string|number|boolean|null|undefined|any|never|void|unknown)$/.test(
-      part,
-    ),
+    /^(string|number|boolean|null|undefined|any|never|void|unknown)$/.test(part)
   );
 }
 
@@ -182,16 +175,9 @@ function renderAngularWrapper(component, warnings) {
   const angularClass = classToAngularClass(className);
   const accessor = formControl ? ACCESSOR_BY_KIND[formControl.kind] : undefined;
 
-  const usableProps = props.filter(
-    (prop) => !HOST_MANAGED_PROPS.has(prop.name),
-  );
+  const usableProps = props.filter((prop) => !HOST_MANAGED_PROPS.has(prop.name));
 
-  const coreImports = new Set([
-    "ChangeDetectionStrategy",
-    "Component",
-    "ElementRef",
-    "inject",
-  ]);
+  const coreImports = new Set(["ChangeDetectionStrategy", "Component", "ElementRef", "inject"]);
   if (usableProps.length > 0) coreImports.add("Input");
   if (events.length > 0) {
     coreImports.add("HostListener");
@@ -201,18 +187,19 @@ function renderAngularWrapper(component, warnings) {
 
   const typeImports = new Set();
   const bodyLines = [];
+  let usesNullableNumber = false;
 
   const overrideModifier = accessor ? "override " : "";
   bodyLines.push(
-    `  protected ${overrideModifier}readonly el: ElementRef<${className}> = inject(ElementRef);`,
+    `  protected ${overrideModifier}readonly el: ElementRef<${className}> = inject(ElementRef);`
   );
   if (accessor) {
     bodyLines.push(
-      `  protected override readonly changeEvent = "${formControl.changeEvent}";`,
+      `  protected override readonly changeEvent = "${formControl.changeEvent}";`
     );
     if (formControl.inputEvent) {
       bodyLines.push(
-        `  protected override readonly inputEvent = "${formControl.inputEvent}";`,
+        `  protected override readonly inputEvent = "${formControl.inputEvent}";`
       );
     }
   }
@@ -228,7 +215,7 @@ function renderAngularWrapper(component, warnings) {
       if (type === "unknown" || !canImportType(type)) {
         type = fallbackType;
         warnings.push(
-          `${tag}: property "${prop.name}" type cannot be imported; using ${type}`,
+          `${tag}: property "${prop.name}" type cannot be imported; using ${type}`
         );
       } else {
         // Extract and import custom type names
@@ -247,39 +234,33 @@ function renderAngularWrapper(component, warnings) {
     } else if (prop.type === "number") {
       coreImports.add("numberAttribute");
       decorator = "@Input({ transform: numberAttribute })";
+    } else if (prop.type === "number | null") {
+      // Attributes are strings (min="0") and Signal Forms sends undefined;
+      // convert both to the element's number | null.
+      coreImports.add("numberAttribute");
+      usesNullableNumber = true;
+      decorator = "@Input({ transform: nullableNumberAttribute })";
     }
     bodyLines.push(``);
     bodyLines.push(...docComment(prop.description, "  "));
 
-    // Signal Forms (Angular 21+): [formField] sets any input named min, max or
-    // pattern using its own types (number | undefined, RegExp[]). These don't
-    // match the element's types (number | null, string), so templates fail to
-    // compile (TS2322). The setters below accept both; getters are unchanged.
+    // Signal Forms (Angular 21+): [formField] sets any input named pattern
+    // using its own type (RegExp[]), which doesn't match the element's string,
+    // so templates fail to compile (TS2322). The setter accepts both; the
+    // getter is unchanged. (min/max are handled by nullableNumberAttribute.)
     let setterType = type;
     let setterBody = `this.el.nativeElement.${prop.name} = v;`;
     if (prop.name === "pattern") {
       // Only pass string patterns to the element; Signal Forms checks RegExps itself.
       setterType = `${type} | readonly RegExp[] | null | undefined`;
       setterBody = `if (typeof v === "string" && v !== "") { this.el.nativeElement.${prop.name} = v; }`;
-    } else if (
-      (prop.name === "min" ||
-        prop.name === "max" ||
-        prop.name === "maxlength" ||
-        prop.name === "minlength") &&
-      type.includes("null")
-    ) {
-      // The element uses null for "not set"; Signal Forms sends undefined for min/max.
-      if (prop.name === "min" || prop.name === "max") {
-        setterType = `${type} | undefined`;
-      }
-      setterBody = `this.el.nativeElement.${prop.name} = v ?? null;`;
     }
 
     bodyLines.push(
-      `  ${decorator} set ${prop.name}(v: ${setterType}) { ${setterBody} }`,
+      `  ${decorator} set ${prop.name}(v: ${setterType}) { ${setterBody} }`
     );
     bodyLines.push(
-      `  get ${prop.name}(): ${type} { return this.el.nativeElement.${prop.name}; }`,
+      `  get ${prop.name}(): ${type} { return this.el.nativeElement.${prop.name}; }`
     );
   }
 
@@ -316,7 +297,7 @@ function renderAngularWrapper(component, warnings) {
       }
     }
     listenerLines.push(
-      `  @HostListener("${event.name}", ["$event"]) protected _on${pascalize(event.name)}(e: Event) { ${extras.join(" ")} }`,
+      `  @HostListener("${event.name}", ["$event"]) protected _on${pascalize(event.name)}(e: Event) { ${extras.join(" ")} }`
     );
   }
   if (listenerLines.length > 0) {
@@ -326,21 +307,26 @@ function renderAngularWrapper(component, warnings) {
 
   const lines = [];
   lines.push(
-    `// GENERATED by @nysds/codegen — do not edit. Override: src/overrides/${tag}.component.ts`,
+    `// GENERATED by @nysds/codegen — do not edit. Override: src/overrides/${tag}.component.ts`
   );
   lines.push(
-    `import { ${[...coreImports].sort().join(", ")} } from "@angular/core";`,
+    `import { ${[...coreImports].sort().join(", ")} } from "@angular/core";`
   );
   if (accessor) {
     lines.push(`import { NG_VALUE_ACCESSOR } from "@angular/forms";`);
   }
   lines.push(`import "${packageName}";`);
   const allTypeImports = [className, ...[...typeImports].sort()];
-  lines.push(
-    `import type { ${allTypeImports.join(", ")} } from "${packageName}";`,
-  );
+  lines.push(`import type { ${allTypeImports.join(", ")} } from "${packageName}";`);
   if (accessor) {
     lines.push(`import { ${accessor.className} } from "${accessor.file}";`);
+  }
+  if (usesNullableNumber) {
+    lines.push(``);
+    lines.push(`/** numberAttribute, but null, undefined and "" stay null ("not set"). */`);
+    lines.push(
+      `function nullableNumberAttribute(v: unknown): number | null { return v == null || v === "" ? null : numberAttribute(v); }`
+    );
   }
   lines.push(``);
   lines.push(`@Component({`);
@@ -351,7 +337,7 @@ function renderAngularWrapper(component, warnings) {
   if (accessor) {
     lines.push(`  providers: [`);
     lines.push(
-      `    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ${angularClass}), multi: true },`,
+      `    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ${angularClass}), multi: true },`
     );
     lines.push(`  ],`);
   }
@@ -443,7 +429,7 @@ function writeNgBuildTree(components, context) {
   writeJson(path.join(ngbuildDir, "ng-package.json"), {
     $schema: relativeSpecifier(
       ngbuildDir,
-      "node_modules/ng-packagr/ng-package.schema.json",
+      "node_modules/ng-packagr/ng-package.schema.json"
     ),
     lib: { entryFile: "public-api.ts" },
     dest: relativeSpecifier(ngbuildDir, path.join(packageDir, "dist")),
@@ -473,7 +459,7 @@ function writeNgBuildTree(components, context) {
     const angularClass = classToAngularClass(component.className);
     moduleClasses.push(angularClass);
     moduleImports.push(
-      `import { ${angularClass} } from "${ANGULAR_PACKAGE}/${component.subpath}";`,
+      `import { ${angularClass} } from "${ANGULAR_PACKAGE}/${component.subpath}";`
     );
     publicApi.push(`export * from "${ANGULAR_PACKAGE}/${component.subpath}";`);
   }
@@ -488,11 +474,11 @@ function writeNgBuildTree(components, context) {
   publicApi.push(`export { NysAngularModule } from "./nys-angular.module";`);
   fs.writeFileSync(
     path.join(ngbuildDir, "public-api.ts"),
-    publicApi.join("\n") + "\n",
+    publicApi.join("\n") + "\n"
   );
   fs.writeFileSync(
     path.join(ngbuildDir, "nys-angular.module.ts"),
-    renderNgModule(moduleImports, moduleClasses),
+    renderNgModule(moduleImports, moduleClasses)
   );
 
   // ng-packagr copies README.md out of the project root, and refuses assets
@@ -500,7 +486,7 @@ function writeNgBuildTree(components, context) {
   // package root, so this only keeps dist/ self-describing.
   fs.writeFileSync(
     path.join(ngbuildDir, "README.md"),
-    fs.readFileSync(path.join(packageDir, "README.md")),
+    fs.readFileSync(path.join(packageDir, "README.md"))
   );
 }
 
@@ -520,11 +506,11 @@ export function angularPlugin(options = {}) {
       if (components.length === 0) return;
 
       const reserved = components.find(
-        (component) => component.subpath === "forms",
+        (component) => component.subpath === "forms"
       );
       if (reserved) {
         throw new Error(
-          `[nysds-angular-wrappers] <${reserved.tag}> would claim the "forms" subpath, which is reserved for the shared form-control accessors.`,
+          `[nysds-angular-wrappers] <${reserved.tag}> would claim the "forms" subpath, which is reserved for the shared form-control accessors.`
         );
       }
 
@@ -545,13 +531,13 @@ export function angularPlugin(options = {}) {
         if (fs.existsSync(overridePath)) {
           barrel.push(`export * from "../overrides/${fileBase}";`);
           moduleImports.push(
-            `import { ${angularClass} } from "../overrides/${fileBase}";`,
+            `import { ${angularClass} } from "../overrides/${fileBase}";`
           );
           continue;
         }
         fs.writeFileSync(
           path.join(outDir, `${fileBase}.ts`),
-          renderAngularWrapper(component, warnings),
+          renderAngularWrapper(component, warnings)
         );
         barrel.push(`export * from "./${fileBase}";`);
         moduleImports.push(`import { ${angularClass} } from "./${fileBase}";`);
@@ -559,7 +545,7 @@ export function angularPlugin(options = {}) {
 
       fs.writeFileSync(
         path.join(outDir, "nys-angular.module.ts"),
-        renderNgModule(moduleImports, moduleClasses),
+        renderNgModule(moduleImports, moduleClasses)
       );
 
       barrel.push(`export { NysAngularModule } from "./nys-angular.module";`);
