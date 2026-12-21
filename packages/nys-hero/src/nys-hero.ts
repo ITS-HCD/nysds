@@ -35,11 +35,17 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * @slot media - An `<img>` or `<picture>`. Rendered in the `image-end` and `inset` variants.
  *
  * @usage
- * - Use one hero per page, at the top of the main content.
- * - Keep the heading short and focused on what the person can do on the page.
- * - Give a meaningful `alt` to an informative image, or `alt=""` to a decorative one.
- * - Don't put more than one primary action in the `actions` slot.
- * - Don't rely on the image to convey information that appears nowhere else.
+ * - Restrict usage primarily to homepages, major category pages, or high-intent landing pages to avoid user fatigue or "banner blindness"
+ * - Place the hero as the first child of `#main-content`
+ * - Include a CTA when possible. Write CTA text that says exactly where it goes ("Apply for SNAP benefits," not "Learn more").
+ * - If using theme or a dark variant, use `invert` on any CTA components or content for readability.
+ * - Don't use more than one hero per page — a second hero competes with the first for attention and confuses the page's main message.
+ * - Don't place forms, search fields, or navigation menus inside the hero.
+ * - Don't bake text into the image — it does not scale, translate, or reach screen readers.
+ * - Don't include rich content; static text and CTA links only.
+ * - Don't add an image that does not add context.
+ * - Don't use when multiple equal priorities exist on the page.
+ * - Don't use when you need dense or highly scannable content at the top
  *
  * @example Basic
  * ```html
