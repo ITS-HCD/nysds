@@ -100,7 +100,7 @@ export type NysCheckboxErrorClearEvent =
  * - Use for binary decisions (agree/disagree), confirmation, or multi-select lists.
  * - Use for selecting multiple options from a list of up to 10 choices.
  * - Use `nys-checkboxgroup` to group checkboxes with a shared label and description.
- * - Don't use when users need to select only one option. Use a `<nys-radiobutton>` for 1–6 choices or a <nys-select> for 7 or more.
+ * - Don't use when users need to select only one option. Use a `<nys-radiobutton>` for 1–6 choices or a `<nys-select>` for 7 or more.
  * - Don't use when you have more than 10 options to choose from.
  * - Don't change the state of one checkbox based on another being clicked.
  *

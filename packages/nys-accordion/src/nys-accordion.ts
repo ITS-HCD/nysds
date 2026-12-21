@@ -92,6 +92,14 @@ import styles from "./nys-accordion.scss?inline";
  *   </nys-accordionitem>
  * </nys-accordion>
  * ```
+ *
+ * @example Testing
+ * ```html
+ *  <nys-accordion singleselect="" id="nys-accordion-1794982429589-2" headinglevel="h3">
+ *     <nys-accordionitem heading="FAQ 1" id="nys-accordionitem-1794982429588-0">Answer 1</nys-accordionitem>
+ *     <nys-accordionitem heading="FAQ 2" id="nys-accordionitem-1794982429589-1" expanded="">Answer 2</nys-accordionitem>
+ *  </nys-accordion>
+ * ```
  */
 
 export class NysAccordion extends NysElement {
