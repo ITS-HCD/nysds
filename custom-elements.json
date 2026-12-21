@@ -16798,6 +16798,17 @@
             },
             {
               "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows error message when true. Set by validation or manually.",
+              "attribute": "showError",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
