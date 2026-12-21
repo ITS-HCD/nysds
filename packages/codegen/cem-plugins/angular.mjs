@@ -268,8 +268,10 @@ function renderAngularWrapper(component, warnings) {
         prop.name === "minlength") &&
       type.includes("null")
     ) {
-      // The element uses null for "not set"; Signal Forms sends undefined.
-      setterType = `${type} | undefined`;
+      // The element uses null for "not set"; Signal Forms sends undefined for min/max.
+      if (prop.name === "min" || prop.name === "max") {
+        setterType = `${type} | undefined`;
+      }
       setterBody = `this.el.nativeElement.${prop.name} = v ?? null;`;
     }
 
