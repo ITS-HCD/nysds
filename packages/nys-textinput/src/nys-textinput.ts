@@ -75,6 +75,7 @@ export type NysTextinputChangeEvent = CustomEvent<NysTextinputChangeDetail>;
  * - Don't use when input can be chosen from predefined options. Use `<nys-select>`, `<nys-radiobutton>`, or `<nys-checkbox>` instead.
  * - Don't overwhelm users with too many fields. Group related inputs.
  * - Don't use placeholders as labels.
+ * - Set `autocomplete` on fields that collect information about the user (name, email, phone).
  *
  * @example Basic
  * ```html
@@ -170,6 +171,12 @@ export type NysTextinputChangeEvent = CustomEvent<NysTextinputChangeDetail>;
  *   </nys-textinput>
  * </div>
  * ```
+ *
+ * @example Autocomplete
+ * ```html
+ * <nys-textinput label="Full Name" name="name" autocomplete="name"></nys-textinput>
+ * <nys-textinput label="Email Address" type="email" name="email" autocomplete="email"></nys-textinput>
+ * ```
  */
 
 export class NysTextinput extends NysFormControlElement {
@@ -258,6 +265,12 @@ export class NysTextinput extends NysFormControlElement {
 
   /** Adjusts colors for dark backgrounds. */
   @property({ type: Boolean, reflect: true }) inverted = false;
+
+  /**
+   * Hint for browser autofill, passed to the native input. Use a WCAG 1.3.5
+   * token such as `name`, `email`, `tel`, `street-address`, `current-password`.
+   */
+  @property({ type: String }) autocomplete: AutoFill = "";
 
   /** Shows error message when true. Set by validation or manually. */
   @property({ type: Boolean, reflect: true }) showError = false;
@@ -743,6 +756,7 @@ export class NysTextinput extends NysFormControlElement {
               )}
               step=${ifDefined(this.step !== null ? this.step : undefined)}
               max=${ifDefined(this.max !== null ? this.max : undefined)}
+              autocomplete=${ifDefined(this.autocomplete || undefined) as any}
               form=${ifDefined(this.form || undefined)}
               @input=${this._handleInput}
               @change=${this._handleChange}

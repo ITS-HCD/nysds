@@ -178,13 +178,6 @@ export class NysAccordionItem extends NysElement {
     this._dispatchEvent();
   }
 
-  private _handleKeydown(e: KeyboardEvent) {
-    if (e.key === " " || e.key === "Enter") {
-      e.preventDefault(); // prevent page scroll on space
-      this._handleExpand();
-    }
-  }
-
   // Call this after first render and whenever expanded changes
   @query(".nys-accordionitem__content") private _contentContainer!: HTMLElement;
   private _updateHeight() {
@@ -233,7 +226,6 @@ export class NysAccordionItem extends NysElement {
       class="nys-accordionitem__heading"
       type="button"
       @click=${this._handleExpand}
-      @keydown=${this._handleKeydown}
       aria-expanded=${this.expanded ? "true" : "false"}
       aria-controls=${contentId}
     >
@@ -247,9 +239,11 @@ export class NysAccordionItem extends NysElement {
         <!-- Plain container on purpose: aria-expanded already conveys the
              state, so no region role or extra ARIA is needed. -->
         <div
+          id=${contentId}
           class="nys-accordionitem__content ${this.expanded
             ? "expanded"
             : "collapsed"}"
+          ?hidden=${!this.expanded}
           @nys-child-resize=${this._updateHeight}
         >
           <div class="nys-accordionitem__content-slot-container">

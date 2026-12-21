@@ -1,6 +1,6 @@
 {
   "name": "@nysds/vue",
-  "version": "1.24.1",
+  "version": "1.24.2",
   "description": "Vue components and types for the New York State Design System web components, generated from the NYSDS custom elements manifest.",
   "type": "module",
   "license": "MIT",
