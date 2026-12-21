@@ -203,6 +203,16 @@ export function planComponent({
 const escapeText = (text) =>
   String(text).replace(/[<>]/g, (c) => (c === "<" ? "&lt;" : "&gt;"));
 
+const stripTagsUntilStable = (text) => {
+  let previous;
+  let current = String(text);
+  do {
+    previous = current;
+    current = current.replace(/<[^>]+>/g, "");
+  } while (current !== previous);
+  return current;
+};
+
 /**
  * Turns the test files' inline HTML into GitHub Markdown: <kbd> stays, <q>
  * becomes quotes, <code> becomes code, <em> and <mark> become emphasis, and
@@ -212,14 +222,15 @@ export function inlineMarkdown(html) {
   const KBD_OPEN = "\u0001";
   const KBD_CLOSE = "\u0002";
   return escapeText(
-    String(html)
-      .replace(/<q>(.*?)<\/q>/g, "“$1”")
-      .replace(/<code>(.*?)<\/code>/g, "`$1`")
-      .replace(/<(em|i)>(.*?)<\/\1>/g, "_$2_")
-      .replace(/<(mark|strong|b)>(.*?)<\/\1>/g, "**$2**")
-      .replace(/<kbd>/g, KBD_OPEN)
-      .replace(/<\/kbd>/g, KBD_CLOSE)
-      .replace(/<[^>]+>/g, "")
+    stripTagsUntilStable(
+      String(html)
+        .replace(/<q>(.*?)<\/q>/g, "“$1”")
+        .replace(/<code>(.*?)<\/code>/g, "`$1`")
+        .replace(/<(em|i)>(.*?)<\/\1>/g, "_$2_")
+        .replace(/<(mark|strong|b)>(.*?)<\/\1>/g, "**$2**")
+        .replace(/<kbd>/g, KBD_OPEN)
+        .replace(/<\/kbd>/g, KBD_CLOSE),
+    )
       .replace(/\s+/g, " ")
       .trim(),
   )
