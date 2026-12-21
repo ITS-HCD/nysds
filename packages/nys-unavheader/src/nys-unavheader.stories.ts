@@ -54,21 +54,6 @@ export const Basic: Story = {
   },
 };
 
-export const BasicSmartling: Story = {
-  render: () => {
-    return html` <nys-unavheader></nys-unavheader> `;
-  },
-  parameters: {
-    docs: {
-      source: {
-        code: `
-<nys-unavheader></nys-unavheader>`,
-        type: "auto",
-      },
-    },
-  },
-};
-
 export const HideSearch: Story = {
   render: () => {
     return html` <nys-unavheader hideSearch></nys-unavheader> `;

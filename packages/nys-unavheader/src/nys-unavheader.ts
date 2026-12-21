@@ -162,10 +162,6 @@ const FEED_ICONS: Record<string, string> = {
 /** `true` only for the feed's explicit "on" switch. */
 const isPublished = (status?: string) => status?.trim().toLowerCase() === "on";
 
-/** Escapes regex metacharacters in a language code used to build a host-label pattern. */
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 /** The element the translate menu is rendered into. */
 const LANGUAGE_LIST_ID = "nys-unavheader__languagelist";
 
@@ -253,7 +249,7 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  * any other value, or none, reads production.
  *
  * @cssprop [--nys-max-width--content] - Overrides the inner content max width across the grid, header, footer, and breadcrumb. Set at a higher level like `:root` to apply to all instances. Takes priority over the size-specific variable.
- * @fires {NysUnavheaderLanguageSelectEvent} nys-language-select - Fired when a language is selected. Detail: `{language: {code, label, url?}}`. Cancelable; `preventDefault()` overrides the default Smartling redirect.
+ * @fires {NysUnavheaderLanguageSelectEvent} nys-language-select - Fired when a language is selected. Detail: `{language: {code, label, url?}}`. Cancelable; `preventDefault()` overrides the default behavior (Localize translation, or navigation to the language's own `url`).
  * @fires {NysUnavheaderSearchSubmitEvent} nys-search-submit - Fired when a search is submitted. Detail: `{query}`. Cancelable; `preventDefault()` overrides the default search redirect.
  *
  * @usage
@@ -267,11 +263,6 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  * @example Basic
  * ```html
  * <nys-unavheader translateKey="MY_TRANSLATE_KEY"></nys-unavheader>
- * ```
- *
- * @example Basic - Smartling
- * ```html
- * <nys-unavheader></nys-unavheader>
  * ```
  *
  * @example Hide search
@@ -691,76 +682,15 @@ export class NysUnavHeader extends NysElement {
   }
 
   /**
-   * Smartling fallback (no `translateKey`)
-   * --------------------------------------------------------------------------
-   * Instead of client-side translation, each language option is rendered as a
-   * real link (`nys-button`'s `href`) to the same URL with the language code
-   * prepended as a subdomain label — agency.ny.gov -> es.agency.ny.gov. English
-   * strips the label entirely rather than adding "en.", since the untranslated
-   * site lives at the bare host.
-   */
-
-  /** Removes a leading language-code subdomain label (e.g. "es.") if present. */
-  private _stripLanguagePrefix(hostname: string): string {
-    const codes = this.languages
-      .map((lang) => lang.code)
-      .filter((code) => code.toLowerCase() !== "en");
-    if (!codes.length) return hostname;
-
-    const pattern = new RegExp(
-      `^(?:${codes.map(escapeRegExp).join("|")})\\.`,
-      "i",
-    );
-    return hostname.replace(pattern, "");
-  }
-
-  /** Builds the Smartling redirect URL for `languageCode`, preserving path/query/hash. */
-  private _smartlingUrl(languageCode: string): string {
-    const bareHost = this._stripLanguagePrefix(window.location.hostname);
-
-    // Smartling uses a different subdomain for these two chinese variants, so the language code has to be rewritten before building the URL.
-    if (languageCode.toLowerCase() === "zh-cn") {
-      languageCode = "zh";
-    } else if (languageCode.toLowerCase() === "zh-hk") {
-      languageCode = "zh-traditional";
-    }
-
-    const host =
-      languageCode.toLowerCase() === "en"
-        ? bareHost
-        : `${languageCode.toLowerCase()}.${bareHost}`;
-
-    const url = new URL(window.location.href);
-    url.hostname = host;
-
-    // A subdomain label can't be prepended to an IP literal (e.g. 127.0.0.1) —
-    // the URL spec has no such host, so the setter above silently keeps the
-    // original hostname instead of throwing. Surface that rather than let the
-    // link quietly point at the current page.
-    if (url.hostname !== host) {
-      console.warn(
-        `nys-unavheader: can't build a Smartling subdomain URL for "${languageCode}" — ` +
-          `"${window.location.hostname}" is an IP address, which has no subdomains. ` +
-          "Test the Smartling fallback on a hostname (e.g. localhost) instead.",
-      );
-    }
-
-    return url.toString();
-  }
-
-  /**
    * The navigation target for a language option's `href`, or `undefined` when
    * the option isn't a link — Localize handles that case via `setLanguage`
    * from a click on a plain button instead.
    *
-   * An explicit per-language `url` always wins, even with a `translateKey`
-   * configured. Otherwise: no `translateKey` means Localize can't run at all,
-   * so every option is a Smartling subdomain link.
+   * Only an explicit per-language `url` makes an option a link, and it always
+   * wins, even with a `translateKey` configured. There is no other fallback.
    */
   private _languageHref(language: Language): string | undefined {
-    if (language.url) return language.url;
-    if (this.translateKey) return undefined;
-    return this._smartlingUrl(language.code);
+    return language.url || undefined;
   }
 
   private _initLocalize() {
@@ -768,9 +698,9 @@ export class NysUnavHeader extends NysElement {
 
     if (!this.translateKey) {
       // Without a project key, Localize simply cannot run — don't load its
-      // script or attempt to initialize it. Smartling's URL-based redirect
-      // (see _smartlingUrl / _handleLanguageSelect) is the backup mechanism,
-      // and it's a full page navigation, so there's nothing to set up here.
+      // script or attempt to initialize it. There is no fallback: a language
+      // click only fires `nys-language-select` (for custom translation logic)
+      // and shows the disclaimer.
       return;
     }
 
@@ -871,18 +801,18 @@ export class NysUnavHeader extends NysElement {
     }
 
     if (this._languageHref(language)) {
-      // The option rendered as a real link (an explicit per-language `url`,
-      // or the Smartling subdomain when there's no Localize key) — its own
-      // href already navigates, nothing left to do here.
+      // The option rendered as a real link (an explicit per-language `url`)
+      // — its own href already navigates, nothing left to do here.
       return;
     }
 
-    // Localize-driven translation. The disclaimer is shown directly here,
+    // Localize-driven translation — or, with no `translateKey`, nothing but
+    // the event above and the disclaimer. The disclaimer is shown directly here,
     // right from this click, rather than from Localize's own "setLanguage"
     // event — that event also fires for reasons that aren't this click (e.g.
     // restoring a remembered language on load), and the disclaimer must not
     // appear unprompted.
-    if (typeof (window as any).Localize !== "undefined") {
+    if (this.translateKey && typeof (window as any).Localize !== "undefined") {
       // Localize sets the document direction itself (see `languageDirections`).
       (window as any).Localize.setLanguage(language.code);
     }
