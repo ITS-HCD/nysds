@@ -161,7 +161,7 @@ function classify({ filename: file, patch }) {
 // Issue lines are plain text, so drop the test files' inline HTML.
 function stripHtml(html) {
   return html
-    .replace(/<[^>]+>/g, "")
+    .replace(/[<>]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
