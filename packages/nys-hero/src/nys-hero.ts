@@ -31,7 +31,7 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * @slot top - Content above the preheading, such as breadcrumbs or a badge.
  * @slot - Rich content below the description.
  * @slot actions - A button or link for the hero's primary action.
- * @slot aside - Supporting content shown beside the main content. Rendered in the `default` and `inset` variants.
+ * @slot aside - Supporting content shown beside the main content. Rendered in the `default` and `inset` variants, on desktop only (hidden below 1024px).
  * @slot media - An `<img>` or `<picture>`. Rendered in the `image-end` and `inset` variants.
  *
  * @usage

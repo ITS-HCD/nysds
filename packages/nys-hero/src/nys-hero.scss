@@ -217,6 +217,10 @@
   min-width: 0;
 }
 
+.nys-hero__aside {
+  display: none; // aside shows on desktop only
+}
+
 .nys-hero__top,
 .nys-hero__body {
   width: 100%;
@@ -296,6 +300,7 @@
   }
 
   .nys-hero__aside {
+    display: block;
     flex: 0 0 var(--_nys-hero-width--aside);
     min-width: 0;
   }
