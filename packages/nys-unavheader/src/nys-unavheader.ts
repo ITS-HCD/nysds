@@ -293,8 +293,8 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  *   const header = document.querySelector('#my-header');
  *   header.languages = [
  *   { code: 'en', label: 'English' },
- *   { code: 'es', label: 'Español' , url: '"https://ny.gov/?lang=es"'},
- *   { code: 'fr', label: 'Français', url: '"https://ny.gov/?lang=fr"'},
+ *   { code: 'es', label: 'Español' , url: '"https://ny.gov/?ljs=es"'},
+ *   { code: 'fr', label: 'Français', url: '"https://ny.gov/?ljs=fr"'},
  *   ];
  * </script>
  * ```
@@ -306,6 +306,7 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  *   document.querySelector('#my-header2').addEventListener('nys-language-select', (event) => {
  *   event.preventDefault();
  *   const selectedLanguage = event.detail.language.label;
+ *   alert(`You selected ${selectedLanguage}. You can handle the language change here.`);
  *   });
  * </script>
  * ```

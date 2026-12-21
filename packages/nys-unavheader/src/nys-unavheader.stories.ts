@@ -130,8 +130,8 @@ export const CustomLanguageList: Story = {
         const header = document.querySelector("#my-header");
         header.languages = [
           { code: "en", label: "English" },
-          { code: "es", label: "Español", url: '"https://ny.gov/?lang=es"' },
-          { code: "fr", label: "Français", url: '"https://ny.gov/?lang=fr"' },
+          { code: "es", label: "Español", url: '"https://ny.gov/?ljs=es"' },
+          { code: "fr", label: "Français", url: '"https://ny.gov/?ljs=fr"' },
         ];
       </script>
     `;
@@ -145,8 +145,8 @@ export const CustomLanguageList: Story = {
 const header = document.querySelector('#my-header');
 header.languages = [
 { code: 'en', label: 'English' },
-{ code: 'es', label: 'Español' , url: '"https://ny.gov/?lang=es"'},
-{ code: 'fr', label: 'Français', url: '"https://ny.gov/?lang=fr"'},
+{ code: 'es', label: 'Español' , url: '"https://ny.gov/?ljs=es"'},
+{ code: 'fr', label: 'Français', url: '"https://ny.gov/?ljs=fr"'},
 ];
 </script>`,
         type: "auto",
@@ -165,6 +165,9 @@ export const CustomLanguageListJS: Story = {
           .addEventListener("nys-language-select", (event) => {
             event.preventDefault();
             const selectedLanguage = event.detail.language.label;
+            alert(
+              \`You selected \${selectedLanguage}. You can handle the language change here.\`,
+            );
           });
       </script>
     `;
@@ -178,6 +181,7 @@ export const CustomLanguageListJS: Story = {
 document.querySelector('#my-header2').addEventListener('nys-language-select', (event) => {
 event.preventDefault();
 const selectedLanguage = event.detail.language.label;
+alert(\`You selected \${selectedLanguage}. You can handle the language change here.\`);
 });
 </script>`,
         type: "auto",
