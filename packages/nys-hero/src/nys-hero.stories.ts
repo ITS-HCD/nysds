@@ -12,7 +12,7 @@ const meta: Meta = {
       inlineStories: true,
       description: {
         component:
-          'A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero\'s background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nVariants:\n- `default` — Content with an optional `aside` slot. No image.\n- `image-end` — Content beside an image that bleeds to the end edge.\n- `inset` — A content panel over a full-bleed image. On small screens it\n  stacks the same way as `image-end`.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysHero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <NysButton slot="actions" label="Get started" variant="outline" inverted />\n  <div slot="aside">Aside content</div>\n</NysHero>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-hero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>\n  <div slot="aside">Aside content</div>\n</nys-hero>\n```',
+          'A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero\'s background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nVariants:\n- `default` — Content only. No image.\n- `image-end` — Content beside an image that bleeds to the end edge.\n- `inset` — A content panel over a full-bleed image, with an optional\n  `aside` slot. On small screens it stacks the same way as `image-end`.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysHero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <NysButton slot="actions" label="Get started" variant="outline" inverted />\n</NysHero>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-hero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>\n</nys-hero>\n```',
       },
     },
   },
@@ -40,7 +40,6 @@ export const Basic: Story = {
           variant="outline"
           inverted
         ></nys-button>
-        <div slot="aside">Aside content</div>
       </nys-hero>
     `;
   },
@@ -54,7 +53,6 @@ export const Basic: Story = {
   description="Search openings across the state."
 >
   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
-  <div slot="aside">Aside content</div>
 </nys-hero>`,
         type: "auto",
       },

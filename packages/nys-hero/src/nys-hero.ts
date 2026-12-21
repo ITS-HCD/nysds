@@ -20,10 +20,10 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * `media` slots for richer content.
  *
  * Variants:
- * - `default` — Content with an optional `aside` slot. No image.
+ * - `default` — Content only. No image.
  * - `image-end` — Content beside an image that bleeds to the end edge.
- * - `inset` — A content panel over a full-bleed image. On small screens it
- *   stacks the same way as `image-end`.
+ * - `inset` — A content panel over a full-bleed image, with an optional
+ *   `aside` slot. On small screens it stacks the same way as `image-end`.
  *
  * @summary Full-width page banner with a heading, supporting text, and optional media.
  * @element nys-hero
@@ -31,7 +31,7 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * @slot top - Content above the preheading, such as breadcrumbs or a badge.
  * @slot - Rich content below the description.
  * @slot actions - A button or link for the hero's primary action.
- * @slot aside - Supporting content shown beside the main content. Rendered in the `default` and `inset` variants, on desktop only (hidden below 1024px).
+ * @slot aside - Supporting content shown beside the main content. Rendered in the `inset` variant only. Appears below the actions on small screens and to the end of the main content on desktop.
  * @slot media - An `<img>` or `<picture>`. Rendered in the `image-end` and `inset` variants.
  *
  * @usage
@@ -55,7 +55,6 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  *   description="Search openings across the state."
  * >
  *   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
- *   <div slot="aside">Aside content</div>
  * </nys-hero>
  * ```
  *
@@ -157,7 +156,7 @@ export class NysHero extends NysElement {
   }
 
   private get _showsAside() {
-    return this.variant !== "image-end";
+    return this.variant === "inset";
   }
 
   /** True when a slot has elements or non-whitespace text assigned. */
