@@ -30,8 +30,6 @@ declare global {
  * @summary YouTube video player with thumbnail preview and accessibility announcements.
  * @element nys-video
  *
- * @fires {Event} nys-video-play - Fired when the user clicks the thumbnail to load the player.
- *
  * @usage
  * - Use when motion or audio communicates something better than text or images alone.
  * - Keep `titleText` to 50–60 characters.
