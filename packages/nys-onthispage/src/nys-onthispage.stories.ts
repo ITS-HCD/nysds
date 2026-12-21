@@ -26,11 +26,23 @@ type Story = StoryObj;
 
 export const Basic: Story = {
   args: {
+    headingTracker: "h2",
     heading: "On this page",
     scope: "main",
     disableSticky: false,
     offset: 80,
     disableSmoothScroll: false,
+    hashBehavior: "none",
+  },
+  argTypes: {
+    headingTracker: {
+      control: { type: "select" },
+      options: ["h2", "h3", "h4", "h5", "h6"],
+    },
+    hashBehavior: {
+      control: { type: "select" },
+      options: ["none", "hash", "replace"],
+    },
   },
   render: (args) => {
     return html`
@@ -38,11 +50,13 @@ export const Basic: Story = {
         <div class="nys-grid-row nys-grid-gap">
           <div class="nys-desktop:nys-grid-col-3">
             <nys-onthispage
+              headingTracker=${args.headingTracker}
               heading=${args.heading}
               scope=${args.scope}
               ?disableSticky=${args.disableSticky}
               offset=${args.offset}
               ?disableSmoothScroll=${args.disableSmoothScroll}
+              hashBehavior=${args.hashBehavior}
             ></nys-onthispage>
           </div>
           <main class="nys-desktop:nys-grid-col-9">
