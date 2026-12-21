@@ -278,13 +278,6 @@ export class NysTextinput extends NysFormControlElement {
   /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
 
-  /**
-   * Shows error message when true. Set by validation or manually.
-   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
-   * */
-  @property({ type: Boolean, reflect: true, noAccessor: true })
-  declare showError: boolean;
-
   @query("input") private _inputEl!: HTMLInputElement;
 
   @state() private showPassword = false;
