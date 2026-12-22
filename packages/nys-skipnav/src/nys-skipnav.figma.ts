@@ -1,5 +1,8 @@
-import figma, { html } from "@figma/code-connect/html";
+// url=<FIGMA_SKIPNAV>
 
-figma.connect("<FIGMA_SKIPNAV>", {
-  example: () => html`<nys-skipnav></nys-skipnav>`,
-});
+import figma from "figma";
+
+export default {
+  id: "nys-skipnav",
+  example: figma.code`<nys-skipnav></nys-skipnav>`,
+};

@@ -167,6 +167,7 @@ export default {
   /** Globs to exclude */
   exclude: [
     "**/packages/**/*figma.ts",
+    "**/packages/**/*figma.batch.ts",
     "**/packages/**/*stories.ts",
     "**/packages/**/*logo.ts",
     "**/packages/**/*library.ts",
