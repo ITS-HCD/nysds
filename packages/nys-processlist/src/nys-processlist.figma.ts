@@ -1,11 +1,10 @@
-import figma, { html } from "@figma/code-connect/html";
+// url=<FIGMA_PROCESSLIST>
 
-figma.connect("<FIGMA_PROCESSLIST>", {
-  props: {
-    // TODO: Add props here
-  },
-  example: () =>
-    html` <nys-processlist id="application-steps">
+import figma from "figma";
+
+export default {
+  id: "nys-processlist",
+  example: figma.code` <nys-processlist id="application-steps">
       <nys-processlistitem label="Gather your documents"></nys-processlistitem>
       <nys-processlistitem
         label="Complete the application"
@@ -14,4 +13,4 @@ figma.connect("<FIGMA_PROCESSLIST>", {
         label="Submit and await review"
       ></nys-processlistitem>
     </nys-processlist>`,
-});
+};

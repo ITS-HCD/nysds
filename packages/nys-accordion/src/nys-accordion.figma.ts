@@ -1,78 +1,30 @@
-import figma, { html } from "@figma/code-connect/html";
+// url=<FIGMA_ACCORDION>
 
-// Bordered - No Slot - SingleSelect
-figma.connect("<FIGMA_ACCORDIONITEM1>", {
-  props: {
-    heading: figma.string("Heading"),
-    expanded: figma.boolean("Expanded"),
-  },
-  example: (props) => html`
-    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
-      <p>
-        This is example accordion content. Customize the content inside the
-        slot.
-      </p>
-    </nys-accordionitem>
-  `,
-});
+import figma from "figma";
 
-// No Bordered - No Slot - SingleSelect
-figma.connect("<FIGMA_ACCORDIONITEM2>", {
-  props: {
-    heading: figma.string("Heading"),
-    expanded: figma.boolean("Expanded"),
-  },
-  example: (props) => html`
-    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
-      <p>
-        This is example accordion content. Customize the content inside the
-        slot.
-      </p>
-    </nys-accordionitem>
-  `,
-});
+function _fcc_renderHtmlAttribute(name: string, value: any) {
+  if (typeof value === "undefined") return "";
+  if (typeof value === "boolean") return value ? name : "";
+  if (["string", "number", "bigint"].includes(typeof value)) {
+    const text = value
+      .toString()
+      .replaceAll("\n", "\\n")
+      .replaceAll('"', '\\"');
+    return `${name}="${text}"`;
+  }
+  if (value.$type === "identifier") return `${name}="${value.$value}"`;
+  return `${name}="Code Connect Error: Unsupported type '${typeof value}' for attribute"`;
+}
 
-// Bordered - Slot - SingleSelect
-figma.connect("<FIGMA_ACCORDIONITEM3>", {
-  props: {
-    heading: figma.string("Heading"),
-    expanded: figma.boolean("Expanded"),
-  },
-  example: (props) => html`
-    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
-      <p>
-        This is example accordion content. Customize the content inside the
-        slot.
-      </p>
-    </nys-accordionitem>
-  `,
-});
+const singleSelect = figma.selectedInstance.getBoolean("Single Select");
+const bordered = figma.selectedInstance.getBoolean("Bordered");
 
-// No Bordered - Slot - SingleSelect
-figma.connect("<FIGMA_ACCORDIONITEM4>", {
-  props: {
-    heading: figma.string("Heading"),
-    expanded: figma.boolean("Expanded"),
-  },
-  example: (props) => html`
-    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
-      <p>
-        This is example accordion content. Customize the content inside the
-        slot.
-      </p>
-    </nys-accordionitem>
-  `,
-});
-
-figma.connect("<FIGMA_ACCORDION>", {
-  props: {
-    singleSelect: figma.boolean("Single Select"),
-    bordered: figma.boolean("Bordered"),
-  },
-  example: (props) => html`
+export default {
+  id: "nys-accordion",
+  example: figma.code`
     <nys-accordion
-      singleSelect=${props.singleSelect}
-      bordered=${props.bordered}
+      ${_fcc_renderHtmlAttribute("singleSelect", singleSelect)}
+      ${_fcc_renderHtmlAttribute("bordered", bordered)}
     >
       <nys-accordionitem id="accordion1" heading="Accordion One">
         <p>This is the content of accordion one.</p>
@@ -85,4 +37,4 @@ figma.connect("<FIGMA_ACCORDION>", {
       </nys-accordionitem>
     </nys-accordion>
   `,
-});
+};
