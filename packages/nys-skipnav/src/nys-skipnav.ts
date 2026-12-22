@@ -69,19 +69,19 @@ export class NysSkipnav extends NysElement {
     linkElement?.classList.remove("show"); // Link is hidden whenever not focused
   }
 
-  private _handleClick() {
+  private _handleClick(event: MouseEvent) {
     // Use href or default to #main-content
     const targetId = (this.href || "#main-content").replace("#", "");
     const targetEl = document.getElementById(targetId);
+    if (!targetEl) return;
 
-    if (targetEl) {
-      // Make sure it's focusable for screen readers rather than just scrolling to it
-      targetEl.setAttribute("tabindex", "-1");
-      targetEl.focus();
-      // Remove the blue outline that is applied to focused elements since we
-      // don't want the blue outline on the main container.
-      targetEl.style.outline = "none";
-    }
+    event.preventDefault();
+    // Make sure it's focusable for screen readers rather than just scrolling to it
+    targetEl.setAttribute("tabindex", "-1");
+    targetEl.focus();
+    // Remove the blue outline that is applied to focused elements since we
+    // don't want the blue outline on the main container.
+    targetEl.style.outline = "none";
   }
 
   render() {
