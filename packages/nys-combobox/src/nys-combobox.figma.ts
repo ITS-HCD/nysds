@@ -1,8 +1,8 @@
-import figma, { html } from "@figma/code-connect/html";
+// url=<FIGMA_COMBOBOX>
 
-figma.connect("<FIGMA_COMBOBOX>", {
-  props: {
-    // TODO: Add props here
-  },
-  example: () => html` <nys-combobox></nys-combobox> `,
-});
+import figma from "figma";
+
+export default {
+  id: "nys-combobox",
+  example: figma.code` <nys-combobox></nys-combobox> `,
+};

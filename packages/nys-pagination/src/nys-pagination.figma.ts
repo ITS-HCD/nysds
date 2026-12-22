@@ -1,11 +1,10 @@
-import figma, { html } from "@figma/code-connect/html";
+// url=<FIGMA_PAGINATION>
 
-figma.connect("<FIGMA_PAGINATION>", {
-  props: {
-    // Pagination in figma contains props that toggles buttons in design. It's different to how this web component props should be displayed.
-    // Therefore, we hardcode the props to match the consistency of the design.
-  },
-  example: () => html`
+import figma from "figma";
+
+export default {
+  id: "nys-pagination",
+  example: figma.code`
     <nys-pagination
       id="pagination"
       name="pagination"
@@ -14,4 +13,4 @@ figma.connect("<FIGMA_PAGINATION>", {
     >
     </nys-pagination>
   `,
-});
+};
