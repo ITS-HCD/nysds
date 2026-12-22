@@ -1,0 +1,229 @@
+{
+  "templateFile": "./nys-icon.figma.batch.ts",
+  "components": [
+    {
+      "url": "<FIGMA_ICONS_CLOSE>",
+      "name": "close"
+    },
+    {
+      "url": "<FIGMA_ICONS_DOWNLOAD>",
+      "name": "download"
+    },
+    {
+      "url": "<FIGMA_ICONS_CALENDAR_MONTH>",
+      "name": "calendar_month"
+    },
+    {
+      "url": "<FIGMA_ICONS_CHECK>",
+      "name": "check"
+    },
+    {
+      "url": "<FIGMA_ICONS_CHEVRON_RIGHT>",
+      "name": "chevron_right"
+    },
+    {
+      "url": "<FIGMA_ICONS_ARROW_BACK>",
+      "name": "arrow_back"
+    },
+    {
+      "url": "<FIGMA_ICONS_CHEVRON_LEFT>",
+      "name": "chevron_left"
+    },
+    {
+      "url": "<FIGMA_ICONS_CHEVRON_DOWN>",
+      "name": "chevron_down"
+    },
+    {
+      "url": "<FIGMA_ICONS_CHEVRON_UP>",
+      "name": "chevron_up"
+    },
+    {
+      "url": "<FIGMA_ICONS_DOWNLOAD_DONE>",
+      "name": "download_done"
+    },
+    {
+      "url": "<FIGMA_ICONS_UPLOAD_FILE>",
+      "name": "upload_file"
+    },
+    {
+      "url": "<FIGMA_ICONS_DRIVE_FOLDER_UPLOAD>",
+      "name": "drive_folder_upload"
+    },
+    {
+      "url": "<FIGMA_ICONS_MORE_VERT>",
+      "name": "more_vert"
+    },
+    {
+      "url": "<FIGMA_ICONS_CANCEL>",
+      "name": "cancel"
+    },
+    {
+      "url": "<FIGMA_ICONS_LANGUAGE>",
+      "name": "language"
+    },
+    {
+      "url": "<FIGMA_ICONS_SEARCH>",
+      "name": "search"
+    },
+    {
+      "url": "<FIGMA_ICONS_ MENU>",
+      "name": " menu"
+    },
+    {
+      "url": "<FIGMA_ICONS_ACCOUNT_CIRCLE>",
+      "name": "account_circle"
+    },
+    {
+      "url": "<FIGMA_ICONS_FACEBOOK>",
+      "name": "facebook"
+    },
+    {
+      "url": "<FIGMA_ICONS_X>",
+      "name": "x"
+    },
+    {
+      "url": "<FIGMA_ICONS_INSTAGRAM>",
+      "name": "instagram"
+    },
+    {
+      "url": "<FIGMA_ICONS_LINKEDIN>",
+      "name": "linkedin"
+    },
+    {
+      "url": "<FIGMA_ICONS_GOOGLE_PLAY>",
+      "name": "google_play"
+    },
+    {
+      "url": "<FIGMA_ICONS_VIMEO>",
+      "name": "vimeo"
+    },
+    {
+      "url": "<FIGMA_ICONS_SNAPCHAT>",
+      "name": "snapchat"
+    },
+    {
+      "url": "<FIGMA_ICONS_TUMBLR>",
+      "name": "tumblr"
+    },
+    {
+      "url": "<FIGMA_ICONS_TIKTOK>",
+      "name": "tiktok"
+    },
+    {
+      "url": "<FIGMA_ICONS_SOUNDCLOUD>",
+      "name": "soundcloud"
+    },
+    {
+      "url": "<FIGMA_ICONS_FLICKR>",
+      "name": "flickr"
+    },
+    {
+      "url": "<FIGMA_ICONS_PINTEREST>",
+      "name": "pinterest"
+    },
+    {
+      "url": "<FIGMA_ICONS_YOUTUBE>",
+      "name": "youtube"
+    },
+    {
+      "url": "<FIGMA_ICONS_SHARE>",
+      "name": "share"
+    },
+    {
+      "url": "<FIGMA_ICONS_EDIT_SQUARE>",
+      "name": "edit_square"
+    },
+    {
+      "url": "<FIGMA_ICONS_RSS>",
+      "name": "rss"
+    },
+    {
+      "url": "<FIGMA_ICONS_VISIBILITY>",
+      "name": "visibility"
+    },
+    {
+      "url": "<FIGMA_ICONS_VISIBILITY_OFF>",
+      "name": "visibility_off"
+    },
+    {
+      "url": "<FIGMA_ICONS_THUMB_UP>",
+      "name": "thumb_up"
+    },
+    {
+      "url": "<FIGMA_ICONS_THUMB_DOWN>",
+      "name": "thumb_down"
+    },
+    {
+      "url": "<FIGMA_ICONS_WARNING>",
+      "name": "warning"
+    },
+    {
+      "url": "<FIGMA_ICONS_CHECK_CIRCLE>",
+      "name": "check_circle"
+    },
+    {
+      "url": "<FIGMA_ICONS_INFO>",
+      "name": "info"
+    },
+    {
+      "url": "<FIGMA_ICONS_ERROR>",
+      "name": "error"
+    },
+    {
+      "url": "<FIGMA_ICONS_EMERGENCY_HOME>",
+      "name": "emergency_home"
+    },
+    {
+      "url": "<FIGMA_ICONS_CLEAR_DAY>",
+      "name": "clear_day"
+    },
+    {
+      "url": "<FIGMA_ICONS_AIR>",
+      "name": "air"
+    },
+    {
+      "url": "<FIGMA_ICONS_RAINY>",
+      "name": "rainy"
+    },
+    {
+      "url": "<FIGMA_ICONS_CORONAVIRUS>",
+      "name": "coronavirus"
+    },
+    {
+      "url": "<FIGMA_ICONS_AC_UNIT>",
+      "name": "ac_unit"
+    },
+    {
+      "url": "<FIGMA_ICONS_HELP>",
+      "name": "help"
+    },
+    {
+      "url": "<FIGMA_ICONS_PUBLISH>",
+      "name": "publish"
+    },
+    {
+      "url": "<FIGMA_ICONS_ARROW_FORWARD>",
+      "name": "arrow_forward"
+    },
+    {
+      "url": "<FIGMA_ICONS_ARROW_DOWNWARD>",
+      "name": "arrow_downward"
+    },
+    {
+      "url": "<FIGMA_ICONS_ARROW_UPWARD>",
+      "name": "arrow_upward"
+    },
+    {
+      "url": "<FIGMA_ICONS_OPEN_IN_NEW>",
+      "name": "open_in_new"
+    },
+    {
+      "url": "<FIGMA_ICONS_SMS>",
+      "name": "sms"
+    },
+    {
+      "url": "<FIGMA_ICONS_NOTIFICATIONS>",
+      "name": "notifications"
+    }
+  ]
+}
