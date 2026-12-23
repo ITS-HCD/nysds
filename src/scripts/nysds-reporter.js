@@ -63,6 +63,19 @@ function renderLogo() {
   return useColor() ? LOGO_LINES : LOGO_PLAIN;
 }
 
+// --- Terminal fitting ---
+// WTR redraws progress with log-update, which trims frames taller than the
+// terminal. It counts ANSI color codes as visible characters, so trimming a
+// colored frame can blank it entirely, summary included. Fit the frame here so
+// log-update never trims: drop the logo first, then lines from the top.
+function fitToTerminal(lines, logoLineCount) {
+  const rows = process.stdout.rows;
+  if (!rows) return lines; // Not a TTY: output is logged in full.
+  const maxLines = Math.max(1, rows - 1); // log-update appends a newline
+  if (lines.length <= maxLines) return lines;
+  return lines.slice(logoLineCount).slice(-maxLines);
+}
+
 // --- Formatting helpers ---
 function formatDuration(ms) {
   if (ms < 1000) return `${Math.round(ms)}ms`;
@@ -409,6 +422,7 @@ export function nysdsReporter({
         lines.push(...renderLogo());
         lines.push("");
       }
+      const logoLineCount = lines.length;
 
       // Header
       if (mode === "ai") {
@@ -430,7 +444,7 @@ export function nysdsReporter({
         const sorted = [...packageResults.entries()].sort((a, b) =>
           a[0].localeCompare(b[0]),
         );
-        const reservedLines = lines.length + 10; // logo/header above + summary below
+        const reservedLines = lines.length + 11; // logo/header above + summary and trailing newline below
         const maxRows = Math.max(5, termRows - reservedLines);
 
         if (sorted.length <= maxRows) {
@@ -651,8 +665,8 @@ export function nysdsReporter({
       }
 
       lines.push("");
-      lastLines = lines;
-      return lines;
+      lastLines = fitToTerminal(lines, logoLineCount);
+      return lastLines;
     },
   };
 }
