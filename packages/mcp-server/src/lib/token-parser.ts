@@ -274,6 +274,84 @@ function loadRawTokens(): Record<string, unknown> | null {
   }
 }
 
+/** Vendor key for NYSDS metadata under a token's `$extensions` */
+const NYSDS_EXTENSION = "gov.ny.nysds";
+
+interface DTCGColor {
+  hex: string;
+  alpha?: number;
+}
+
+interface DTCGDimension {
+  value: number;
+  unit: string;
+}
+
+interface DTCGShadow {
+  color: DTCGColor | string;
+  offsetX: DTCGDimension | string;
+  offsetY: DTCGDimension | string;
+  blur: DTCGDimension | string;
+  spread: DTCGDimension | string;
+  inset?: boolean;
+}
+
+/**
+ * Format a DTCG 2025.10 `$value` as the CSS that tokens.css has for it.
+ * Anything without a CSS form here (such as a font stack) stays JSON.
+ */
+function formatCSSValue(value: unknown, extensions?: unknown): string {
+  if (typeof value === "string") {
+    return value.startsWith("{") ? aliasToVarRef(value).cssValue : value;
+  }
+
+  if (typeof value === "number") {
+    // Percentages are stored as ratios: DTCG has no percentage type
+    const nysds = (extensions as Record<string, unknown> | undefined)?.[
+      NYSDS_EXTENSION
+    ] as { cssUnit?: string } | undefined;
+    return nysds?.cssUnit === "%"
+      ? `${Number((value * 100).toFixed(4))}%`
+      : String(value);
+  }
+
+  if (isShadow(value)) return formatShadow(value);
+  if (Array.isArray(value) && value.length > 0 && value.every(isShadow)) {
+    return value.map(formatShadow).join(", ");
+  }
+
+  if (typeof value === "object" && value !== null) {
+    if ("hex" in value) {
+      const { hex, alpha = 1 } = value as DTCGColor;
+      if (alpha === 1) return hex;
+      return (
+        hex +
+        Math.round(alpha * 255)
+          .toString(16)
+          .padStart(2, "0")
+      );
+    }
+    if ("unit" in value) {
+      const dimension = value as DTCGDimension;
+      return `${dimension.value}${dimension.unit}`;
+    }
+  }
+
+  return JSON.stringify(value);
+}
+
+function isShadow(value: unknown): value is DTCGShadow {
+  return typeof value === "object" && value !== null && "offsetX" in value;
+}
+
+function formatShadow(shadow: DTCGShadow): string {
+  const { offsetX, offsetY, blur, spread, color, inset } = shadow;
+  const parts = [offsetX, offsetY, blur, spread, color].map((part) =>
+    formatCSSValue(part),
+  );
+  return (inset ? ["inset", ...parts] : parts).join(" ");
+}
+
 /**
  * Parse tokens recursively into CSS-centric format
  */
@@ -316,17 +394,9 @@ function parseCSSTokens(
         referencesVariable = aliasResult.referencesVariable;
         // Try to resolve the value
         resolvedValue = resolvedValues.get(referencesVariable);
-      } else if (Array.isArray(rawValue)) {
-        // Complex value (like shadows) - format as string
-        cssValue = JSON.stringify(rawValue);
-        resolvedValue = cssValue;
-      } else if (typeof rawValue === "object" && rawValue !== null) {
-        // Object value (like single shadow)
-        cssValue = JSON.stringify(rawValue);
-        resolvedValue = cssValue;
       } else {
         // Direct value
-        cssValue = String(rawValue);
+        cssValue = formatCSSValue(rawValue, tokenObj.$extensions);
         resolvedValue = cssValue;
       }
 
@@ -372,12 +442,11 @@ function parseModeOverrides(
 
   const overrides: NonNullable<CSSTokenInfo["modeOverrides"]> = {};
   for (const [theme, raw] of Object.entries(mode as Record<string, unknown>)) {
-    if (typeof raw !== "string") continue;
-    if (raw.startsWith("{")) {
+    if (typeof raw === "string" && raw.startsWith("{")) {
       const { cssValue, referencesVariable } = aliasToVarRef(raw);
       overrides[theme] = { cssValue, referencesVariable };
     } else {
-      overrides[theme] = { cssValue: raw };
+      overrides[theme] = { cssValue: formatCSSValue(raw, extensions) };
     }
   }
   return Object.keys(overrides).length > 0 ? overrides : undefined;
