@@ -37,7 +37,7 @@
   --_nys-hero-gap: var(
     --nys-space-300,
     24px
-  ); // CONFIRM: space between top slot, text, default slot, and actions
+  ); // CONFIRM: space between text, default slot, and actions
 
   --_nys-hero-gap--text: var(
     --nys-space-100,
@@ -238,9 +238,13 @@
   min-width: 0;
 }
 
-.nys-hero__top,
 .nys-hero__body {
   width: 100%;
+}
+
+.nys-hero__preheading-slot {
+  display: flex;
+  flex-direction: row;
 }
 
 .nys-hero__text {

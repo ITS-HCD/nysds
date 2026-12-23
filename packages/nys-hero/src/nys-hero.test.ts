@@ -46,9 +46,31 @@ describe("nys-hero", () => {
     );
   });
 
-  it("omits text elements that are not set", async () => {
+  it("hides the text block when nothing is set", async () => {
     const el = await fixture<NysHero>(html`<nys-hero></nys-hero>`);
-    expect($(el, ".nys-hero__text")).to.be.null;
+    expect($(el, ".nys-hero__text")!.hidden).to.be.true;
+    expect($(el, ".nys-hero__preheading")).to.be.null;
+    expect($(el, ".nys-hero__heading")).to.be.null;
+    expect($(el, ".nys-hero__description")).to.be.null;
+  });
+
+  it("renders slotted preheading content in place of the preheading property", async () => {
+    const el = await fixture<NysHero>(html`
+      <nys-hero preheading="Text preheading" heading="Hi">
+        <span slot="preheading">Badge</span>
+      </nys-hero>
+    `);
+    await el.updateComplete;
+    expect($(el, ".nys-hero__preheading-slot")!.hidden).to.be.false;
+    expect($(el, ".nys-hero__preheading")).to.be.null;
+  });
+
+  it("shows the text block when only the preheading slot has content", async () => {
+    const el = await fixture<NysHero>(html`
+      <nys-hero><span slot="preheading">Badge</span></nys-hero>
+    `);
+    await el.updateComplete;
+    expect($(el, ".nys-hero__text")!.hidden).to.be.false;
   });
 
   it("renders the heading at the given level", async () => {
@@ -61,7 +83,7 @@ describe("nys-hero", () => {
 
   it("hides slot wrappers until content is slotted", async () => {
     const el = await fixture<NysHero>(html`<nys-hero heading="Hi"></nys-hero>`);
-    expect($(el, ".nys-hero__top")!.hidden).to.be.true;
+    expect($(el, ".nys-hero__preheading-slot")!.hidden).to.be.true;
     expect($(el, ".nys-hero__body")!.hidden).to.be.true;
     expect($(el, ".nys-hero__actions")!.hidden).to.be.true;
   });
@@ -69,13 +91,13 @@ describe("nys-hero", () => {
   it("shows slot wrappers when content is slotted", async () => {
     const el = await fixture<NysHero>(html`
       <nys-hero heading="Hi">
-        <div slot="top">Top</div>
+        <span slot="preheading">Badge</span>
         <p>Body</p>
         <a slot="actions" href="#">Go</a>
       </nys-hero>
     `);
     await el.updateComplete;
-    expect($(el, ".nys-hero__top")!.hidden).to.be.false;
+    expect($(el, ".nys-hero__preheading-slot")!.hidden).to.be.false;
     expect($(el, ".nys-hero__body")!.hidden).to.be.false;
     expect($(el, ".nys-hero__actions")!.hidden).to.be.false;
   });

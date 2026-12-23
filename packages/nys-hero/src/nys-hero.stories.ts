@@ -1,6 +1,7 @@
 import { html } from "lit";
 import { Meta, StoryObj } from "@storybook/web-components-vite";
 import "./nys-hero";
+import "@nysds/nys-badge";
 import "@nysds/nys-button";
 
 const meta: Meta = {
@@ -12,7 +13,7 @@ const meta: Meta = {
       inlineStories: true,
       description: {
         component:
-          'A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero\'s background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nLayout:\n- Without an image, the content spans the full content column.\n- With an image, the content sits beside it on desktop. `contentAlign`\n  chooses which side the content is on.\n- With an image and `inset`, the content sits in a panel over a full-width\n  image. `contentWidth` sets the panel\'s width and `contentAlign` its side.\n- On small screens the image always stacks above the content, and `inset`,\n  `contentWidth`, and `contentAlign` are ignored.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysHero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <NysButton slot="actions" label="Get started" inverted />\n</NysHero>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-hero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <nys-button slot="actions" label="Get started" inverted></nys-button>\n</nys-hero>\n```',
+          'A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero\'s background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `preheading`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nLayout:\n- Without an image, the content spans the full content column.\n- With an image, the content sits beside it on desktop. `contentAlign`\n  chooses which side the content is on.\n- With an image and `inset`, the content sits in a panel over a full-width\n  image. `contentWidth` sets the panel\'s width and `contentAlign` its side.\n- On small screens the image always stacks above the content, and `inset`,\n  `contentWidth`, and `contentAlign` are ignored.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysHero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <NysButton slot="actions" label="Get started" inverted />\n</NysHero>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-hero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <nys-button slot="actions" label="Get started" inverted></nys-button>\n</nys-hero>\n```',
       },
     },
   },
@@ -50,6 +51,30 @@ export const Basic: Story = {
   description="Search openings across the state."
 >
   <nys-button slot="actions" label="Get started" inverted></nys-button>
+</nys-hero>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const PreheadingSlot: Story = {
+  render: () => {
+    return html`
+      <nys-hero
+        heading="Find a job in New York"
+        description="Search openings across the state."
+      >
+        <nys-badge slot="preheading" label="New" intent="success"></nys-badge>
+      </nys-hero>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-hero heading="Find a job in New York" description="Search openings across the state.">
+  <nys-badge slot="preheading" label="New" intent="success"></nys-badge>
 </nys-hero>`,
         type: "auto",
       },
