@@ -33,6 +33,8 @@
 		"**/*.stories.ts",
 		"**/*.styles.ts",
 		"**/*.test.ts",
+		"**/*.figma.ts",
+		"**/*.figma.batch.ts",
 		"node_modules",
 		"dist",
 		"storybook-static",
