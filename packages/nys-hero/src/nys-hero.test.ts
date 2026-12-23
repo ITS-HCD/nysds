@@ -187,6 +187,114 @@ describe("nys-hero", () => {
     expect(el.getAttribute("variant")).to.equal("surfaceRaised");
   });
 
+  describe("media", () => {
+    it("sets alt and role on the slotted image, overriding the author's alt", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero heading="Hi">
+          <img slot="media" alt="photo_final_v2.jpg" />
+        </nys-hero>
+      `);
+      await el.updateComplete;
+      const img = el.querySelector("img")!;
+      expect(img.getAttribute("alt")).to.equal("");
+      expect(img.getAttribute("role")).to.equal("presentation");
+    });
+
+    it("keeps only the first image and removes the others", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero heading="Hi">
+          <img slot="media" id="first" alt="" />
+          <img slot="media" id="second" alt="Second" />
+          <img slot="media" id="third" alt="Third" />
+        </nys-hero>
+      `);
+      await el.updateComplete;
+      const images = el.querySelectorAll("img");
+      expect(images.length).to.equal(1);
+      expect(images[0].id).to.equal("first");
+      expect($(el, ".nys-hero--has-media")).to.exist;
+    });
+
+    it("removes images added after the first", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero heading="Hi"><img slot="media" id="first" alt="" /></nys-hero>
+      `);
+      const extra = document.createElement("img");
+      extra.slot = "media";
+      el.appendChild(extra);
+      await new Promise((resolve) => setTimeout(resolve));
+      await el.updateComplete;
+      const images = el.querySelectorAll("img");
+      expect(images.length).to.equal(1);
+      expect(images[0].id).to.equal("first");
+    });
+
+    it("treats a <picture> as no image", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero heading="Hi">
+          <picture slot="media"><img alt="" /></picture>
+        </nys-hero>
+      `);
+      await el.updateComplete;
+      expect($(el, ".nys-hero__media")!.hidden).to.be.true;
+      expect($(el, ".nys-hero--has-media")).to.be.null;
+    });
+
+    it("treats other non-image elements as no image", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero inset heading="Hi"
+          ><div slot="media">Not an image</div></nys-hero
+        >
+      `);
+      await el.updateComplete;
+      expect($(el, ".nys-hero__media")!.hidden).to.be.true;
+      expect($(el, ".nys-hero--inset")).to.be.null;
+    });
+  });
+
+  describe("preheading aria-describedby", () => {
+    it("points the heading at the preheading text", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero preheading="Department of Labor" heading="Hi"></nys-hero>
+      `);
+      const heading = $(el, ".nys-hero__heading")!;
+      const preheading = $(el, ".nys-hero__preheading")!;
+      expect(preheading.id).to.not.equal("");
+      expect(heading.getAttribute("aria-describedby")).to.equal(preheading.id);
+    });
+
+    it("points the heading at the slot wrapper when the preheading slot is used", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero preheading="Text preheading" heading="Hi">
+          <span slot="preheading">Badge</span>
+        </nys-hero>
+      `);
+      await el.updateComplete;
+      const heading = $(el, ".nys-hero__heading")!;
+      const wrapper = $(el, ".nys-hero__preheading-slot")!;
+      expect(wrapper.querySelector('slot[name="preheading"]')).to.exist;
+      expect(heading.getAttribute("aria-describedby")).to.equal(wrapper.id);
+    });
+
+    it("omits aria-describedby when there is no preheading", async () => {
+      const el = await fixture<NysHero>(
+        html`<nys-hero heading="Hi"></nys-hero>`,
+      );
+      expect($(el, ".nys-hero__heading")!.hasAttribute("aria-describedby")).to
+        .be.false;
+    });
+
+    it("updates when the preheading is removed", async () => {
+      const el = await fixture<NysHero>(html`
+        <nys-hero preheading="Department of Labor" heading="Hi"></nys-hero>
+      `);
+      el.preheading = "";
+      await el.updateComplete;
+      expect($(el, ".nys-hero__heading")!.hasAttribute("aria-describedby")).to
+        .be.false;
+    });
+  });
+
   it("passes the a11y audit", async () => {
     const el = await fixture(html`
       <nys-hero

@@ -206,7 +206,12 @@
   overflow: hidden;
 }
 
-::slotted([slot="media"]) {
+/* Only an <img> counts as media; anything else is ignored. */
+::slotted([slot="media"]:not(img)) {
+  display: none;
+}
+
+::slotted(img[slot="media"]) {
   position: absolute;
   inset: 0;
   display: block;

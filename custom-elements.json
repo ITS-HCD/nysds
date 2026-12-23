@@ -9501,7 +9501,7 @@
               "name": "aside"
             },
             {
-              "description": "An `<img>` or `<picture>`. Omit it for a hero without an image.",
+              "description": "A single `<img>`, optionally with `srcset`/`sizes`. The image is decorative: the hero sets `alt=\"\"` and `role=\"presentation\"` on it. Only the first `<img>` is used and any others are removed. Content that isn't an `<img>` is ignored, and the hero renders as if it has no image. Omit it for a hero without an image.",
               "name": "media"
             }
           ],
@@ -9677,8 +9677,30 @@
             },
             {
               "kind": "method",
+              "name": "_preheadingId",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "showPreheadingText",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Id of the element holding the preheading, so the heading can reference it\nwith `aria-describedby`. Screen reader users who navigate by heading would\notherwise skip the preheading. Text and slot are mutually exclusive."
+            },
+            {
+              "kind": "method",
               "name": "_renderHeading",
-              "privacy": "private"
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "describedBy",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -9744,7 +9766,8 @@
                     "text": "Event"
                   }
                 }
-              ]
+              ],
+              "description": "Only the first slotted `<img>` is used. It is always decorative, so the\nauthor's alt text is replaced. Any other `<img>` is removed from the DOM;\nother elements are ignored (and hidden by the stylesheet)."
             }
           ],
           "attributes": [
