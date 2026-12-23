@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Label Typography */
   --_nys-label-font-family: var(
     --nys-font-family-ui,
@@ -32,6 +34,10 @@
 
   /* Spacing */
   --_nys-label-gap: var(--nys-space-4px, 4px);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 p {
