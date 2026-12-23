@@ -20,7 +20,7 @@ type HeroContentAlign = "start" | "end";
  * lines up with the content column of `nys-unavheader` and `nys-globalheader`.
  *
  * Text content is supplied through the `preheading`, `heading`, and
- * `description` properties. Use the `top`, default, `actions`, `aside`, and
+ * `description` properties. Use the `preheading`, default, `actions`, `aside`, and
  * `media` slots for richer content.
  *
  * Layout:
@@ -35,7 +35,7 @@ type HeroContentAlign = "start" | "end";
  * @summary Full-width page banner with a heading, supporting text, and optional media.
  * @element nys-hero
  *
- * @slot top - Content above the preheading, such as breadcrumbs or a badge.
+ * @slot preheading - Content rendered above the heading, such as a badge or label. Replaces the `preheading` property when it has content.
  * @slot - Rich content below the description.
  * @slot actions - A button or link for the hero's primary action.
  * @slot aside - Supporting content shown beside the main content. Rendered when there is no image, or when `inset` is set with `contentWidth="full"`. Appears below the actions on small screens and to the end of the main content on desktop.
@@ -62,6 +62,16 @@ type HeroContentAlign = "start" | "end";
  *   description="Search openings across the state."
  * >
  *   <nys-button slot="actions" label="Get started" inverted></nys-button>
+ * </nys-hero>
+ * ```
+ *
+ * @example Preheading slot
+ * ```html
+ * <nys-hero
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-badge slot="preheading" label="New" intent="success"></nys-badge>
  * </nys-hero>
  * ```
  *
@@ -243,7 +253,9 @@ export class NysHero extends NysElement {
   /** Supporting text shown below the heading. Plain text only. */
   @property({ type: String }) description = "";
 
-  @state() private _hasTop = false;
+  // Whether the preheading slot has assigned content, so the text block
+  // renders for slotted markup as well as for the `preheading` property.
+  @state() private _hasPreheadingSlot = false;
   @state() private _hasDefault = false;
   @state() private _hasActions = false;
   @state() private _hasAside = false;
@@ -297,8 +309,8 @@ export class NysHero extends NysElement {
    * --------------------------------------------------------------------------
    */
 
-  private _handleTopSlotChange(e: Event) {
-    this._hasTop = this._slotHasContent(e);
+  private _handlePreheadingSlotChange(e: Event) {
+    this._hasPreheadingSlot = this._slotHasContent(e);
   }
 
   private _handleDefaultSlotChange(e: Event) {
@@ -319,6 +331,9 @@ export class NysHero extends NysElement {
 
   render() {
     const showAside = this._showsAside && this._hasAside;
+    // Preheading text and slotted preheading content render as separate
+    // elements, matching nys-card: slotted content wins over the property.
+    const showPreheadingText = !!this.preheading && !this._hasPreheadingSlot;
     const classes = [
       "nys-hero",
       this._hasMedia ? "nys-hero--has-media" : "",
@@ -334,22 +349,29 @@ export class NysHero extends NysElement {
       </div>
       <div class="nys-hero__panel">
         <div class="nys-hero__main">
-          <div class="nys-hero__top" ?hidden=${!this._hasTop}>
-            <slot name="top" @slotchange=${this._handleTopSlotChange}></slot>
+          <div
+            class="nys-hero__text"
+            ?hidden=${!(
+              this._hasPreheadingSlot ||
+              this.preheading ||
+              this.heading ||
+              this.description
+            )}
+          >
+            ${showPreheadingText
+              ? html`<p class="nys-hero__preheading">${this.preheading}</p>`
+              : nothing}
+            <slot
+              name="preheading"
+              class="nys-hero__preheading-slot"
+              ?hidden=${!this._hasPreheadingSlot}
+              @slotchange=${this._handlePreheadingSlotChange}
+            ></slot>
+            ${this._renderHeading()}
+            ${this.description
+              ? html`<p class="nys-hero__description">${this.description}</p>`
+              : nothing}
           </div>
-          ${this.preheading || this.heading || this.description
-            ? html`<div class="nys-hero__text">
-                ${this.preheading
-                  ? html`<p class="nys-hero__preheading">${this.preheading}</p>`
-                  : nothing}
-                ${this._renderHeading()}
-                ${this.description
-                  ? html`<p class="nys-hero__description">
-                      ${this.description}
-                    </p>`
-                  : nothing}
-              </div>`
-            : nothing}
           <div class="nys-hero__body" ?hidden=${!this._hasDefault}>
             <slot @slotchange=${this._handleDefaultSlotChange}></slot>
           </div>
