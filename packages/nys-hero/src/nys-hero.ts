@@ -41,6 +41,14 @@ type HeroContentAlign = "start" | "end";
  * @slot aside - Supporting content shown beside the main content. Rendered when there is no image, or when `inset` is set with `contentWidth="full"`. Appears below the actions on small screens and to the end of the main content on desktop.
  * @slot media - A single `<img>`, optionally with `srcset`/`sizes`. The image is decorative: the hero sets `alt=""` and `role="presentation"` on it. Only the first `<img>` is used and any others are removed. Content that isn't an `<img>` is ignored, and the hero renders as if it has no image. Omit it for a hero without an image.
  *
+ * @cssprop [--nys-hero-font-size--preheading] - Font size of the preheading text.
+ * @cssprop [--nys-hero-font-size--heading] - Font size of the heading.
+ * @cssprop [--nys-hero-font-size--description] - Font size of the description.
+ * @cssprop [--nys-hero-line-height--preheading] - Line height of the preheading text.
+ * @cssprop [--nys-hero-line-height--heading] - Line height of the heading.
+ * @cssprop [--nys-hero-line-height--description] - Line height of the description.
+ * @cssprop [--nys-hero-object-fit--media] - How the image fills its area. Defaults to `cover`.
+ *
  * @usage
  * - Restrict usage primarily to homepages, major category pages, or high-intent landing pages to avoid user fatigue or "banner blindness"
  * - Place the hero as the first child of `#main-content`
