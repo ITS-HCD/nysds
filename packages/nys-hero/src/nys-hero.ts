@@ -39,7 +39,7 @@ type HeroContentAlign = "start" | "end";
  * @slot - Rich content below the description.
  * @slot actions - A button or link for the hero's primary action.
  * @slot aside - Supporting content shown beside the main content. Rendered when there is no image, or when `inset` is set with `contentWidth="full"`. Appears below the actions on small screens and to the end of the main content on desktop.
- * @slot media - An `<img>` or `<picture>`. Omit it for a hero without an image.
+ * @slot media - A single `<img>`, optionally with `srcset`/`sizes`. The image is decorative: the hero sets `alt=""` and `role="presentation"` on it. Only the first `<img>` is used and any others are removed. Content that isn't an `<img>` is ignored, and the hero renders as if it has no image. Omit it for a hero without an image.
  *
  * @usage
  * - Restrict usage primarily to homepages, major category pages, or high-intent landing pages to avoid user fatigue or "banner blindness"
@@ -291,15 +291,28 @@ export class NysHero extends NysElement {
       );
   }
 
-  private _renderHeading() {
+  /**
+   * Id of the element holding the preheading, so the heading can reference it
+   * with `aria-describedby`. Screen reader users who navigate by heading would
+   * otherwise skip the preheading. Text and slot are mutually exclusive.
+   */
+  private _preheadingId(showPreheadingText: boolean) {
+    if (showPreheadingText) return "nys-hero-preheading";
+    if (this._hasPreheadingSlot) return "nys-hero-preheading-slot";
+    return undefined;
+  }
+
+  private _renderHeading(describedBy: string | undefined) {
     if (!this.heading) return nothing;
+    const d = describedBy ?? nothing;
+    const t = this.heading;
     const headingTag = {
-      h1: html`<h1 class="nys-hero__heading">${this.heading}</h1>`,
-      h2: html`<h2 class="nys-hero__heading">${this.heading}</h2>`,
-      h3: html`<h3 class="nys-hero__heading">${this.heading}</h3>`,
-      h4: html`<h4 class="nys-hero__heading">${this.heading}</h4>`,
-      h5: html`<h5 class="nys-hero__heading">${this.heading}</h5>`,
-      h6: html`<h6 class="nys-hero__heading">${this.heading}</h6>`,
+      h1: html`<h1 class="nys-hero__heading" aria-describedby=${d}>${t}</h1>`,
+      h2: html`<h2 class="nys-hero__heading" aria-describedby=${d}>${t}</h2>`,
+      h3: html`<h3 class="nys-hero__heading" aria-describedby=${d}>${t}</h3>`,
+      h4: html`<h4 class="nys-hero__heading" aria-describedby=${d}>${t}</h4>`,
+      h5: html`<h5 class="nys-hero__heading" aria-describedby=${d}>${t}</h5>`,
+      h6: html`<h6 class="nys-hero__heading" aria-describedby=${d}>${t}</h6>`,
     };
     return headingTag[this.headingLevel] ?? headingTag.h1;
   }
@@ -325,8 +338,26 @@ export class NysHero extends NysElement {
     this._hasAside = this._slotHasContent(e);
   }
 
+  /**
+   * Only the first slotted `<img>` is used. It is always decorative, so the
+   * author's alt text is replaced. Any other `<img>` is removed from the DOM;
+   * other elements are ignored (and hidden by the stylesheet).
+   */
   private _handleMediaSlotChange(e: Event) {
-    this._hasMedia = this._slotHasContent(e);
+    const slot = e.target as HTMLSlotElement;
+    const images = slot
+      .assignedElements({ flatten: true })
+      .filter((el): el is HTMLImageElement => el instanceof HTMLImageElement);
+    const [image, ...extras] = images;
+
+    // Removing extras fires slotchange again; the first image is unchanged.
+    extras.forEach((extra) => extra.remove());
+
+    if (image) {
+      image.setAttribute("alt", "");
+      image.setAttribute("role", "presentation");
+    }
+    this._hasMedia = !!image;
   }
 
   render() {
@@ -334,6 +365,7 @@ export class NysHero extends NysElement {
     // Preheading text and slotted preheading content render as separate
     // elements, matching nys-card: slotted content wins over the property.
     const showPreheadingText = !!this.preheading && !this._hasPreheadingSlot;
+    const preheadingId = this._preheadingId(showPreheadingText);
     const classes = [
       "nys-hero",
       this._hasMedia ? "nys-hero--has-media" : "",
@@ -359,15 +391,21 @@ export class NysHero extends NysElement {
             )}
           >
             ${showPreheadingText
-              ? html`<p class="nys-hero__preheading">${this.preheading}</p>`
+              ? html`<p id="nys-hero-preheading" class="nys-hero__preheading">
+                  ${this.preheading}
+                </p>`
               : nothing}
-            <slot
-              name="preheading"
+            <div
+              id="nys-hero-preheading-slot"
               class="nys-hero__preheading-slot"
               ?hidden=${!this._hasPreheadingSlot}
-              @slotchange=${this._handlePreheadingSlotChange}
-            ></slot>
-            ${this._renderHeading()}
+            >
+              <slot
+                name="preheading"
+                @slotchange=${this._handlePreheadingSlotChange}
+              ></slot>
+            </div>
+            ${this._renderHeading(preheadingId)}
             ${this.description
               ? html`<p class="nys-hero__description">${this.description}</p>`
               : nothing}
