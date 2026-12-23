@@ -14261,7 +14261,15 @@
             {
               "kind": "method",
               "name": "_handleClick",
-              "privacy": "private"
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
             }
           ],
           "attributes": [
