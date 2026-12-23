@@ -29,7 +29,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '24.17.0'
+          node-version-file: .nvmrc
       - name: Install dependencies
         # npm ci causes recurring trouble in this repo; keep npm i
         # (see test-node-js.yaml).
@@ -123,7 +123,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '24.17.0'
+          node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
         run: npm i
