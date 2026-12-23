@@ -5,8 +5,12 @@ import { NysElement } from "@nysds/internals";
 import styles from "./nys-hero.scss?inline";
 
 type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-type HeroVariant = "default" | "image-end" | "inset";
-type HeroBackground = "theme" | "surface" | "surface-raised";
+type HeroVariant = "theme" | "surface" | "surfaceRaised";
+type HeroContentWidth = "md" | "lg" | "full";
+type HeroContentAlign = "start" | "end";
+
+// NOTE: Consult Design on the @usage guidance below. "Don't include rich
+// content" conflicts with the default slot, which accepts rich content.
 
 /**
  * A full-width banner at the top of a page that introduces its purpose with a
@@ -19,11 +23,14 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * `description` properties. Use the `top`, default, `actions`, `aside`, and
  * `media` slots for richer content.
  *
- * Variants:
- * - `default` — Content only. No image.
- * - `image-end` — Content beside an image that bleeds to the end edge.
- * - `inset` — A content panel over a full-bleed image, with an optional
- *   `aside` slot. On small screens it stacks the same way as `image-end`.
+ * Layout:
+ * - Without an image, the content spans the full content column.
+ * - With an image, the content sits beside it on desktop. `contentAlign`
+ *   chooses which side the content is on.
+ * - With an image and `inset`, the content sits in a panel over a full-width
+ *   image. `contentWidth` sets the panel's width and `contentAlign` its side.
+ * - On small screens the image always stacks above the content, and `inset`,
+ *   `contentWidth`, and `contentAlign` are ignored.
  *
  * @summary Full-width page banner with a heading, supporting text, and optional media.
  * @element nys-hero
@@ -31,8 +38,8 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * @slot top - Content above the preheading, such as breadcrumbs or a badge.
  * @slot - Rich content below the description.
  * @slot actions - A button or link for the hero's primary action.
- * @slot aside - Supporting content shown beside the main content. Rendered in the `inset` variant only. Appears below the actions on small screens and to the end of the main content on desktop.
- * @slot media - An `<img>` or `<picture>`. Rendered in the `image-end` and `inset` variants.
+ * @slot aside - Supporting content shown beside the main content. Rendered when there is no image, or when `inset` is set with `contentWidth="full"`. Appears below the actions on small screens and to the end of the main content on desktop.
+ * @slot media - An `<img>` or `<picture>`. Omit it for a hero without an image.
  *
  * @usage
  * - Restrict usage primarily to homepages, major category pages, or high-intent landing pages to avoid user fatigue or "banner blindness"
@@ -54,19 +61,35 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  *   heading="Find a job in New York"
  *   description="Search openings across the state."
  * >
- *   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
  * </nys-hero>
  * ```
  *
- * @example Image end
+ * @example With image
  * ```html
  * <nys-hero
- *   variant="image-end"
  *   preheading="Department of Labor"
  *   heading="Find a job in New York"
  *   description="Search openings across the state."
  * >
- *   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
+ *   <img
+ *     slot="media"
+ *     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+ *     alt=""
+ *   />
+ * </nys-hero>
+ * ```
+ *
+ * @example Content at the end
+ * ```html
+ * <nys-hero
+ *   contentAlign="end"
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
  *   <img
  *     slot="media"
  *     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
@@ -78,12 +101,30 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * @example Inset
  * ```html
  * <nys-hero
- *   variant="inset"
+ *   inset
  *   preheading="Department of Labor"
  *   heading="Find a job in New York"
  *   description="Search openings across the state."
  * >
- *   <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
+ *   <img
+ *     slot="media"
+ *     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+ *     alt=""
+ *   />
+ * </nys-hero>
+ * ```
+ *
+ * @example Inset with aside
+ * ```html
+ * <nys-hero
+ *   inset
+ *   contentWidth="full"
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
  *   <div slot="aside">Aside content</div>
  *   <img
  *     slot="media"
@@ -93,10 +134,21 @@ type HeroBackground = "theme" | "surface" | "surface-raised";
  * </nys-hero>
  * ```
  *
- * @example Surface raised background
+ * @example Surface
  * ```html
  * <nys-hero
- *   background="surface-raised"
+ *   variant="surface"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started"></nys-button>
+ * </nys-hero>
+ * ```
+ *
+ * @example Surface raised
+ * ```html
+ * <nys-hero
+ *   variant="surfaceRaised"
  *   heading="Find a job in New York"
  *   description="Search openings across the state."
  * >
@@ -111,17 +163,32 @@ export class NysHero extends NysElement {
   @property({ type: String, reflect: true }) id = "";
 
   /**
-   * Layout of the hero.
-   * @default "default"
-   */
-  @property({ type: String, reflect: true }) variant: HeroVariant = "default";
-
-  /**
-   * Background color. `theme` uses reversed (light) text.
+   * Background color of the content. `theme` uses reversed (light) text.
    * @default "theme"
    */
-  @property({ type: String, reflect: true }) background: HeroBackground =
-    "theme";
+  @property({ type: String, reflect: true }) variant: HeroVariant = "theme";
+
+  /**
+   * Places the content in a panel over a full-width image. Desktop only, and
+   * only when an image is slotted.
+   */
+  @property({ type: Boolean, reflect: true }) inset = false;
+
+  /**
+   * Width of the inset panel as a share of the content column: `md` is 50%,
+   * `lg` is 75%, and `full` is 100%. Only applies when `inset` is set.
+   * @default "md"
+   */
+  @property({ type: String, reflect: true })
+  contentWidth: HeroContentWidth = "md";
+
+  /**
+   * Inline side of the content on desktop. Logical, so it follows the text
+   * direction. Ignored when `inset` is set with `contentWidth="full"`.
+   * @default "start"
+   */
+  @property({ type: String, reflect: true })
+  contentAlign: HeroContentAlign = "start";
 
   /** Short text shown above the heading. */
   @property({ type: String }) preheading = "";
@@ -137,7 +204,7 @@ export class NysHero extends NysElement {
   @property({ type: String, reflect: true })
   headingLevel: HeadingLevel = "h1";
 
-  /** Supporting text shown below the heading. */
+  /** Supporting text shown below the heading. Plain text only. */
   @property({ type: String }) description = "";
 
   @state() private _hasTop = false;
@@ -151,12 +218,17 @@ export class NysHero extends NysElement {
    * --------------------------------------------------------------------------
    */
 
-  private get _showsMedia() {
-    return this.variant === "image-end" || this.variant === "inset";
+  /** Inset only takes effect when there is an image to sit over. */
+  private get _isInset() {
+    return this.inset && this._hasMedia;
   }
 
+  /**
+   * The aside needs the full content width: either there is no image, or the
+   * inset panel spans the whole content column.
+   */
   private get _showsAside() {
-    return this.variant === "inset";
+    return !this._hasMedia || (this._isInset && this.contentWidth === "full");
   }
 
   /** True when a slot has elements or non-whitespace text assigned. */
@@ -210,22 +282,20 @@ export class NysHero extends NysElement {
   }
 
   render() {
-    const showMedia = this._showsMedia && this._hasMedia;
     const showAside = this._showsAside && this._hasAside;
+    const classes = [
+      "nys-hero",
+      this._hasMedia ? "nys-hero--has-media" : "",
+      this._isInset ? "nys-hero--inset" : "",
+      showAside ? "nys-hero--has-aside" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
-    return html`<section
-      class="nys-hero ${showMedia ? "nys-hero--has-media" : ""} ${showAside
-        ? "nys-hero--has-aside"
-        : ""}"
-    >
-      ${this._showsMedia
-        ? html`<div class="nys-hero__media" ?hidden=${!this._hasMedia}>
-            <slot
-              name="media"
-              @slotchange=${this._handleMediaSlotChange}
-            ></slot>
-          </div>`
-        : nothing}
+    return html`<section class=${classes}>
+      <div class="nys-hero__media" ?hidden=${!this._hasMedia}>
+        <slot name="media" @slotchange=${this._handleMediaSlotChange}></slot>
+      </div>
       <div class="nys-hero__panel">
         <div class="nys-hero__main">
           <div class="nys-hero__top" ?hidden=${!this._hasTop}>
@@ -254,14 +324,9 @@ export class NysHero extends NysElement {
             ></slot>
           </div>
         </div>
-        ${this._showsAside
-          ? html`<div class="nys-hero__aside" ?hidden=${!this._hasAside}>
-              <slot
-                name="aside"
-                @slotchange=${this._handleAsideSlotChange}
-              ></slot>
-            </div>`
-          : nothing}
+        <div class="nys-hero__aside" ?hidden=${!showAside}>
+          <slot name="aside" @slotchange=${this._handleAsideSlotChange}></slot>
+        </div>
       </div>
     </section>`;
   }

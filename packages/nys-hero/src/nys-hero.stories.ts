@@ -12,7 +12,7 @@ const meta: Meta = {
       inlineStories: true,
       description: {
         component:
-          'A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero\'s background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nVariants:\n- `default` — Content only. No image.\n- `image-end` — Content beside an image that bleeds to the end edge.\n- `inset` — A content panel over a full-bleed image, with an optional\n  `aside` slot. On small screens it stacks the same way as `image-end`.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysHero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <NysButton slot="actions" label="Get started" variant="outline" inverted />\n</NysHero>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-hero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>\n</nys-hero>\n```',
+          'A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero\'s background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nLayout:\n- Without an image, the content spans the full content column.\n- With an image, the content sits beside it on desktop. `contentAlign`\n  chooses which side the content is on.\n- With an image and `inset`, the content sits in a panel over a full-width\n  image. `contentWidth` sets the panel\'s width and `contentAlign` its side.\n- On small screens the image always stacks above the content, and `inset`,\n  `contentWidth`, and `contentAlign` are ignored.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysHero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <NysButton slot="actions" label="Get started" inverted />\n</NysHero>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-hero preheading="Department of Labor" heading="Find a job in New York" description="Search openings across the state.">\n  <nys-button slot="actions" label="Get started" inverted></nys-button>\n</nys-hero>\n```',
       },
     },
   },
@@ -23,6 +23,7 @@ type Story = StoryObj;
 
 export const Basic: Story = {
   args: {
+    inset: false,
     preheading: "Department of Labor",
     heading: "Find a job in New York",
     description: "Search openings across the state.",
@@ -30,16 +31,12 @@ export const Basic: Story = {
   render: (args) => {
     return html`
       <nys-hero
+        ?inset=${args.inset}
         preheading=${args.preheading}
         heading=${args.heading}
         description=${args.description}
       >
-        <nys-button
-          slot="actions"
-          label="Get started"
-          variant="outline"
-          inverted
-        ></nys-button>
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
       </nys-hero>
     `;
   },
@@ -52,7 +49,7 @@ export const Basic: Story = {
   heading="Find a job in New York"
   description="Search openings across the state."
 >
-  <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
 </nys-hero>`,
         type: "auto",
       },
@@ -60,21 +57,15 @@ export const Basic: Story = {
   },
 };
 
-export const ImageEnd: Story = {
+export const WithImage: Story = {
   render: () => {
     return html`
       <nys-hero
-        variant="image-end"
         preheading="Department of Labor"
         heading="Find a job in New York"
         description="Search openings across the state."
       >
-        <nys-button
-          slot="actions"
-          label="Get started"
-          variant="outline"
-          inverted
-        ></nys-button>
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
         <img
           slot="media"
           src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
@@ -88,12 +79,52 @@ export const ImageEnd: Story = {
       source: {
         code: `
 <nys-hero
-  variant="image-end"
   preheading="Department of Labor"
   heading="Find a job in New York"
   description="Search openings across the state."
 >
-  <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
+  <img
+    slot="media"
+    src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+    alt=""
+  />
+</nys-hero>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const ContentAtTheEnd: Story = {
+  render: () => {
+    return html`
+      <nys-hero
+        contentAlign="end"
+        preheading="Department of Labor"
+        heading="Find a job in New York"
+        description="Search openings across the state."
+      >
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
+        <img
+          slot="media"
+          src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+          alt=""
+        />
+      </nys-hero>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-hero
+  contentAlign="end"
+  preheading="Department of Labor"
+  heading="Find a job in New York"
+  description="Search openings across the state."
+>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
   <img
     slot="media"
     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
@@ -110,17 +141,54 @@ export const Inset: Story = {
   render: () => {
     return html`
       <nys-hero
-        variant="inset"
+        inset
         preheading="Department of Labor"
         heading="Find a job in New York"
         description="Search openings across the state."
       >
-        <nys-button
-          slot="actions"
-          label="Get started"
-          variant="outline"
-          inverted
-        ></nys-button>
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
+        <img
+          slot="media"
+          src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+          alt=""
+        />
+      </nys-hero>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-hero
+  inset
+  preheading="Department of Labor"
+  heading="Find a job in New York"
+  description="Search openings across the state."
+>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
+  <img
+    slot="media"
+    src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+    alt=""
+  />
+</nys-hero>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const InsetWithAside: Story = {
+  render: () => {
+    return html`
+      <nys-hero
+        inset
+        contentWidth="full"
+        preheading="Department of Labor"
+        heading="Find a job in New York"
+        description="Search openings across the state."
+      >
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
         <div slot="aside">Aside content</div>
         <img
           slot="media"
@@ -135,12 +203,13 @@ export const Inset: Story = {
       source: {
         code: `
 <nys-hero
-  variant="inset"
+  inset
+  contentWidth="full"
   preheading="Department of Labor"
   heading="Find a job in New York"
   description="Search openings across the state."
 >
-  <nys-button slot="actions" label="Get started" variant="outline" inverted></nys-button>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
   <div slot="aside">Aside content</div>
   <img
     slot="media"
@@ -154,11 +223,11 @@ export const Inset: Story = {
   },
 };
 
-export const SurfaceRaisedBackground: Story = {
+export const Surface: Story = {
   render: () => {
     return html`
       <nys-hero
-        background="surface-raised"
+        variant="surface"
         heading="Find a job in New York"
         description="Search openings across the state."
       >
@@ -171,7 +240,36 @@ export const SurfaceRaisedBackground: Story = {
       source: {
         code: `
 <nys-hero
-  background="surface-raised"
+  variant="surface"
+  heading="Find a job in New York"
+  description="Search openings across the state."
+>
+  <nys-button slot="actions" label="Get started"></nys-button>
+</nys-hero>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const SurfaceRaised: Story = {
+  render: () => {
+    return html`
+      <nys-hero
+        variant="surfaceRaised"
+        heading="Find a job in New York"
+        description="Search openings across the state."
+      >
+        <nys-button slot="actions" label="Get started"></nys-button>
+      </nys-hero>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-hero
+  variant="surfaceRaised"
   heading="Find a job in New York"
   description="Search openings across the state."
 >

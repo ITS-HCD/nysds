@@ -18,7 +18,7 @@
     20px
   ); // Same gutter scale as nys-unavheader (overridden per breakpoint below)
 
-  /* Background + text color (background="theme" by default) */
+  /* Background + text color (variant="theme" by default) */
   --_nys-hero-background-color: var(
     --nys-color-theme,
     var(--nys-color-state-blue-700, #154973)
@@ -68,6 +68,9 @@
     --nys-radius-lg,
     8px
   ); // CONFIRM: inset panel corner radius
+
+  /* Inset panel width — share of the content column (contentWidth="md") */
+  --_nys-hero-width--content: 50%;
 
   /* Aside */
   --_nys-hero-width--aside: 40%; // CONFIRM: aside column width on desktop (comp is roughly 35–40%)
@@ -141,15 +144,33 @@
   ); // CONFIRM: description line height
 }
 
-/* Background options */
-:host([background="surface"]) {
+/* Variants (background color) */
+:host([variant="surface"]) {
   --_nys-hero-background-color: var(--nys-color-surface, #ffffff);
   --_nys-hero-color: var(--nys-color-text, #1b1b1b);
 }
 
-:host([background="surface-raised"]) {
+/*
+ * NOTE: Discuss with Design. The spike adds a bottom stroke to `surface` so the
+ * hero doesn't bleed into a white page. Width and color are placeholders.
+ */
+:host([variant="surface"]) .nys-hero {
+  border-block-end: var(--nys-border-width-sm, 1px) solid
+    var(--nys-color-neutral-100, #d0d0ce); // CONFIRM: stroke width and color
+}
+
+:host([variant="surfaceRaised"]) {
   --_nys-hero-background-color: var(--nys-color-surface-raised, #f6f6f6);
   --_nys-hero-color: var(--nys-color-text, #1b1b1b);
+}
+
+/* Inset panel widths */
+:host([contentWidth="lg"]) {
+  --_nys-hero-width--content: 75%;
+}
+
+:host([contentWidth="full"]) {
+  --_nys-hero-width--content: 100%;
 }
 
 [hidden] {
@@ -159,8 +180,8 @@
 /*
  * Full-bleed grid. The background runs edge to edge; the `content` column
  * matches the header's max-width content column, with the gutter as the
- * minimum side space. `split` divides the content column in half for
- * `image-end`.
+ * minimum side space. `split` divides the content column in half for a
+ * hero with an image that is not inset.
  */
 .nys-hero {
   display: grid;
@@ -300,8 +321,11 @@
     min-width: 0;
   }
 
-  /* Image end: content in the first half, image to the end edge */
-  :host([variant="image-end"]) .nys-hero--has-media {
+  /*
+   * Image, not inset: content in one half, image bleeding to the other edge.
+   * contentAlign="start" (default) puts the content first.
+   */
+  .nys-hero--has-media:not(.nys-hero--inset) {
     min-height: var(--_nys-hero-min-height--media);
 
     .nys-hero__media {
@@ -317,8 +341,19 @@
     }
   }
 
+  :host([contentAlign="end"]) .nys-hero--has-media:not(.nys-hero--inset) {
+    .nys-hero__media {
+      grid-column: full-start / split;
+    }
+
+    .nys-hero__panel {
+      grid-column: split / content-end;
+      padding-inline: var(--_nys-hero-gap--columns) 0;
+    }
+  }
+
   /* Inset: content panel over a full-bleed image */
-  :host([variant="inset"]) .nys-hero--has-media {
+  .nys-hero--inset {
     min-height: var(--_nys-hero-min-height--media);
 
     .nys-hero__media {
@@ -331,11 +366,17 @@
       position: relative; // stack above the image
       grid-column: content;
       grid-row: 1;
+      justify-self: start;
+      width: var(--_nys-hero-width--content);
       margin-block: var(--_nys-hero-margin-block--inset);
       padding: var(--_nys-hero-padding--inset);
       border-radius: var(--_nys-hero-border-radius--inset);
       background-color: var(--_nys-hero-background-color);
     }
+  }
+
+  :host([contentAlign="end"]) .nys-hero--inset .nys-hero__panel {
+    justify-self: end;
   }
 }
 
