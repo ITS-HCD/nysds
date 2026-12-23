@@ -178,6 +178,92 @@ export const Inset: Story = {
   },
 };
 
+export const ContentWidthLg: Story = {
+  render: () => {
+    return html`
+      <nys-hero
+        inset
+        contentWidth="lg"
+        preheading="Department of Labor"
+        heading="Find a job in New York"
+        description="Search openings across the state."
+      >
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
+        <img
+          slot="media"
+          src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+          alt=""
+        />
+      </nys-hero>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-hero
+  inset
+  contentWidth="lg"
+  preheading="Department of Labor"
+  heading="Find a job in New York"
+  description="Search openings across the state."
+>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
+  <img
+    slot="media"
+    src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+    alt=""
+  />
+</nys-hero>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const ContentWidthFull: Story = {
+  render: () => {
+    return html`
+      <nys-hero
+        inset
+        contentWidth="full"
+        preheading="Department of Labor"
+        heading="Find a job in New York"
+        description="Search openings across the state."
+      >
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
+        <img
+          slot="media"
+          src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+          alt=""
+        />
+      </nys-hero>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-hero
+  inset
+  contentWidth="full"
+  preheading="Department of Labor"
+  heading="Find a job in New York"
+  description="Search openings across the state."
+>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
+  <img
+    slot="media"
+    src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+    alt=""
+  />
+</nys-hero>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
 export const InsetWithAside: Story = {
   render: () => {
     return html`
