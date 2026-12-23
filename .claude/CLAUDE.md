@@ -29,6 +29,10 @@ NYSDS (New York State Design System) — a Lit 3 web components monorepo providi
 - Suggest the user run `npm run test` or the appropriate per-package test command
 - Let the user decide whether to run tests and share the output if needed
 
+## GitHub
+
+**Never commit, push, or post to GitHub.** That covers commits, pull requests, issues, issue or PR comments and reviews. Developers commit and post their own work. Keep notes, drafts and question lists in a local file or a Claude Doc, and leave changes in the working tree.
+
 ## Architecture
 
 ### Monorepo Layout
@@ -44,8 +48,18 @@ Each `packages/nys-<name>/` contains:
 - `src/nys-<name>.ts` — LitElement component
 - `src/nys-<name>.scss` — Styles (CSS custom properties)
 - `src/nys-<name>.test.ts` — Tests (Mocha, @open-wc/testing)
-- `src/nys-<name>.stories.ts` — Storybook stories
+- `src/nys-<name>.stories.ts` — Storybook stories (generated; never edit by hand)
 - `vite.config.js` — Extends root `defaultConfig`
+
+### Stories are generated from JSDoc
+
+Never edit `nys-<name>.stories.ts` by hand. Examples live only in `@example` blocks in the component's `.ts` JSDoc, so the same example is never kept in two places. After changing an `@example`, regenerate the stories:
+
+```bash
+npm run cem
+node src/scripts/generate-stories.mjs nys-<name>
+npx prettier --write packages/nys-<name>/src/nys-<name>.stories.ts
+```
 
 ### Build Pipeline
 Each package: `tsc --emitDeclarationOnly` → `vite build`. Package vite configs inherit `emptyOutDir: false` to preserve .d.ts files.
