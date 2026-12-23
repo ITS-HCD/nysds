@@ -9483,6 +9483,36 @@
           "kind": "class",
           "description": "A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero's background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `preheading`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nLayout:\n- Without an image, the content spans the full content column.\n- With an image, the content sits beside it on desktop. `contentAlign`\n  chooses which side the content is on.\n- With an image and `inset`, the content sits in a panel over a full-width\n  image. `contentWidth` sets the panel's width and `contentAlign` its side.\n- On small screens the image always stacks above the content, and `inset`,\n  `contentWidth`, and `contentAlign` are ignored.",
           "name": "NysHero",
+          "cssProperties": [
+            {
+              "description": "Font size of the preheading text.",
+              "name": "--nys-hero-font-size--preheading"
+            },
+            {
+              "description": "Font size of the heading.",
+              "name": "--nys-hero-font-size--heading"
+            },
+            {
+              "description": "Font size of the description.",
+              "name": "--nys-hero-font-size--description"
+            },
+            {
+              "description": "Line height of the preheading text.",
+              "name": "--nys-hero-line-height--preheading"
+            },
+            {
+              "description": "Line height of the heading.",
+              "name": "--nys-hero-line-height--heading"
+            },
+            {
+              "description": "Line height of the description.",
+              "name": "--nys-hero-line-height--description"
+            },
+            {
+              "description": "How the image fills its area. Defaults to `cover`.",
+              "name": "--nys-hero-object-fit--media"
+            }
+          ],
           "slots": [
             {
               "description": "Content rendered above the heading, such as a badge or label. Replaces the `preheading` property when it has content.",
@@ -9869,6 +9899,11 @@
             {
               "title": "Preheading slot",
               "code": "<nys-hero\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-badge slot=\"preheading\" label=\"New\" intent=\"success\"></nys-badge>\n</nys-hero>",
+              "lang": "html"
+            },
+            {
+              "title": "Default slot",
+              "code": "<nys-hero\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<p>Content in the default slot renders below the description and above the actions.</p>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n</nys-hero>",
               "lang": "html"
             },
             {

@@ -83,6 +83,18 @@ type HeroContentAlign = "start" | "end";
  * </nys-hero>
  * ```
  *
+ * @example Default slot
+ * ```html
+ * <nys-hero
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <p>Content in the default slot renders below the description and above the actions.</p>
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
+ * </nys-hero>
+ * ```
+ *
  * @example With image
  * ```html
  * <nys-hero
