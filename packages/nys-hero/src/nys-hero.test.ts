@@ -19,11 +19,14 @@ describe("nys-hero", () => {
 
   it("has the expected defaults", async () => {
     const el = await fixture<NysHero>(html`<nys-hero></nys-hero>`);
-    expect(el.variant).to.equal("default");
-    expect(el.background).to.equal("theme");
+    expect(el.variant).to.equal("theme");
+    expect(el.inset).to.be.false;
+    expect(el.contentWidth).to.equal("md");
+    expect(el.contentAlign).to.equal("start");
     expect(el.headingLevel).to.equal("h1");
-    expect(el.getAttribute("variant")).to.equal("default");
-    expect(el.getAttribute("background")).to.equal("theme");
+    expect(el.getAttribute("variant")).to.equal("theme");
+    expect(el.getAttribute("contentWidth")).to.equal("md");
+    expect(el.getAttribute("contentAlign")).to.equal("start");
   });
 
   it("renders preheading, heading, and description", async () => {
@@ -63,20 +66,6 @@ describe("nys-hero", () => {
     expect($(el, ".nys-hero__actions")!.hidden).to.be.true;
   });
 
-  it("hides the aside wrapper in the inset variant until content is slotted", async () => {
-    const el = await fixture<NysHero>(
-      html`<nys-hero variant="inset" heading="Hi"></nys-hero>`,
-    );
-    expect($(el, ".nys-hero__aside")!.hidden).to.be.true;
-  });
-
-  it("does not render the aside in the default variant", async () => {
-    const el = await fixture<NysHero>(html`
-      <nys-hero heading="Hi"><div slot="aside">Aside</div></nys-hero>
-    `);
-    expect($(el, ".nys-hero__aside")).to.be.null;
-  });
-
   it("shows slot wrappers when content is slotted", async () => {
     const el = await fixture<NysHero>(html`
       <nys-hero heading="Hi">
@@ -99,48 +88,86 @@ describe("nys-hero", () => {
     expect($(el, ".nys-hero__body")!.hidden).to.be.true;
   });
 
-  it("does not render media in the default variant", async () => {
-    const el = await fixture<NysHero>(html`
-      <nys-hero heading="Hi"><img slot="media" alt="" /></nys-hero>
-    `);
-    expect($(el, ".nys-hero__media")).to.be.null;
+  it("hides the media wrapper until an image is slotted", async () => {
+    const el = await fixture<NysHero>(html`<nys-hero heading="Hi"></nys-hero>`);
+    expect($(el, ".nys-hero__media")!.hidden).to.be.true;
+    expect($(el, ".nys-hero--has-media")).to.be.null;
   });
 
-  it("renders media in the image-end variant without an aside", async () => {
+  it("shows media when an image is slotted", async () => {
     const el = await fixture<NysHero>(html`
-      <nys-hero variant="image-end" heading="Hi">
-        <img slot="media" alt="" />
-      </nys-hero>
+      <nys-hero heading="Hi"><img slot="media" alt="" /></nys-hero>
     `);
     await el.updateComplete;
     expect($(el, ".nys-hero__media")!.hidden).to.be.false;
     expect($(el, ".nys-hero--has-media")).to.exist;
-    expect($(el, ".nys-hero__aside")).to.be.null;
   });
 
-  it("renders media and aside in the inset variant", async () => {
+  it("shows the aside when there is no image", async () => {
     const el = await fixture<NysHero>(html`
-      <nys-hero variant="inset" heading="Hi">
+      <nys-hero heading="Hi"><div slot="aside">Aside</div></nys-hero>
+    `);
+    await el.updateComplete;
+    expect($(el, ".nys-hero__aside")!.hidden).to.be.false;
+  });
+
+  it("hides the aside wrapper until content is slotted", async () => {
+    const el = await fixture<NysHero>(html`<nys-hero heading="Hi"></nys-hero>`);
+    expect($(el, ".nys-hero__aside")!.hidden).to.be.true;
+  });
+
+  it("hides the aside when there is an image and the hero is not inset", async () => {
+    const el = await fixture<NysHero>(html`
+      <nys-hero heading="Hi">
         <img slot="media" alt="" />
         <div slot="aside">Aside</div>
       </nys-hero>
     `);
     await el.updateComplete;
-    expect($(el, ".nys-hero__media")!.hidden).to.be.false;
+    expect($(el, ".nys-hero__aside")!.hidden).to.be.true;
+  });
+
+  it("hides the aside when inset with a content width other than full", async () => {
+    const el = await fixture<NysHero>(html`
+      <nys-hero inset contentWidth="lg" heading="Hi">
+        <img slot="media" alt="" />
+        <div slot="aside">Aside</div>
+      </nys-hero>
+    `);
+    await el.updateComplete;
+    expect($(el, ".nys-hero__aside")!.hidden).to.be.true;
+  });
+
+  it("shows the aside when inset with a full content width", async () => {
+    const el = await fixture<NysHero>(html`
+      <nys-hero inset contentWidth="full" heading="Hi">
+        <img slot="media" alt="" />
+        <div slot="aside">Aside</div>
+      </nys-hero>
+    `);
+    await el.updateComplete;
+    expect($(el, ".nys-hero--inset")).to.exist;
     expect($(el, ".nys-hero__aside")!.hidden).to.be.false;
   });
 
-  it("reflects the background attribute", async () => {
+  it("only applies inset when an image is slotted", async () => {
+    const el = await fixture<NysHero>(
+      html`<nys-hero inset heading="Hi"></nys-hero>`,
+    );
+    await el.updateComplete;
+    expect($(el, ".nys-hero--inset")).to.be.null;
+  });
+
+  it("reflects the variant attribute", async () => {
     const el = await fixture<NysHero>(html`
-      <nys-hero background="surface-raised"></nys-hero>
+      <nys-hero variant="surfaceRaised"></nys-hero>
     `);
-    expect(el.getAttribute("background")).to.equal("surface-raised");
+    expect(el.getAttribute("variant")).to.equal("surfaceRaised");
   });
 
   it("passes the a11y audit", async () => {
     const el = await fixture(html`
       <nys-hero
-        variant="image-end"
         preheading="Department of Labor"
         heading="Find a job"
         description="Search openings."

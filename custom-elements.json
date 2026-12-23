@@ -9481,7 +9481,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero's background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nVariants:\n- `default` — Content only. No image.\n- `image-end` — Content beside an image that bleeds to the end edge.\n- `inset` — A content panel over a full-bleed image, with an optional\n  `aside` slot. On small screens it stacks the same way as `image-end`.",
+          "description": "A full-width banner at the top of a page that introduces its purpose with a\nheading, supporting text, and an optional primary action.\n\nThe hero's background extends to the edges of its container, and its content\nlines up with the content column of `nys-unavheader` and `nys-globalheader`.\n\nText content is supplied through the `preheading`, `heading`, and\n`description` properties. Use the `top`, default, `actions`, `aside`, and\n`media` slots for richer content.\n\nLayout:\n- Without an image, the content spans the full content column.\n- With an image, the content sits beside it on desktop. `contentAlign`\n  chooses which side the content is on.\n- With an image and `inset`, the content sits in a panel over a full-width\n  image. `contentWidth` sets the panel's width and `contentAlign` its side.\n- On small screens the image always stacks above the content, and `inset`,\n  `contentWidth`, and `contentAlign` are ignored.",
           "name": "NysHero",
           "slots": [
             {
@@ -9497,11 +9497,11 @@
               "name": "actions"
             },
             {
-              "description": "Supporting content shown beside the main content. Rendered in the `inset` variant only. Appears below the actions on small screens and to the end of the main content on desktop.",
+              "description": "Supporting content shown beside the main content. Rendered when there is no image, or when `inset` is set with `contentWidth=\"full\"`. Appears below the actions on small screens and to the end of the main content on desktop.",
               "name": "aside"
             },
             {
-              "description": "An `<img>` or `<picture>`. Rendered in the `image-end` and `inset` variants.",
+              "description": "An `<img>` or `<picture>`. Omit it for a hero without an image.",
               "name": "media"
             }
           ],
@@ -9523,20 +9523,42 @@
               "type": {
                 "text": "HeroVariant"
               },
-              "default": "\"default\"",
-              "description": "Layout of the hero.",
+              "default": "\"theme\"",
+              "description": "Background color of the content. `theme` uses reversed (light) text.",
               "attribute": "variant",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "background",
+              "name": "inset",
               "type": {
-                "text": "HeroBackground"
+                "text": "boolean"
               },
-              "default": "\"theme\"",
-              "description": "Background color. `theme` uses reversed (light) text.",
-              "attribute": "background",
+              "default": "false",
+              "description": "Places the content in a panel over a full-width image. Desktop only, and\nonly when an image is slotted.",
+              "attribute": "inset",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "contentWidth",
+              "type": {
+                "text": "HeroContentWidth"
+              },
+              "default": "\"md\"",
+              "description": "Width of the inset panel as a share of the content column: `md` is 50%,\n`lg` is 75%, and `full` is 100%. Only applies when `inset` is set.",
+              "attribute": "contentWidth",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "contentAlign",
+              "type": {
+                "text": "HeroContentAlign"
+              },
+              "default": "\"start\"",
+              "description": "Inline side of the content on desktop. Logical, so it follows the text\ndirection. Ignored when `inset` is set with `contentWidth=\"full\"`.",
+              "attribute": "contentAlign",
               "reflects": true
             },
             {
@@ -9577,7 +9599,7 @@
                 "text": "string"
               },
               "default": "\"\"",
-              "description": "Supporting text shown below the heading.",
+              "description": "Supporting text shown below the heading. Plain text only.",
               "attribute": "description"
             },
             {
@@ -9627,15 +9649,16 @@
             },
             {
               "kind": "field",
-              "name": "_showsMedia",
+              "name": "_isInset",
               "privacy": "private",
-              "description": "Functions\n--------------------------------------------------------------------------",
+              "description": "Inset only takes effect when there is an image to sit over.",
               "readonly": true
             },
             {
               "kind": "field",
               "name": "_showsAside",
               "privacy": "private",
+              "description": "The aside needs the full content width: either there is no image, or the\ninset panel spans the whole content column.",
               "readonly": true
             },
             {
@@ -9739,18 +9762,36 @@
               "type": {
                 "text": "HeroVariant"
               },
-              "default": "\"default\"",
-              "description": "Layout of the hero.",
+              "default": "\"theme\"",
+              "description": "Background color of the content. `theme` uses reversed (light) text.",
               "fieldName": "variant"
             },
             {
-              "name": "background",
+              "name": "inset",
               "type": {
-                "text": "HeroBackground"
+                "text": "boolean"
               },
-              "default": "\"theme\"",
-              "description": "Background color. `theme` uses reversed (light) text.",
-              "fieldName": "background"
+              "default": "false",
+              "description": "Places the content in a panel over a full-width image. Desktop only, and\nonly when an image is slotted.",
+              "fieldName": "inset"
+            },
+            {
+              "name": "contentWidth",
+              "type": {
+                "text": "HeroContentWidth"
+              },
+              "default": "\"md\"",
+              "description": "Width of the inset panel as a share of the content column: `md` is 50%,\n`lg` is 75%, and `full` is 100%. Only applies when `inset` is set.",
+              "fieldName": "contentWidth"
+            },
+            {
+              "name": "contentAlign",
+              "type": {
+                "text": "HeroContentAlign"
+              },
+              "default": "\"start\"",
+              "description": "Inline side of the content on desktop. Logical, so it follows the text\ndirection. Ignored when `inset` is set with `contentWidth=\"full\"`.",
+              "fieldName": "contentAlign"
             },
             {
               "name": "preheading",
@@ -9785,7 +9826,7 @@
                 "text": "string"
               },
               "default": "\"\"",
-              "description": "Supporting text shown below the heading.",
+              "description": "Supporting text shown below the heading. Plain text only.",
               "fieldName": "description"
             }
           ],
@@ -9799,22 +9840,37 @@
           "examples": [
             {
               "title": "Basic",
-              "code": "<nys-hero\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" variant=\"outline\" inverted></nys-button>\n</nys-hero>",
+              "code": "<nys-hero\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n</nys-hero>",
               "lang": "html"
             },
             {
-              "title": "Image end",
-              "code": "<nys-hero\nvariant=\"image-end\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" variant=\"outline\" inverted></nys-button>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
+              "title": "With image",
+              "code": "<nys-hero\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
+              "lang": "html"
+            },
+            {
+              "title": "Content at the end",
+              "code": "<nys-hero\ncontentAlign=\"end\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
               "lang": "html"
             },
             {
               "title": "Inset",
-              "code": "<nys-hero\nvariant=\"inset\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" variant=\"outline\" inverted></nys-button>\n<div slot=\"aside\">Aside content</div>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
+              "code": "<nys-hero\ninset\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
               "lang": "html"
             },
             {
-              "title": "Surface raised background",
-              "code": "<nys-hero\nbackground=\"surface-raised\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\"></nys-button>\n</nys-hero>",
+              "title": "Inset with aside",
+              "code": "<nys-hero\ninset\ncontentWidth=\"full\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<div slot=\"aside\">Aside content</div>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
+              "lang": "html"
+            },
+            {
+              "title": "Surface",
+              "code": "<nys-hero\nvariant=\"surface\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\"></nys-button>\n</nys-hero>",
+              "lang": "html"
+            },
+            {
+              "title": "Surface raised",
+              "code": "<nys-hero\nvariant=\"surfaceRaised\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\"></nys-button>\n</nys-hero>",
               "lang": "html"
             }
           ],
