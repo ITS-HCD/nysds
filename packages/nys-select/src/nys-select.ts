@@ -1,4 +1,4 @@
-import { LitElement, html, unsafeCSS } from "lit";
+import { LitElement, html, nothing, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import {
@@ -50,6 +50,8 @@ export type NysSelectChangeEvent = CustomEvent<NysSelectChangeDetail>;
  * @usage
  * - Use when a user needs to select a single item from a dropdown list.
  * - Use the `<option>` element to define options and the native `<optgroup>` to group them.
+ * - Like a native `<select>`, the first enabled option is selected by default. Mark an option `selected` to start on a different one.
+ * - Use `placeholder` when there is no sensible default and the user must make a choice, such as nationality. It adds an empty first option, labeled with the attribute's text (`placeholder="Choose one"`) or left blank when used as a bare attribute. Pair it with `required` so the empty option fails validation.
  * - Don't use when users need to select multiple items. Use a checkbox group instead.
  * - Don't use the custom `<nys-option>` element. It will be deprecated in the 2.0 release.
  * - Don't use `<nys-select multiple>`. Use a checkbox group instead.
@@ -70,6 +72,28 @@ export type NysSelectChangeEvent = CustomEvent<NysSelectChangeDetail>;
  * <nys-select label="Select your favorite borough" id="borough">
  *   <option value="bronx" label="The Bronx"></option>
  *   <option value="brooklyn" label="Brooklyn" selected></option>
+ *   <option value="manhattan" label="Manhattan"></option>
+ *   <option value="staten_island" label="Staten Island"></option>
+ *   <option value="queens" label="Queens"></option>
+ * </nys-select>
+ * ```
+ *
+ * @example Placeholder
+ * ```html
+ * <nys-select label="Select your favorite borough" id="borough" placeholder required>
+ *   <option value="bronx" label="The Bronx"></option>
+ *   <option value="brooklyn" label="Brooklyn"></option>
+ *   <option value="manhattan" label="Manhattan"></option>
+ *   <option value="staten_island" label="Staten Island"></option>
+ *   <option value="queens" label="Queens"></option>
+ * </nys-select>
+ * ```
+ *
+ * @example Custom placeholder
+ * ```html
+ * <nys-select label="Select your favorite borough" id="borough" placeholder="Choose..." required>
+ *   <option value="bronx" label="The Bronx"></option>
+ *   <option value="brooklyn" label="Brooklyn"></option>
  *   <option value="manhattan" label="Manhattan"></option>
  *   <option value="staten_island" label="Staten Island"></option>
  *   <option value="queens" label="Queens"></option>
@@ -239,6 +263,22 @@ export class NysSelect extends NysFormControlElement {
   /** Shows "Optional" flag. Use when most fields are required. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
+  /**
+   * Adds an empty-value first option and starts on it instead of the first
+   * slotted option. The attribute's text labels that option
+   * (`placeholder="Choose one"`); a bare `placeholder` attribute leaves it
+   * blank. With `required`, leaving the option selected fails validation.
+   */
+  @property({ type: String, reflect: true }) placeholder?: string | null;
+
+  /** True while a placeholder option is rendered, including a blank one. */
+  private get _hasPlaceholder(): boolean {
+    return this.placeholder != null;
+  }
+
+  /** Set in willUpdate when the placeholder option is added or removed after first render. */
+  private _placeholderToggled = false;
+
   /** Tooltip text shown on hover/focus of info icon. */
   @property({ type: String }) tooltip = "";
 
@@ -320,6 +360,7 @@ export class NysSelect extends NysFormControlElement {
         optionElement.textContent =
           node.label || node.textContent?.trim() || "";
         optionElement.disabled = node.disabled;
+        optionElement.defaultSelected = node.selected;
         optionElement.selected = node.selected;
         select.appendChild(optionElement);
         return;
@@ -352,6 +393,7 @@ export class NysSelect extends NysFormControlElement {
             option.value = child.value;
             option.textContent = child.label || child.textContent?.trim() || "";
             option.disabled = child.disabled;
+            option.defaultSelected = child.selected;
             option.selected = child.selected;
             groupClone.appendChild(option);
           } else if (child.tagName === "OPTION") {
@@ -367,7 +409,9 @@ export class NysSelect extends NysFormControlElement {
 
     // Sync selected state into the component value. Re-cloning resets the
     // native selection, so keep the current value whenever it still matches an
-    // option and only fall back to whatever the markup marked as selected.
+    // option. Otherwise adopt the native selection: an option marked
+    // `selected`, else the first enabled option — the placeholder option when
+    // it is rendered, since it comes first.
     const keepsCurrentValue =
       !!this.value &&
       Array.from(select.options).some((o) => o.value === this.value);
@@ -383,6 +427,20 @@ export class NysSelect extends NysFormControlElement {
       this.value = selectedOption.value;
       this.setFormValue(this.value);
     }
+  }
+
+  /**
+   * The value a native `<select>` resets to: the option marked `selected` in
+   * markup, else the first enabled option (the placeholder option, when rendered).
+   */
+  private _getDefaultValue(): string {
+    const select = this.shadowRoot?.querySelector("select");
+    if (!select) return "";
+    const options = Array.from(select.options);
+    const defaultOption =
+      options.find((o) => o.defaultSelected) ??
+      options.find((o) => !o.disabled && !o.closest("optgroup[disabled]"));
+    return defaultOption?.value ?? "";
   }
 
   /**
@@ -449,11 +507,11 @@ export class NysSelect extends NysFormControlElement {
 
   // This callback is automatically called when the parent form is reset.
   public formResetCallback() {
-    this.value = "";
+    // Match native reset: go back to the default option, not to empty.
+    this.value = this._getDefaultValue();
     const select = this.shadowRoot?.querySelector("select");
     if (select) {
-      select.value = "";
-      Array.from(select.options).forEach((other) => (other.selected = false));
+      select.value = this.value;
     }
 
     // Reset validation UI. Clears only the component's own validation text;
@@ -556,6 +614,13 @@ export class NysSelect extends NysFormControlElement {
   willUpdate(changedProperties: Map<string, unknown>): void {
     super.willUpdate(changedProperties);
 
+    // Only presence matters here: changing the placeholder's text keeps the
+    // option (and the value) as is.
+    this._placeholderToggled =
+      this.hasUpdated &&
+      changedProperties.has("placeholder") &&
+      (changedProperties.get("placeholder") != null) !== this._hasPlaceholder;
+
     if (
       !this.hasUpdated ||
       changedProperties.has("value") ||
@@ -589,6 +654,16 @@ export class NysSelect extends NysFormControlElement {
     // though the field is genuinely required and empty.
     if (changedProperties.has("required") && !changedProperties.has("value")) {
       this._manageRequire();
+    }
+
+    // `placeholder` added or removed after first render (e.g. a framework
+    // wrapper setting it after the options were already adopted): the
+    // placeholder option was just added or removed, so move to the new
+    // default. Written after the cycle closes to avoid a change-in-update.
+    if (this._placeholderToggled) {
+      this.updateComplete.then(() => {
+        this.value = this._getDefaultValue();
+      });
     }
   }
 
@@ -630,7 +705,9 @@ export class NysSelect extends NysFormControlElement {
             @blur="${this._handleBlur}"
             @change="${this._handleChange}"
           >
-            <option data-native hidden disabled value=""></option>
+            ${this._hasPlaceholder
+              ? html`<option data-native value="">${this.placeholder}</option>`
+              : nothing}
           </select>
           <slot
             style="display: none;"

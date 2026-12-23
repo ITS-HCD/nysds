@@ -1,4 +1,4 @@
-import { expect, html, fixture } from "@open-wc/testing";
+import { expect, html, fixture, waitUntil } from "@open-wc/testing";
 import { findUnregisteredChildren } from "@nysds/internals";
 import "../dist/nys-select.js";
 import { NysSelect } from "./nys-select";
@@ -208,7 +208,7 @@ describe("nys-select", () => {
 
   it("_handleChange clears showError when a required field gets a valid value", async () => {
     const el = await fixture<NysSelect>(html`
-      <nys-select required>
+      <nys-select required placeholder>
         <option value="a">A</option>
       </nys-select>
     `);
@@ -231,7 +231,7 @@ describe("nys-select", () => {
 
   it("_handleChange re-validates eagerly when _hasUserInteracted is true", async () => {
     const el = await fixture<NysSelect>(html`
-      <nys-select required>
+      <nys-select required placeholder>
         <option value="a">A</option>
       </nys-select>
     `);
@@ -330,7 +330,7 @@ describe("nys-select", () => {
   // formResetCallback — full state reset
   // -------------------------------------------------------------------------
 
-  it("formResetCallback resets native select options and clears showError, keeping consumer errorMessage", async () => {
+  it("formResetCallback restores the markup-selected option and clears showError, keeping consumer errorMessage", async () => {
     const el = await fixture<NysSelect>(html`
       <nys-select showError errorMessage="Pick one" required>
         <option value="a">A</option>
@@ -342,20 +342,21 @@ describe("nys-select", () => {
     expect(el.showError).to.be.true;
     expect(el.errorMessage).to.equal("Pick one");
 
+    const select = el.shadowRoot!.querySelector("select")!;
+    select.value = "a";
+    select.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+    expect(el.value).to.equal("a");
+
     el.formResetCallback();
     await el.updateComplete;
 
-    expect(el.value).to.equal("");
+    expect(el.value).to.equal("b");
+    expect(select.value).to.equal("b");
     expect(el.showError).to.be.false;
     // A consumer-supplied errorMessage survives reset; only the component's
     // own validation text is cleared.
     expect(el.errorMessage).to.equal("Pick one");
-
-    const select = el.shadowRoot!.querySelector("select")!;
-    const anySelected = Array.from(select.options).some(
-      (o) => o.selected && o.value !== "",
-    );
-    expect(anySelected).to.be.false;
   });
 
   // -------------------------------------------------------------------------
@@ -815,7 +816,12 @@ describe("nys-select", () => {
   it("consumer errorMessage survives blur validation and form reset", async () => {
     const form = await fixture<HTMLFormElement>(html`
       <form>
-        <nys-select name="item" required errorMessage="Pick a borough">
+        <nys-select
+          name="item"
+          required
+          placeholder
+          errorMessage="Pick a borough"
+        >
           <option value="a">A</option>
         </nys-select>
       </form>
@@ -870,7 +876,7 @@ describe("nys-select", () => {
   it("form reset clears value and error state", async () => {
     const form = await fixture<HTMLFormElement>(html`
       <form>
-        <nys-select name="item" showError errorMessage="Required">
+        <nys-select name="item" placeholder showError errorMessage="Required">
           <option value="a">A</option>
         </nys-select>
       </form>
@@ -1056,5 +1062,274 @@ describe("nys-select", () => {
       html`<nys-select label="Test"></nys-select>`,
     );
     expect(findUnregisteredChildren(el)).to.deep.equal([]);
+  });
+
+  // -------------------------------------------------------------------------
+  // Default selection (native parity) and placeholder
+  // -------------------------------------------------------------------------
+
+  it("adopts the first option as its value when none is marked selected", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select>
+        <option value="a">A</option>
+        <option value="b">B</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    expect(el.value).to.equal("a");
+    expect(select.value).to.equal("a");
+  });
+
+  it("does not render a blank option by default", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select>
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    expect(select.options.length).to.equal(1);
+    expect(select.querySelector("option[data-native]")).to.not.exist;
+  });
+
+  it("skips disabled options when adopting the first option", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select>
+        <option value="a" disabled>A</option>
+        <option value="b">B</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+    expect(el.value).to.equal("b");
+  });
+
+  it("prefers a markup-selected option over the first option", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select>
+        <option value="a">A</option>
+        <option value="b" selected>B</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+    expect(el.value).to.equal("b");
+  });
+
+  it("prefers an explicit value over the first option", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select value="b">
+        <option value="a">A</option>
+        <option value="b">B</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+    expect(el.value).to.equal("b");
+  });
+
+  it("a required select with an enabled first option starts valid", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select required>
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+    expect(el.checkValidity()).to.be.true;
+    expect((el as any).internals.validity.valid).to.be.true;
+  });
+
+  it("bare placeholder renders one empty first option and starts on it", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder>
+        <option value="a">A</option>
+        <option value="b">B</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    expect(el.placeholder).to.equal("");
+    expect(select.options[0].textContent).to.equal("");
+    expect(select.options.length).to.equal(3);
+    expect(select.options[0].value).to.equal("");
+    expect(select.options[0].hasAttribute("data-native")).to.be.true;
+    expect(select.selectedIndex).to.equal(0);
+    expect(el.value).to.equal("");
+  });
+
+  it("placeholder still honors a markup-selected option", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder>
+        <option value="a">A</option>
+        <option value="b" selected>B</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+    expect(el.value).to.equal("b");
+  });
+
+  it("placeholder with required fails validation while the blank is selected", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder required>
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    expect(el.checkValidity()).to.be.false;
+    expect((el as any).internals.validity.valueMissing).to.be.true;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    select.value = "a";
+    select.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+    expect(el.checkValidity()).to.be.true;
+    expect((el as any).internals.validity.valid).to.be.true;
+  });
+
+  it("placeholder with required fails again when the user picks the blank option back", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder required>
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    select.value = "a";
+    select.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+
+    select.value = "";
+    select.dispatchEvent(new Event("change"));
+    select.dispatchEvent(new Event("blur"));
+    await el.updateComplete;
+
+    expect(el.value).to.equal("");
+    expect(el.checkValidity()).to.be.false;
+    expect(el.showError).to.be.true;
+  });
+
+  it("placeholder without required lets the blank option submit an empty value", async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <nys-select name="borough" placeholder>
+          <option value="a">A</option>
+        </nys-select>
+      </form>
+    `);
+    const el = form.querySelector<NysSelect>("nys-select")!;
+    await el.updateComplete;
+
+    expect(el.checkValidity()).to.be.true;
+    expect(new FormData(form).get("borough")).to.equal("");
+  });
+
+  it("form reset returns to the first option when nothing is marked selected", async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <nys-select name="item">
+          <option value="a">A</option>
+          <option value="b">B</option>
+        </nys-select>
+      </form>
+    `);
+    const el = form.querySelector<NysSelect>("nys-select")!;
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    select.value = "b";
+    select.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+
+    form.reset();
+    await el.updateComplete;
+    expect(el.value).to.equal("a");
+  });
+
+  it("moves to the placeholder option when placeholder is set after options load", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select>
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+    expect(el.value).to.equal("a");
+
+    el.placeholder = "Choose one";
+    await waitUntil(() => el.value === "", "value never moved to the blank");
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    expect(select.options[0].value).to.equal("");
+    expect(select.options[0].textContent).to.equal("Choose one");
+    expect(el.value).to.equal("");
+    expect(select.selectedIndex).to.equal(0);
+  });
+
+  it("placeholder text labels the empty first option", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder="Choose one">
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    expect(el.getAttribute("placeholder")).to.equal("Choose one");
+    expect(select.options.length).to.equal(2);
+    expect(select.options[0].value).to.equal("");
+    expect(select.options[0].textContent).to.equal("Choose one");
+    expect(select.selectedIndex).to.equal(0);
+    expect(el.value).to.equal("");
+  });
+
+  it("placeholder text with required fails validation while selected", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder="Choose one" required>
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    expect(el.checkValidity()).to.be.false;
+    expect((el as any).internals.validity.valueMissing).to.be.true;
+  });
+
+  it("changing placeholder text keeps the current selection", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder="Choose one">
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    select.value = "a";
+    select.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+
+    el.placeholder = "Pick a letter";
+    await el.updateComplete;
+
+    expect(select.options[0].textContent).to.equal("Pick a letter");
+    expect(el.value).to.equal("a");
+  });
+
+  it("removing placeholder after load moves to the first option", async () => {
+    const el = await fixture<NysSelect>(html`
+      <nys-select placeholder="Choose one">
+        <option value="a">A</option>
+      </nys-select>
+    `);
+    await el.updateComplete;
+    expect(el.value).to.equal("");
+
+    el.removeAttribute("placeholder");
+    await waitUntil(() => el.value === "a", "value never moved to option a");
+
+    const select = el.shadowRoot!.querySelector("select")!;
+    expect(select.querySelector("option[data-native]")).to.not.exist;
   });
 });
