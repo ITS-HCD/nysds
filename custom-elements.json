@@ -9870,7 +9870,7 @@
             },
             {
               "title": "Inset with aside",
-              "code": "<nys-hero\ninset\ncontentWidth=\"full\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<div slot=\"aside\">Aside content</div>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
+              "code": "<nys-hero\ninset\ncontentWidth=\"full\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<div slot=\"aside\">Note that the aside slot can only be used with the <code>inset</code> property and <code>contentWidth=\"full\"</code></div>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
               "lang": "html"
             },
             {

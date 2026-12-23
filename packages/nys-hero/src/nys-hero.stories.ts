@@ -275,7 +275,12 @@ export const InsetWithAside: Story = {
         description="Search openings across the state."
       >
         <nys-button slot="actions" label="Get started" inverted></nys-button>
-        <div slot="aside">Aside content</div>
+        <div slot="aside">
+          Note that the aside slot can only be used with the
+          <code>inset</code>
+          property and
+          <code>contentWidth="full"</code>
+        </div>
         <img
           slot="media"
           src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
@@ -296,7 +301,12 @@ export const InsetWithAside: Story = {
   description="Search openings across the state."
 >
   <nys-button slot="actions" label="Get started" inverted></nys-button>
-  <div slot="aside">Aside content</div>
+  <div slot="aside">
+    Note that the aside slot can only be used with the
+    <code>inset</code>
+    property and
+    <code>contentWidth="full"</code>
+  </div>
   <img
     slot="media"
     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
