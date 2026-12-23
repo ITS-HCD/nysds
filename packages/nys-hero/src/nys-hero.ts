@@ -115,6 +115,42 @@ type HeroContentAlign = "start" | "end";
  * </nys-hero>
  * ```
  *
+ * @example Content width lg
+ * ```html
+ * <nys-hero
+ *   inset
+ *   contentWidth="lg"
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
+ *   <img
+ *     slot="media"
+ *     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+ *     alt=""
+ *   />
+ * </nys-hero>
+ * ```
+ *
+ * @example Content width full
+ * ```html
+ * <nys-hero
+ *   inset
+ *   contentWidth="full"
+ *   preheading="Department of Labor"
+ *   heading="Find a job in New York"
+ *   description="Search openings across the state."
+ * >
+ *   <nys-button slot="actions" label="Get started" inverted></nys-button>
+ *   <img
+ *     slot="media"
+ *     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
+ *     alt=""
+ *   />
+ * </nys-hero>
+ * ```
+ *
  * @example Inset with aside
  * ```html
  * <nys-hero

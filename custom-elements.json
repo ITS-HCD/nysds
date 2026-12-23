@@ -9859,6 +9859,16 @@
               "lang": "html"
             },
             {
+              "title": "Content width lg",
+              "code": "<nys-hero\ninset\ncontentWidth=\"lg\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
+              "lang": "html"
+            },
+            {
+              "title": "Content width full",
+              "code": "<nys-hero\ninset\ncontentWidth=\"full\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
+              "lang": "html"
+            },
+            {
               "title": "Inset with aside",
               "code": "<nys-hero\ninset\ncontentWidth=\"full\"\npreheading=\"Department of Labor\"\nheading=\"Find a job in New York\"\ndescription=\"Search openings across the state.\"\n>\n<nys-button slot=\"actions\" label=\"Get started\" inverted></nys-button>\n<div slot=\"aside\">Aside content</div>\n<img\nslot=\"media\"\nsrc=\"https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop\"\nalt=\"\"\n/>\n</nys-hero>",
               "lang": "html"
