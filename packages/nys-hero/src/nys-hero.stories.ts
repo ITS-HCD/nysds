@@ -305,6 +305,8 @@ export const InsetWithAside: Story = {
           <code>inset</code>
           property and
           <code>contentWidth="full"</code>
+          <b>OR</b>
+          when no image is provided
         </div>
         <img
           slot="media"
@@ -331,12 +333,59 @@ export const InsetWithAside: Story = {
     <code>inset</code>
     property and
     <code>contentWidth="full"</code>
+    <b>OR</b>
+    when no image is provided
   </div>
   <img
     slot="media"
     src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?q=80&w=2070&auto=format&fit=crop"
     alt=""
   />
+</nys-hero>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const AsideWithoutInset: Story = {
+  render: () => {
+    return html`
+      <nys-hero
+        preheading="Department of Labor"
+        heading="Find a job in New York"
+        description="Search openings across the state."
+      >
+        <nys-button slot="actions" label="Get started" inverted></nys-button>
+        <div slot="aside">
+          Note that the aside slot can only be used with the
+          <code>inset</code>
+          property and
+          <code>contentWidth="full"</code>
+          <b>OR</b>
+          when no image is provided
+        </div>
+      </nys-hero>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-hero
+  preheading="Department of Labor"
+  heading="Find a job in New York"
+  description="Search openings across the state."
+>
+  <nys-button slot="actions" label="Get started" inverted></nys-button>
+  <div slot="aside">
+    Note that the aside slot can only be used with the
+    <code>inset</code>
+    property and
+    <code>contentWidth="full"</code>
+    <b>OR</b>
+    when no image is provided
+  </div>
 </nys-hero>`,
         type: "auto",
       },
