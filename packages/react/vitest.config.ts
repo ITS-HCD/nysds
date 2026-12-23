@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 /**
@@ -38,13 +39,13 @@ export default defineConfig({
     browser: {
       enabled: true,
       headless: true,
-      provider: "playwright",
+      provider: playwright(),
       instances: [{ browser: "chromium" }],
-      api: {
-        host: "127.0.0.1",
-        port: 51204,
-      },
-      fileParallelism: false,
     },
+    api: {
+      host: "127.0.0.1",
+      port: 51204,
+    },
+    fileParallelism: false,
   },
 });
