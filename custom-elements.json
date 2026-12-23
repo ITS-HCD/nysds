@@ -1450,6 +1450,16 @@
           "kind": "class",
           "description": "A compact label for status, counts, or categorization. Supports semantic intents with auto-selected icons.\n\nUse badges to highlight metadata like status (\"Approved\"), counts (\"3 new\"), or categories.\nSet `intent` to apply semantic meaning. Add `prefixIcon` or `suffixIcon` as boolean for default icons,\nor pass icon name strings for custom icons.",
           "name": "NysBadge",
+          "slots": [
+            {
+              "description": "Icon before the label. Overrides `prefixIcon` when filled.",
+              "name": "prefix-icon"
+            },
+            {
+              "description": "Icon after the label. Overrides `suffixIcon` when filled.",
+              "name": "suffix-icon"
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -1558,6 +1568,24 @@
             },
             {
               "kind": "field",
+              "name": "_hasPrefixSlot",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_hasSuffixSlot",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "DEFAULT_ICONS",
               "type": {
                 "text": "Record<string, string>"
@@ -1609,6 +1637,32 @@
                 }
               ],
               "description": "Resolves which icon should be rendered."
+            },
+            {
+              "kind": "method",
+              "name": "_onPrefixSlotChange",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_onSuffixSlotChange",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
             }
           ],
           "attributes": [
@@ -1774,6 +1828,16 @@
             {
               "title": "Custom Suffix Icon",
               "code": "<nys-badge label=\"Custom suffixIcon\" suffixIcon=\"check\"></nys-badge>",
+              "lang": "html"
+            },
+            {
+              "title": "Slotted Icons",
+              "code": "<nys-badge label=\"Slotted icons\">\n<nys-icon size=\"24\" color=\"#db117d\" slot=\"prefix-icon\" name=\"chevron_left\"></nys-icon>\n<nys-icon size=\"24\" color=\"#db117d\" slot=\"suffix-icon\" name=\"chevron_right\"></nys-icon>\n</nys-badge>",
+              "lang": "html"
+            },
+            {
+              "title": "Slotted External Library Icons",
+              "code": "<nys-badge label=\"Favorite\" intent=\"success\">\n<nys-icon size=\"16\" library=\"fa\" slot=\"prefix-icon\" name=\"heart\"></nys-icon>\n</nys-badge>\n<script data-scope=\"module\">\nregisterIconLibrary(\"fa\", {\nresolver: (name) =>\n`https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/${name}.svg`,\nmutator: (svg) => {\nsvg.setAttribute(\"fill\", \"currentColor\");\n},\n});\n</script>",
               "lang": "html"
             },
             {
