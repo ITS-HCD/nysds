@@ -1,7 +1,7 @@
 import { defineConfig } from "@terrazzo/cli";
 import css from "@terrazzo/plugin-css";
 
-const variableName = (id) => {
+const variableName = ({ id }) => {
   // Convert dots to dashes and add prefix
   let name = `--nys-${id.replace(/\./g, "-")}`;
   // Strip layer prefixes: primitive, applied, appearance, theme
@@ -14,6 +14,14 @@ const variableName = (id) => {
   // Remove "-default" suffix for backward compatibility
   // (e.g., "color.theme.default" → "--nys-color-theme")
   return name.replace(/-default$/, "");
+};
+
+// DTCG 2025.10 has no percentage type, so percentages are stored as number
+// ratios (0.07) flagged with a CSS unit, and written out as "7%".
+const transform = (token) => {
+  const { cssUnit } = token.$extensions?.["gov.ny.nysds"] ?? {};
+  if (cssUnit !== "%" || token.aliasOf) return undefined;
+  return `${Number((token.$value * 100).toFixed(4))}%`;
 };
 
 const themes = [
@@ -35,6 +43,7 @@ export default defineConfig({
       filename: "tokens.css",
       legacyHex: true,
       variableName,
+      transform,
       modeSelectors: [
         // Default theme (State Blue) uses :root, no special selector needed
         { mode: "admin", selectors: ['[data-theme="admin"]', ".nys-theme-admin"] },
@@ -52,7 +61,8 @@ export default defineConfig({
         filename: `../../styles/dist/theme-${theme}.css`,
         legacyHex: true,
         variableName,
-        exclude: ["*"], // skip :root block; only output the mode selector block below
+        transform,
+        exclude: ["**"], // skip :root block; only output the mode selector block below
         modeSelectors: [
           {
             mode: theme,
