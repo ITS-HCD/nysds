@@ -1,16 +1,12 @@
 {
   "codeConnect": {
-    "include": ["packages/**/src/**/*.figma.ts"],
+    "include": [
+      "packages/**/src/**/*.figma.ts",
+      "packages/**/src/**/*.figma.batch.json"
+    ],
     "exclude": ["node_modules", "dist"],
-    "parser": "html",
-    "importPaths": {
-      "components": "packages/components/src",
-      "styles": "packages/styles/src"
-    },
-    "paths": {
-      "components": ["packages/components/src"],
-      "styles": ["packages/styles/src"]
-    },
+    "label": "Web Components",
+    "language": "html",
     "documentUrlSubstitutions": {
       "<FIGMA_ACCORDION>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=4469-1783",
       "<FIGMA_ACCORDIONITEM1>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=5179-13476",
@@ -49,7 +45,7 @@
       "<FIGMA_RADIOGROUP>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=4136-3474",
       "<FIGMA_SELECT>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=3981-9877",
       "<FIGMA_SKIPNAV>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=3981-10102",
-      "<FIGMA_STEPPER>":"https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=4897-5811",
+      "<FIGMA_STEPPER>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=4897-5811",
       "<FIGMA_TAB>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=24027-9970",
       "<FIGMA_TEXTAREA>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=3981-10108",
       "<FIGMA_TEXTINPUT>": "https://www.figma.com/design/U2QpuSUXRTxbgG64Fzi9bu?node-id=3981-10587",

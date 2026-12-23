@@ -85,7 +85,7 @@ export function registerValidationTools(server: McpServer): void {
         .string()
         .describe("The tag name of the component (e.g., 'nys-button')"),
       attributes: z
-        .record(z.string())
+        .record(z.string(), z.string())
         .describe("Object of attribute names and values to validate"),
     },
     async ({ tagName, attributes }) => {
