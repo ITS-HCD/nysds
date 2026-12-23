@@ -23,7 +23,7 @@ type Story = StoryObj;
 
 export const Basic: Story = {
   args: {
-    ariaLabel: "",
+    ariaLabel: "Breadcrumb",
     size: "md",
     backToParent: false,
     collapsed: false,

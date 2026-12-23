@@ -107,40 +107,38 @@ declare global {
 export class NysVideo extends NysElement {
   static styles = unsafeCSS(styles);
 
-  /** Full YouTube URL — required. Component will not render if invalid. */
+  /** Unique identifier. Auto-generated if not provided. */
   @property({ type: String, reflect: true }) id = "";
 
-  /** Title text for the thumbnail of the video */
+  /** Title text for the thumbnail of the video. Also used as the iframe accessible label. */
   @property({ type: String, reflect: true }) titleText = "";
 
   /** Full YouTube URL — required. Component will not render if invalid. */
   @property({ type: String }) videourl = "";
 
   /**
-   * Largest size for the video player.
-   * If not set, size is determined automatically by viewport width.
-   */
+   *Locks the player to a specific size. If unset, size responds to viewport width. */
   @property({ type: String, reflect: true }) size: "full" | "md" | "sm" | "" =
     "";
 
+  /** 	Controls iframe loading behavior after play is triggered. */
   @property({ type: String }) loading: "lazy" | "eager" = "lazy";
 
   // /** Accessible label describing the video content **/
   // @property({ type: String }) ariaLabel = "";
 
-  /** Time in seconds where playback begins. **/
+  /** Time in seconds where playback begins. */
   @property({ type: Number }) starttime = 0;
 
   /**
-   * Custom thumbnail image path.
-   * Falls back to YouTube's auto-generated thumbnail if not provided.
+   * Custom thumbnail URL. Defaults to YouTube's `maxresdefault.jpg.`
    */
   @property({ type: String }) thumbnail: string | null = null;
 
-  /** Triggers autoplay when the iframe loads */
+  /** Loads and plays the video immediately, muted. */
   @property({ type: Boolean }) autoplay = false;
 
-  /** Prevents the video from being played */
+  /** Disables playback interaction. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /** Tracks whether the user has clicked to load the player */
