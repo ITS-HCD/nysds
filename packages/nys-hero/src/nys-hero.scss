@@ -50,6 +50,7 @@
   ); // CONFIRM: space between main content and aside / image (desktop)
 
   /* Media */
+  --_nys-hero-object-fit--media: var(--nys-hero-object-fit--media, cover);
   --_nys-hero-aspect-ratio--media: 16 / 9; // CONFIRM: mobile image ratio (comp is roughly 1.9:1)
   --_nys-hero-min-height--media: 400px; // CONFIRM: minimum hero height on desktop when there is an image
 
@@ -99,8 +100,8 @@
     )
   );
   --_nys-hero-font-size--preheading: var(
-    --nys-font-size-ui-sm,
-    14px
+    --nys-hero-font-size--preheading,
+    var(--nys-font-size-ui-sm, 14px)
   ); // CONFIRM: preheading size
 
   --_nys-hero-font-weight--preheading: var(
@@ -109,13 +110,13 @@
   ); // CONFIRM: preheading weight (comp looks bold)
 
   --_nys-hero-line-height--preheading: var(
-    --nys-font-lineheight-ui-sm,
-    24px
+    --nys-hero-line-height--preheading,
+    var(--nys-font-lineheight-ui-sm, 24px)
   ); // CONFIRM: preheading line height
 
   --_nys-hero-font-size--heading: var(
-    --nys-font-size-h1,
-    36px
+    --nys-hero-font-size--heading,
+    var(--nys-font-size-h1, 36px)
   ); // CONFIRM: heading size (desktop)
 
   --_nys-hero-font-weight--heading: var(
@@ -124,13 +125,13 @@
   ); // CONFIRM: heading weight
 
   --_nys-hero-line-height--heading: var(
-    --nys-font-lineheight-h1,
-    40px
+    --nys-hero-line-height--heading,
+    var(--nys-font-lineheight-h1, 40px)
   ); // CONFIRM: heading line height (desktop)
 
   --_nys-hero-font-size--description: var(
-    --nys-font-size-body-lg,
-    18px
+    --nys-hero-font-size--description,
+    var(--nys-font-size-body-lg, 18px)
   ); // CONFIRM: description size
 
   --_nys-hero-font-weight--description: var(
@@ -139,8 +140,8 @@
   ); // CONFIRM: description weight
 
   --_nys-hero-line-height--description: var(
-    --nys-font-lineheight-body-lg,
-    28px
+    --nys-hero-line-height--description,
+    var(--nys-font-lineheight-body-lg, 28px)
   ); // CONFIRM: description line height
 }
 
@@ -217,7 +218,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--_nys-hero-object-fit--media);
 }
 
 /* Panel — holds main content and aside */
