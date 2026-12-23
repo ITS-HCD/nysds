@@ -2,6 +2,20 @@ import { html } from "lit";
 import { Meta, StoryObj } from "@storybook/web-components-vite";
 import "./nys-badge";
 import "@nysds/nys-icon";
+import { registerIconLibrary } from "@nysds/nys-icon";
+
+// Module-scope setup hoisted from <script data-scope="module"> blocks in
+// the component's JSDoc examples. This runs once at import time so setup
+// (e.g. icon library registration) is in place before any story's
+// elements connect — running it inside render() is too late on the first
+// visit because connectedCallback fires before the render body executes.
+registerIconLibrary("fa", {
+  resolver: (name) =>
+    `https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/${name}.svg`,
+  mutator: (svg) => {
+    svg.setAttribute("fill", "currentColor");
+  },
+});
 
 const meta: Meta = {
   title: "Components/Badge",
@@ -266,6 +280,76 @@ export const CustomSuffixIcon: Story = {
       source: {
         code: `
 <nys-badge label="Custom suffixIcon" suffixIcon="check"></nys-badge>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const SlottedIcons: Story = {
+  render: () => {
+    return html`
+      <nys-badge label="Slotted icons">
+        <nys-icon
+          size="24"
+          color="#db117d"
+          slot="prefix-icon"
+          name="chevron_left"
+        ></nys-icon>
+        <nys-icon
+          size="24"
+          color="#db117d"
+          slot="suffix-icon"
+          name="chevron_right"
+        ></nys-icon>
+      </nys-badge>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<nys-badge label="Slotted icons">
+  <nys-icon size="24" color="#db117d" slot="prefix-icon" name="chevron_left"></nys-icon>
+  <nys-icon size="24" color="#db117d" slot="suffix-icon" name="chevron_right"></nys-icon>
+</nys-badge>`,
+        type: "auto",
+      },
+    },
+  },
+};
+
+export const SlottedExternalLibraryIcons: Story = {
+  render: () => {
+    return html`
+      <nys-badge label="Favorite" intent="success">
+        <nys-icon
+          size="16"
+          library="fa"
+          slot="prefix-icon"
+          name="heart"
+        ></nys-icon>
+      </nys-badge>
+    `;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+// Register the icon library before using <nys-icon>
+import { registerIconLibrary } from '@nysds/nys-icon';
+
+registerIconLibrary("fa", {
+resolver: (name) =>
+\`https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/\${name}.svg\`,
+mutator: (svg) => {
+svg.setAttribute("fill", "currentColor");
+},
+});
+
+<nys-badge label="Favorite" intent="success">
+<nys-icon size="16" library="fa" slot="prefix-icon" name="heart"></nys-icon>
+</nys-badge>`,
         type: "auto",
       },
     },

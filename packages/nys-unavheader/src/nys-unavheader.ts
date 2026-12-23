@@ -162,10 +162,6 @@ const FEED_ICONS: Record<string, string> = {
 /** `true` only for the feed's explicit "on" switch. */
 const isPublished = (status?: string) => status?.trim().toLowerCase() === "on";
 
-/** Escapes regex metacharacters in a language code used to build a host-label pattern. */
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 /** The element the translate menu is rendered into. */
 const LANGUAGE_LIST_ID = "nys-unavheader__languagelist";
 
@@ -215,6 +211,92 @@ const languageTag = (code: string) => LANGUAGE_TAGS[code] ?? code;
 const DEFAULT_LANDMARK_LABEL = "New York State";
 
 /**
+ * Languages offered by default, translated through Localize. Shared across
+ * instances: the component only reads `languages`, never mutates it.
+ */
+const DEFAULT_LANGUAGES: Language[] = [
+  { code: "en", label: "English", nativeText: "English" },
+  {
+    code: "es",
+    label: "Español",
+    nativeText: "Spanish",
+    disclaimer: `Las traducciones automáticas no son perfectas y no pretenden reemplazar a los traductores humanos. Es posible que algunas páginas o parte del contenido no estén traducidos de forma precisa debido a las limitaciones del software de traducción. <a href="https://ny.gov/web-translation-services">Lea la exención de responsabilidad completa</a>`,
+  },
+  {
+    code: "zh-cn",
+    label: "中文",
+    nativeText: "Chinese",
+    disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href="https://ny.gov/web-translation-services">閱讀完整的免責聲明</a>`,
+  },
+  {
+    code: "zh-hk",
+    label: "繁體中文",
+    nativeText: "Traditional Chinese",
+    disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href="https://ny.gov/web-translation-services">閱讀完整的免責聲明</a>`,
+  },
+  {
+    code: "yi",
+    label: "יידיש",
+    nativeText: "Yiddish",
+    disclaimer: `קיין איין אויטאמאטישע איבערזעצונג איז נישט אינגאנצן פארלעסליך, און עס איז נישט געמאכט צו ערזעצן א מענטשליכע איבערזעצער. טייל בלעטער אדער אינהאלט זענען מעגליך נישט פונקטליך איבערגעזעצט צוליב די באגרעניצטע מעגליכקייטן פון די איבערזעצונג טעכנאלאגיע. <a href="https://ny.gov/web-translation-services">לייענט די פולע אויסקלארונג</a>`,
+  },
+  {
+    code: "ru",
+    label: "Русский",
+    nativeText: "Russian",
+    disclaimer: `Автоматический перевод не является безупречным и не может заменить переводчика-человека. Некоторые страницы или их содержимое могут быть переведены неточно из-за ограничений программного обеспечения для перевода. <a href="https://ny.gov/web-translation-services">Ознакомьтесь с полным текстом отказа от ответственности</a>`,
+  },
+  {
+    code: "bn",
+    label: "বাংলা",
+    nativeText: "Bengali",
+    disclaimer: `কোন স্বয়ংক্রিয় অনুবাদ নিখুঁत নয়, না এর উদ্দেশ্য মানুষ অনুবাদকদের প্রতিস্থাপন করা। অনুবাদ সফ্টওয়্যারের সীমাবদ্ধতার কারণে কিছু পৃষ্ঠা বা বিষয়বস্তু সঠিকভাবে অনুবাদ নাও করা হতে পারে। <a href="https://ny.gov/web-translation-services">اসম্পূর্ণ দায়-পরিত্যাগকারী বিজ্ঞপ্তিটি পড়ুন</a>`,
+  },
+  {
+    code: "ko",
+    label: "한국어",
+    nativeText: "Korean",
+    disclaimer: `자동 번역은 완벽하지 않으며, 번역가를 대체하기 위해 의도된 것도 아닙니다. 번역 소프트웨어의 한계로 인해 일부 페이지 또는 내용이 정확하게 번역되지 않을 수 있습니다 <a href="https://ny.gov/web-translation-services">면책 조항 전문 읽기</a>`,
+  },
+  {
+    code: "ht",
+    label: "Kreyòl Ayisyen",
+    nativeText: "Haitian Creole",
+    disclaimer: `Okenn tradiksyon otomatik pa pafè, ni pa gen entansyon pou ranplase tradiktè imen. Gen kèk paj oswa kontni ki ka pa tradui avèk presizyon akòz limit nan lojisyèl tradiksyon an. <a href="https://ny.gov/web-translation-services">Li Tout Avi sou Dechaj Responsabilite a</a>`,
+  },
+  {
+    code: "it",
+    label: "Italiano",
+    nativeText: "Italian",
+    disclaimer: `Nessuna traduzione automatica è perfetta, né è destinata a sostituire i traduttori umani. Alcune pagine o contenuti potrebbero non essere tradotti accuratamente a causa delle limitazioni del software di traduzione. <a href="https://ny.gov/web-translation-services">Leggere l’intera liberatoria</a>`,
+  },
+  {
+    code: "ar",
+    label: "العربية",
+    nativeText: "Arabic",
+    disclaimer: `الترجمة الآلية لا تكون مثالية بأي حال من الأحوال، ولا يقصد بها أن تحل محل المترجمين من بني البشر. قد تكون ترجمة بعض المحتويات أو الصفحات غير دقيقة بسبب محددات برمجية الترجمة. <a href="https://ny.gov/web-translation-services">اقرأ بيان إخلاء المسؤولية بالكامل</a>`,
+  },
+  {
+    code: "pl",
+    label: "Polski",
+    nativeText: "Polish",
+    disclaimer: `Żadne tłumaczenie automatyczne nie jest doskonałe, ani też nie ma na celu zastąpienia tłumaczeń wykonywanych przez ludzi. Niektóre strony lub treści mogą być niedokładnie przetłumaczone z powodu ograniczeń oprogramowania do wykonywania tłumaczeń <a href="https://ny.gov/web-translation-services">Przeczytaj pełną klauzulę wyłączenia odpowiedzialności</a>`,
+  },
+  {
+    code: "fr",
+    label: "Français",
+    nativeText: "French",
+    disclaimer: `Aucune traduction automatique n'est parfaite, ni n'est destinée à remplacer les traducteurs humains. Certaines pages ou du contenu peuvent ne pas être traduits exactement en raison des limitations du logiciel de traduction. <a href="https://ny.gov/web-translation-services">Lire entièrement la clause de non-responsabilité</a>`,
+  },
+  {
+    code: "ur",
+    label: "اردو",
+    nativeText: "Urdu",
+    disclaimer: `کوئی بھی خود کار ترجمہ بالکل درست نہیں ہوتا ہے، نہ ہی اس کا مقصد انسانی ترجمہ نگاروں کی جگہ لینا ہوتا ہے۔ ممکن ہے کہ ترجمہ سافٹ ویئر کی محدود صلاحیتوں کی وجہ سے کچھ صفحات یا مواد کا ترجمہ بالکل درست نہ ہو پائے۔ <a href="https://ny.gov/web-translation-services">مکمل براءت نامہ پڑھیں</a>`,
+  },
+];
+
+/**
  * Universal NYS header with trust bar, logo, search, and language translation. Required on all NYS sites.
  *
  * Place as the first element in `<body>`. Includes "official site" trust indicator, NY.gov logo,
@@ -253,7 +335,7 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  * any other value, or none, reads production.
  *
  * @cssprop [--nys-max-width--content] - Overrides the inner content max width across the grid, header, footer, and breadcrumb. Set at a higher level like `:root` to apply to all instances. Takes priority over the size-specific variable.
- * @fires {NysUnavheaderLanguageSelectEvent} nys-language-select - Fired when a language is selected. Detail: `{language: {code, label, url?}}`. Cancelable; `preventDefault()` overrides the default Smartling redirect.
+ * @fires {NysUnavheaderLanguageSelectEvent} nys-language-select - Fired when a language is selected. Detail: `{language: {code, label, url?}}`. Cancelable; `preventDefault()` overrides the default behavior (Localize translation, or navigation to the language's own `url`).
  * @fires {NysUnavheaderSearchSubmitEvent} nys-search-submit - Fired when a search is submitted. Detail: `{query}`. Cancelable; `preventDefault()` overrides the default search redirect.
  *
  * @usage
@@ -267,11 +349,6 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  * @example Basic
  * ```html
  * <nys-unavheader translateKey="MY_TRANSLATE_KEY"></nys-unavheader>
- * ```
- *
- * @example Basic - Smartling
- * ```html
- * <nys-unavheader></nys-unavheader>
  * ```
  *
  * @example Hide search
@@ -302,8 +379,8 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  *   const header = document.querySelector('#my-header');
  *   header.languages = [
  *   { code: 'en', label: 'English' },
- *   { code: 'es', label: 'Español' , url: '"https://ny.gov/?lang=es"'},
- *   { code: 'fr', label: 'Français', url: '"https://ny.gov/?lang=fr"'},
+ *   { code: 'es', label: 'Español' , url: '"https://ny.gov/?ljs=es"'},
+ *   { code: 'fr', label: 'Français', url: '"https://ny.gov/?ljs=fr"'},
  *   ];
  * </script>
  * ```
@@ -315,6 +392,7 @@ const DEFAULT_LANDMARK_LABEL = "New York State";
  *   document.querySelector('#my-header2').addEventListener('nys-language-select', (event) => {
  *   event.preventDefault();
  *   const selectedLanguage = event.detail.language.label;
+ *   alert(`You selected ${selectedLanguage}. You can handle the language change here.`);
  *   });
  * </script>
  * ```
@@ -365,91 +443,15 @@ export class NysUnavHeader extends NysElement {
    *
    * @default "New York State"
    */
-  @property({ type: String }) landmarkLabel = DEFAULT_LANDMARK_LABEL;
+  @property({ type: String }) landmarkLabel: string = DEFAULT_LANDMARK_LABEL;
 
-  /** The list of languages this site can be translated to, default to use Localize */
+  /**
+   * The list of languages this site can be translated to, default to use Localize.
+   * Each entry is `{ code, label, nativeText, disclaimer? }`.
+   * @default English, Spanish, Chinese, Traditional Chinese, Yiddish, Russian, Bengali, Korean, Haitian Creole, Italian, Arabic, Polish, French, Urdu
+   */
   @property({ type: Array })
-  languages: Language[] = [
-    { code: "en", label: "English", nativeText: "English" },
-    {
-      code: "es",
-      label: "Español",
-      nativeText: "Spanish",
-      disclaimer: `Las traducciones automáticas no son perfectas y no pretenden reemplazar a los traductores humanos. Es posible que algunas páginas o parte del contenido no estén traducidos de forma precisa debido a las limitaciones del software de traducción. <a href="https://ny.gov/web-translation-services">Lea la exención de responsabilidad completa</a>`,
-    },
-    {
-      code: "zh-cn",
-      label: "中文",
-      nativeText: "Chinese",
-      disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href="https://ny.gov/web-translation-services">閱讀完整的免責聲明</a>`,
-    },
-    {
-      code: "zh-hk",
-      label: "繁體中文",
-      nativeText: "Traditional Chinese",
-      disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href="https://ny.gov/web-translation-services">閱讀完整的免責聲明</a>`,
-    },
-    {
-      code: "yi",
-      label: "יידיש",
-      nativeText: "Yiddish",
-      disclaimer: `קיין איין אויטאמאטישע איבערזעצונג איז נישט אינגאנצן פארלעסליך, און עס איז נישט געמאכט צו ערזעצן א מענטשליכע איבערזעצער. טייל בלעטער אדער אינהאלט זענען מעגליך נישט פונקטליך איבערגעזעצט צוליב די באגרעניצטע מעגליכקייטן פון די איבערזעצונג טעכנאלאגיע. <a href="https://ny.gov/web-translation-services">לייענט די פולע אויסקלארונג</a>`,
-    },
-    {
-      code: "ru",
-      label: "Русский",
-      nativeText: "Russian",
-      disclaimer: `Автоматический перевод не является безупречным и не может заменить переводчика-человека. Некоторые страницы или их содержимое могут быть переведены неточно из-за ограничений программного обеспечения для перевода. <a href="https://ny.gov/web-translation-services">Ознакомьтесь с полным текстом отказа от ответственности</a>`,
-    },
-    {
-      code: "bn",
-      label: "বাংলা",
-      nativeText: "Bengali",
-      disclaimer: `কোন স্বয়ংক্রিয় অনুবাদ নিখুঁत নয়, না এর উদ্দেশ্য মানুষ অনুবাদকদের প্রতিস্থাপন করা। অনুবাদ সফ্টওয়্যারের সীমাবদ্ধতার কারণে কিছু পৃষ্ঠা বা বিষয়বস্তু সঠিকভাবে অনুবাদ নাও করা হতে পারে। <a href="https://ny.gov/web-translation-services">اসম্পূর্ণ দায়-পরিত্যাগকারী বিজ্ঞপ্তিটি পড়ুন</a>`,
-    },
-    {
-      code: "ko",
-      label: "한국어",
-      nativeText: "Korean",
-      disclaimer: `자동 번역은 완벽하지 않으며, 번역가를 대체하기 위해 의도된 것도 아닙니다. 번역 소프트웨어의 한계로 인해 일부 페이지 또는 내용이 정확하게 번역되지 않을 수 있습니다 <a href="https://ny.gov/web-translation-services">면책 조항 전문 읽기</a>`,
-    },
-    {
-      code: "ht",
-      label: "Kreyòl Ayisyen",
-      nativeText: "Haitian Creole",
-      disclaimer: `Okenn tradiksyon otomatik pa pafè, ni pa gen entansyon pou ranplase tradiktè imen. Gen kèk paj oswa kontni ki ka pa tradui avèk presizyon akòz limit nan lojisyèl tradiksyon an. <a href="https://ny.gov/web-translation-services">Li Tout Avi sou Dechaj Responsabilite a</a>`,
-    },
-    {
-      code: "it",
-      label: "Italiano",
-      nativeText: "Italian",
-      disclaimer: `Nessuna traduzione automatica è perfetta, né è destinata a sostituire i traduttori umani. Alcune pagine o contenuti potrebbero non essere tradotti accuratamente a causa delle limitazioni del software di traduzione. <a href="https://ny.gov/web-translation-services">Leggere l’intera liberatoria</a>`,
-    },
-    {
-      code: "ar",
-      label: "العربية",
-      nativeText: "Arabic",
-      disclaimer: `الترجمة الآلية لا تكون مثالية بأي حال من الأحوال، ولا يقصد بها أن تحل محل المترجمين من بني البشر. قد تكون ترجمة بعض المحتويات أو الصفحات غير دقيقة بسبب محددات برمجية الترجمة. <a href="https://ny.gov/web-translation-services">اقرأ بيان إخلاء المسؤولية بالكامل</a>`,
-    },
-    {
-      code: "pl",
-      label: "Polski",
-      nativeText: "Polish",
-      disclaimer: `Żadne tłumaczenie automatyczne nie jest doskonałe, ani też nie ma na celu zastąpienia tłumaczeń wykonywanych przez ludzi. Niektóre strony lub treści mogą być niedokładnie przetłumaczone z powodu ograniczeń oprogramowania do wykonywania tłumaczeń <a href="https://ny.gov/web-translation-services">Przeczytaj pełną klauzulę wyłączenia odpowiedzialności</a>`,
-    },
-    {
-      code: "fr",
-      label: "Français",
-      nativeText: "French",
-      disclaimer: `Aucune traduction automatique n'est parfaite, ni n'est destinée à remplacer les traducteurs humains. Certaines pages ou du contenu peuvent ne pas être traduits exactement en raison des limitations du logiciel de traduction. <a href="https://ny.gov/web-translation-services">Lire entièrement la clause de non-responsabilité</a>`,
-    },
-    {
-      code: "ur",
-      label: "اردو",
-      nativeText: "Urdu",
-      disclaimer: `کوئی بھی خود کار ترجمہ بالکل درست نہیں ہوتا ہے، نہ ہی اس کا مقصد انسانی ترجمہ نگاروں کی جگہ لینا ہوتا ہے۔ ممکن ہے کہ ترجمہ سافٹ ویئر کی محدود صلاحیتوں کی وجہ سے کچھ صفحات یا مواد کا ترجمہ بالکل درست نہ ہو پائے۔ <a href="https://ny.gov/web-translation-services">مکمل براءت نامہ پڑھیں</a>`,
-    },
-  ];
+  languages: Language[] = DEFAULT_LANGUAGES;
 
   /**
    * Lifecycle Methods
@@ -691,76 +693,15 @@ export class NysUnavHeader extends NysElement {
   }
 
   /**
-   * Smartling fallback (no `translateKey`)
-   * --------------------------------------------------------------------------
-   * Instead of client-side translation, each language option is rendered as a
-   * real link (`nys-button`'s `href`) to the same URL with the language code
-   * prepended as a subdomain label — agency.ny.gov -> es.agency.ny.gov. English
-   * strips the label entirely rather than adding "en.", since the untranslated
-   * site lives at the bare host.
-   */
-
-  /** Removes a leading language-code subdomain label (e.g. "es.") if present. */
-  private _stripLanguagePrefix(hostname: string): string {
-    const codes = this.languages
-      .map((lang) => lang.code)
-      .filter((code) => code.toLowerCase() !== "en");
-    if (!codes.length) return hostname;
-
-    const pattern = new RegExp(
-      `^(?:${codes.map(escapeRegExp).join("|")})\\.`,
-      "i",
-    );
-    return hostname.replace(pattern, "");
-  }
-
-  /** Builds the Smartling redirect URL for `languageCode`, preserving path/query/hash. */
-  private _smartlingUrl(languageCode: string): string {
-    const bareHost = this._stripLanguagePrefix(window.location.hostname);
-
-    // Smartling uses a different subdomain for these two chinese variants, so the language code has to be rewritten before building the URL.
-    if (languageCode.toLowerCase() === "zh-cn") {
-      languageCode = "zh";
-    } else if (languageCode.toLowerCase() === "zh-hk") {
-      languageCode = "zh-traditional";
-    }
-
-    const host =
-      languageCode.toLowerCase() === "en"
-        ? bareHost
-        : `${languageCode.toLowerCase()}.${bareHost}`;
-
-    const url = new URL(window.location.href);
-    url.hostname = host;
-
-    // A subdomain label can't be prepended to an IP literal (e.g. 127.0.0.1) —
-    // the URL spec has no such host, so the setter above silently keeps the
-    // original hostname instead of throwing. Surface that rather than let the
-    // link quietly point at the current page.
-    if (url.hostname !== host) {
-      console.warn(
-        `nys-unavheader: can't build a Smartling subdomain URL for "${languageCode}" — ` +
-          `"${window.location.hostname}" is an IP address, which has no subdomains. ` +
-          "Test the Smartling fallback on a hostname (e.g. localhost) instead.",
-      );
-    }
-
-    return url.toString();
-  }
-
-  /**
    * The navigation target for a language option's `href`, or `undefined` when
    * the option isn't a link — Localize handles that case via `setLanguage`
    * from a click on a plain button instead.
    *
-   * An explicit per-language `url` always wins, even with a `translateKey`
-   * configured. Otherwise: no `translateKey` means Localize can't run at all,
-   * so every option is a Smartling subdomain link.
+   * Only an explicit per-language `url` makes an option a link, and it always
+   * wins, even with a `translateKey` configured. There is no other fallback.
    */
   private _languageHref(language: Language): string | undefined {
-    if (language.url) return language.url;
-    if (this.translateKey) return undefined;
-    return this._smartlingUrl(language.code);
+    return language.url || undefined;
   }
 
   private _initLocalize() {
@@ -768,9 +709,9 @@ export class NysUnavHeader extends NysElement {
 
     if (!this.translateKey) {
       // Without a project key, Localize simply cannot run — don't load its
-      // script or attempt to initialize it. Smartling's URL-based redirect
-      // (see _smartlingUrl / _handleLanguageSelect) is the backup mechanism,
-      // and it's a full page navigation, so there's nothing to set up here.
+      // script or attempt to initialize it. There is no fallback: a language
+      // click only fires `nys-language-select` (for custom translation logic)
+      // and shows the disclaimer.
       return;
     }
 
@@ -871,18 +812,18 @@ export class NysUnavHeader extends NysElement {
     }
 
     if (this._languageHref(language)) {
-      // The option rendered as a real link (an explicit per-language `url`,
-      // or the Smartling subdomain when there's no Localize key) — its own
-      // href already navigates, nothing left to do here.
+      // The option rendered as a real link (an explicit per-language `url`)
+      // — its own href already navigates, nothing left to do here.
       return;
     }
 
-    // Localize-driven translation. The disclaimer is shown directly here,
+    // Localize-driven translation — or, with no `translateKey`, nothing but
+    // the event above and the disclaimer. The disclaimer is shown directly here,
     // right from this click, rather than from Localize's own "setLanguage"
     // event — that event also fires for reasons that aren't this click (e.g.
     // restoring a remembered language on load), and the disclaimer must not
     // appear unprompted.
-    if (typeof (window as any).Localize !== "undefined") {
+    if (this.translateKey && typeof (window as any).Localize !== "undefined") {
       // Localize sets the document direction itself (see `languageDirections`).
       (window as any).Localize.setLanguage(language.code);
     }

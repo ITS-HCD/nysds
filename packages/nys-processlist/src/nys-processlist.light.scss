@@ -76,3 +76,8 @@ nys-processlist[size="sm"] > nys-processlistitem {
     0.044px
   );
 }
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+nys-processlist[hidden] {
+  display: none;
+}

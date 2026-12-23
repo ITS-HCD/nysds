@@ -131,3 +131,8 @@
 .nys-icon--flip-both {
   transform: scale(-1, -1);
 }
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+:host([hidden]) {
+  display: none;
+}

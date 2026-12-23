@@ -93,7 +93,17 @@ interface SpaceAvailable {
 export class NysDropdownMenu extends NysElement {
   static styles = unsafeCSS(styles);
 
+  /**
+   * `id` of the element that opens the menu, such as a `<nys-button>`. The menu
+   * adds `aria-haspopup` and `aria-expanded` to it and opens on click or keyboard.
+   */
   @property({ type: String, reflect: true }) for = "";
+
+  /**
+   * Whether the menu is open. Toggled by the trigger; setting it directly skips
+   * the trigger's `aria-expanded` and keyboard handling.
+   * @internal
+   */
   @property({ type: Boolean }) showDropdown = false;
 
   /**

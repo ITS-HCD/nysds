@@ -104,7 +104,9 @@ export class NysTooltip extends NysElement {
 
   /**
    * Preferred position relative to trigger. Auto-adjusts if space is insufficient.
-   * @default null (auto-positioned based on available space)
+   * When unset, the tooltip is placed on whichever side has the most space.
+   * @type {"top" | "bottom" | "left" | "right" | null}
+   * @default null
    */
   @property({ type: String, reflect: true })
   get position() {

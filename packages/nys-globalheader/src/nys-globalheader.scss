@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Header Styles */
   --_nys-globalheader-color: var(
     --nys-color-text-reverse,
@@ -80,6 +82,10 @@
     --nys-color-theme-stronger,
     #081b2b
   );
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 /* Slotted content (user action slot) and basic resets */

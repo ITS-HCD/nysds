@@ -1,4 +1,10 @@
 :host {
+  /* Custom elements default to display: inline, which ignores vertical
+     margins (so nys-margin-* utilities do nothing). Keep an explicit display.
+     Use inline-flex/inline-block only for components meant to sit in a line
+     of text, and add the tag to the allowlist in src/host-display.test.ts. */
+  display: block;
+
   /* Anything that can be overridden should be defined here */
 
   /* Global {{capitalize componentName}} Styles */
@@ -23,6 +29,11 @@
       sans-serif
     )
   );
+}
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+:host([hidden]) {
+  display: none;
 }
 
 .nys-{{componentName}} {
