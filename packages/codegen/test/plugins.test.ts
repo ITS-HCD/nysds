@@ -260,8 +260,20 @@ test("angular plugin writes typed proxies, a barrel, and the module", () => {
     textinput,
     /@Input\({ transform: numberAttribute }\) set step\(v: number\)/,
   );
-  // number | null props get a plain @Input.
-  assert.match(textinput, /@Input\(\) set maxlength\(v: number \| null\)/);
+  // number | null props convert strings to numbers but keep null/"" as null.
+  assert.match(
+    textinput,
+    /@Input\({ transform: nullableNumberAttribute }\) set maxlength\(v: number \| null\)/,
+  );
+  assert.match(
+    textinput,
+    /function nullableNumberAttribute\(v: unknown\): number \| null/,
+  );
+  // pattern also accepts Signal Forms' RegExp[] (only strings reach the element).
+  assert.match(
+    textinput,
+    /set pattern\(v: string \| readonly RegExp\[\] \| null \| undefined\)/,
+  );
   assert.match(
     textinput,
     /readonly nysInput = output<NysTextinputInputEvent>\(\);/,
