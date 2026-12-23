@@ -25,3 +25,8 @@ nys-iconlist {
 nys-iconlist > :not(nys-iconlistitem) {
   display: none;
 }
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+nys-iconlist[hidden] {
+  display: none;
+}

@@ -1,3 +1,11 @@
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
 .nys-backtotop {
   /* These props ARE NOT publicly overridable */
   --_nys-button-border-radius: var(--nys-radius-round, 1776px);

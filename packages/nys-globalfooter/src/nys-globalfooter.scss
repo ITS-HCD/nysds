@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Footer Styles */
   --_nys-globalfooter-color: var(
     --nys-color-text,
@@ -63,6 +65,10 @@
   /* Divider */
   --_nys-globalfooter-background--divider: var(--nys-color-theme, #154973);
   --_nys-globalfooter-margin--divider: var(--nys-space-50, 4px);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .nys-globalfooter {

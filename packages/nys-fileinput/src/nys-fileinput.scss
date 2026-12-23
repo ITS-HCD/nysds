@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Fileinput Styles */
   --_nys-fileinput-gap: var(--nys-space-100, 8px);
 
@@ -38,6 +40,10 @@
   --_nys-fileinput-border-style: dashed;
   --_nys-fileinput-border-color: var(--nys-color-neutral-200, #bec0c1);
   --_nys-fileinput-border-width: var(--nys-border-width-sm, 1px);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .nys-fileinput {
