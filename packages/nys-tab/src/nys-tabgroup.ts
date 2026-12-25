@@ -264,9 +264,11 @@ export class NysTabgroup extends NysElement {
    * Reads the current scroll state of `_tabsEl` and toggles the `is-visible`
    * class on the left and right shadow overlays accordingly.
    *
-   * - Left shadow is visible when `scrollLeft > 0`.
-   * - Right shadow is visible when `scrollLeft + clientWidth < scrollWidth`
-   *   (i.e. content exists beyond the right edge).
+   * - Left shadow is visible when content exists beyond the left edge.
+   * - Right shadow is visible when content exists beyond the right edge.
+   *
+   * In RTL, `scrollLeft` is `0` at the right edge and goes negative towards the
+   * left, so it is first converted to a distance from the left edge.
    *
    * Defined as an arrow function so it can be passed directly as an event
    * listener without losing `this` context.
@@ -276,12 +278,23 @@ export class NysTabgroup extends NysElement {
   private _updateScrollShadows = (): void => {
     const { scrollLeft, scrollWidth, clientWidth } = this._tabsEl;
 
-    const canScrollLeft = scrollLeft > 0;
-    const canScrollRight = scrollLeft + clientWidth < scrollWidth;
+    const maxScroll = scrollWidth - clientWidth;
+    const fromLeft = this._isRtl() ? maxScroll + scrollLeft : scrollLeft;
+
+    const canScrollLeft = fromLeft > 0;
+    const canScrollRight = fromLeft < maxScroll;
 
     this._shadowLeft.classList.toggle("is-visible", canScrollLeft);
     this._shadowRight.classList.toggle("is-visible", canScrollRight);
   };
+
+  /**
+   * Whether the tab strip is laid out right-to-left. Read from the computed
+   * style so a `dir` set on any ancestor (e.g. `<html dir="rtl">`) counts.
+   */
+  private _isRtl(): boolean {
+    return getComputedStyle(this).direction === "rtl";
+  }
 
   /**
    * Returns all `<nys-tab>` light-DOM children in DOM order.
@@ -497,8 +510,10 @@ export class NysTabgroup extends NysElement {
    * Implements the
    * {@link https://www.w3.org/WAI/ARIA/apg/patterns/tabs/ ARIA Tabs Pattern}
    * keyboard interaction for a horizontal tablist:
-   * - `ArrowRight` — moves focus to the next enabled tab (wraps).
-   * - `ArrowLeft` — moves focus to the previous enabled tab (wraps).
+   * - `ArrowRight` — moves focus to the next enabled tab (wraps); the previous
+   *   one in RTL, where the tabs run from right to left.
+   * - `ArrowLeft` — moves focus to the previous enabled tab (wraps); the next
+   *   one in RTL.
    * - `Home` — moves focus to the first enabled tab.
    * - `End` — moves focus to the last enabled tab.
    *
@@ -533,11 +548,12 @@ export class NysTabgroup extends NysElement {
 
     switch (e.key) {
       case "ArrowLeft":
-        newIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+      case "ArrowRight": {
+        const forwardKey = this._isRtl() ? "ArrowLeft" : "ArrowRight";
+        const step = e.key === forwardKey ? 1 : -1;
+        newIndex = (currentIndex + step + tabs.length) % tabs.length;
         break;
-      case "ArrowRight":
-        newIndex = (currentIndex + 1) % tabs.length;
-        break;
+      }
       case "Home":
         newIndex = 0;
         break;
@@ -560,11 +576,12 @@ export class NysTabgroup extends NysElement {
 
   /*
    * handles the horizontal scroll of the tab list when the user scrolls on the mouse wheel.
+   * Scrolling down moves towards the last tab, which is to the left in RTL.
    */
   private _handleWheel = (e: WheelEvent): void => {
     if (e.deltaY === 0) return;
     e.preventDefault();
-    this._tabsEl.scrollLeft += e.deltaY;
+    this._tabsEl.scrollLeft += this._isRtl() ? -e.deltaY : e.deltaY;
   };
 
   // ---------------------------------------------------------------------------

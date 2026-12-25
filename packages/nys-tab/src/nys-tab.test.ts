@@ -573,6 +573,116 @@ describe("nys-tab keyboard navigation", () => {
   });
 });
 
+describe("nys-tabgroup text direction", () => {
+  const tabFixture = async (dir: "ltr" | "rtl", width = "600px") => {
+    const wrapper = await fixture<HTMLElement>(html`
+      <div dir=${dir} style="width: ${width}">
+        <nys-tabgroup>
+          <nys-tab label="A fairly long first tab"></nys-tab>
+          <nys-tab label="A fairly long second tab"></nys-tab>
+          <nys-tab label="A fairly long third tab"></nys-tab>
+          <nys-tabpanel>One</nys-tabpanel>
+          <nys-tabpanel>Two</nys-tabpanel>
+          <nys-tabpanel>Three</nys-tabpanel>
+        </nys-tabgroup>
+      </div>
+    `);
+    const el = wrapper.querySelector<NysTabgroup>("nys-tabgroup")!;
+    await el.updateComplete;
+    const tabs = Array.from(el.querySelectorAll<HTMLElement>("nys-tab"));
+    const strip = el.shadowRoot!.querySelector<HTMLElement>(
+      ".nys-tabgroup__tabs",
+    )!;
+    return { el, tabs, strip };
+  };
+
+  const press = (tab: HTMLElement, key: string) =>
+    tab.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+
+  const focusedLabel = () => document.activeElement?.getAttribute("label");
+
+  const left = (tab: HTMLElement) => tab.getBoundingClientRect().left;
+
+  (["ltr", "rtl"] as const).forEach((dir) => {
+    it(`moves focus towards the arrow that was pressed in ${dir}`, async () => {
+      const { tabs } = await tabFixture(dir);
+      const [first, second, third] = tabs;
+      const forward = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+      const back = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
+
+      // The second tab is on the side the forward arrow points to
+      expect(left(second) > left(first)).to.equal(dir === "ltr");
+
+      first.focus();
+      press(first, forward);
+      expect(focusedLabel()).to.equal("A fairly long second tab");
+      press(second, back);
+      expect(focusedLabel()).to.equal("A fairly long first tab");
+
+      // Both ends wrap
+      press(first, back);
+      expect(focusedLabel()).to.equal("A fairly long third tab");
+      press(third, forward);
+      expect(focusedLabel()).to.equal("A fairly long first tab");
+
+      // Home and End follow tab order in either direction
+      press(first, "End");
+      expect(focusedLabel()).to.equal("A fairly long third tab");
+      press(third, "Home");
+      expect(focusedLabel()).to.equal("A fairly long first tab");
+    });
+
+    it(`shows the scroll shadow on the side with hidden tabs in ${dir}`, async () => {
+      const { el, strip } = await tabFixture(dir, "200px");
+      const max = strip.scrollWidth - strip.clientWidth;
+      expect(max).to.be.greaterThan(0);
+
+      const sign = dir === "rtl" ? -1 : 1;
+      const startSide = dir === "rtl" ? "right" : "left";
+      const endSide = dir === "rtl" ? "left" : "right";
+      const visible = (side: string) =>
+        el
+          .shadowRoot!.querySelector(`.scroll-shadow--${side}`)!
+          .classList.contains("is-visible");
+      const scrollTo = (distance: number) => {
+        strip.scrollLeft = sign * distance;
+        strip.dispatchEvent(new Event("scroll"));
+      };
+
+      scrollTo(0);
+      expect(visible(startSide)).to.be.false;
+      expect(visible(endSide)).to.be.true;
+
+      scrollTo(Math.floor(max / 2));
+      expect(visible(startSide)).to.be.true;
+      expect(visible(endSide)).to.be.true;
+
+      scrollTo(max);
+      expect(visible(startSide)).to.be.true;
+      expect(visible(endSide)).to.be.false;
+    });
+
+    it(`scrolls towards the last tab on wheel down in ${dir}`, async () => {
+      const { strip } = await tabFixture(dir, "200px");
+      const wheel = (deltaY: number) =>
+        strip.dispatchEvent(new WheelEvent("wheel", { deltaY }));
+
+      strip.scrollLeft = 0;
+      wheel(40);
+      expect(strip.scrollLeft).to.equal(dir === "rtl" ? -40 : 40);
+      wheel(-40);
+      expect(strip.scrollLeft).to.be.closeTo(0, 0.5);
+    });
+  });
+});
+
 describe("nys-tabgroup disconnect cleanup", () => {
   it("removes scroll and wheel listeners from the tab strip on disconnect", async () => {
     const el = await fixture<NysTabgroup>(html`
