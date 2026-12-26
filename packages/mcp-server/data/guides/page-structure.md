@@ -117,6 +117,26 @@ All NYS web pages should follow a consistent structure using NYSDS components fo
 </html>
 ```
 
+## Footer at the Bottom of Short Pages
+
+When `<main>` has little content, the footers end partway up the window. To keep them at the bottom of the window on short pages, add this to the app's stylesheet:
+
+```css
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* follows the browser bars on mobile */
+}
+body > main {
+  flex: 1 0 auto;
+}
+```
+
+- Longer content pushes the footers down the page. They scroll with the page and are not fixed.
+- The element that grows must be a direct child of `body`. In the side navigation layouts below, `<main>` is inside a grid, so put `flex: 1 0 auto` on the outer `nys-grid-container` instead.
+- If the app wraps the page in a custom element (e.g., `<app-shell>`), put the `body` rules on that element and use `app-shell > main`.
+
 ## Page with Sidebar (e.g., Multi-Step Form)
 
 For pages with a sidebar (like a stepper), use the grid system within `<main>`:
