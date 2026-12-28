@@ -1,0 +1,432 @@
+{
+  "1.1.1": {
+    "title": "Non-text Content",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content"
+  },
+  "1.2.1": {
+    "title": "Audio-only and Video-only (Prerecorded)",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded"
+  },
+  "1.2.2": {
+    "title": "Captions (Prerecorded)",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded"
+  },
+  "1.2.3": {
+    "title": "Audio Description or Media Alternative (Prerecorded)",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-or-media-alternative-prerecorded"
+  },
+  "1.2.4": {
+    "title": "Captions (Live)",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-live"
+  },
+  "1.2.5": {
+    "title": "Audio Description (Prerecorded)",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded"
+  },
+  "1.2.6": {
+    "title": "Sign Language (Prerecorded)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/sign-language-prerecorded"
+  },
+  "1.2.7": {
+    "title": "Extended Audio Description (Prerecorded)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded"
+  },
+  "1.2.8": {
+    "title": "Media Alternative (Prerecorded)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/media-alternative-prerecorded"
+  },
+  "1.2.9": {
+    "title": "Audio-only (Live)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-live"
+  },
+  "1.3.1": {
+    "title": "Info and Relationships",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships"
+  },
+  "1.3.2": {
+    "title": "Meaningful Sequence",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence"
+  },
+  "1.3.3": {
+    "title": "Sensory Characteristics",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics"
+  },
+  "1.3.4": {
+    "title": "Orientation",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/orientation"
+  },
+  "1.3.5": {
+    "title": "Identify Input Purpose",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose"
+  },
+  "1.3.6": {
+    "title": "Identify Purpose",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/identify-purpose"
+  },
+  "1.4.1": {
+    "title": "Use of Color",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color"
+  },
+  "1.4.2": {
+    "title": "Audio Control",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control"
+  },
+  "1.4.3": {
+    "title": "Contrast (Minimum)",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum"
+  },
+  "1.4.4": {
+    "title": "Resize Text",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text"
+  },
+  "1.4.5": {
+    "title": "Images of Text",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text"
+  },
+  "1.4.6": {
+    "title": "Contrast (Enhanced)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced"
+  },
+  "1.4.7": {
+    "title": "Low or No Background Audio",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/low-or-no-background-audio"
+  },
+  "1.4.8": {
+    "title": "Visual Presentation",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation"
+  },
+  "1.4.9": {
+    "title": "Images of Text (No Exception)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text-no-exception"
+  },
+  "1.4.10": {
+    "title": "Reflow",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow"
+  },
+  "1.4.11": {
+    "title": "Non-text Contrast",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast"
+  },
+  "1.4.12": {
+    "title": "Text Spacing",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing"
+  },
+  "1.4.13": {
+    "title": "Content on Hover or Focus",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus"
+  },
+  "2.1.1": {
+    "title": "Keyboard",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard"
+  },
+  "2.1.2": {
+    "title": "No Keyboard Trap",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap"
+  },
+  "2.1.3": {
+    "title": "Keyboard (No Exception)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception"
+  },
+  "2.1.4": {
+    "title": "Character Key Shortcuts",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts"
+  },
+  "2.2.1": {
+    "title": "Timing Adjustable",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable"
+  },
+  "2.2.2": {
+    "title": "Pause, Stop, Hide",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide"
+  },
+  "2.2.3": {
+    "title": "No Timing",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-timing"
+  },
+  "2.2.4": {
+    "title": "Interruptions",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/interruptions"
+  },
+  "2.2.5": {
+    "title": "Re-authenticating",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/re-authenticating"
+  },
+  "2.2.6": {
+    "title": "Timeouts",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/timeouts"
+  },
+  "2.3.1": {
+    "title": "Three Flashes or Below Threshold",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold"
+  },
+  "2.3.2": {
+    "title": "Three Flashes",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes"
+  },
+  "2.3.3": {
+    "title": "Animation from Interactions",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions"
+  },
+  "2.4.1": {
+    "title": "Bypass Blocks",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks"
+  },
+  "2.4.2": {
+    "title": "Page Titled",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled"
+  },
+  "2.4.3": {
+    "title": "Focus Order",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order"
+  },
+  "2.4.4": {
+    "title": "Link Purpose (In Context)",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context"
+  },
+  "2.4.5": {
+    "title": "Multiple Ways",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways"
+  },
+  "2.4.6": {
+    "title": "Headings and Labels",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels"
+  },
+  "2.4.7": {
+    "title": "Focus Visible",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible"
+  },
+  "2.4.8": {
+    "title": "Location",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/location"
+  },
+  "2.4.9": {
+    "title": "Link Purpose (Link Only)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only"
+  },
+  "2.4.10": {
+    "title": "Section Headings",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/section-headings"
+  },
+  "2.4.11": {
+    "title": "Focus Not Obscured (Minimum)",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum"
+  },
+  "2.4.12": {
+    "title": "Focus Not Obscured (Enhanced)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced"
+  },
+  "2.4.13": {
+    "title": "Focus Appearance",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance"
+  },
+  "2.5.1": {
+    "title": "Pointer Gestures",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures"
+  },
+  "2.5.2": {
+    "title": "Pointer Cancellation",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation"
+  },
+  "2.5.3": {
+    "title": "Label in Name",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name"
+  },
+  "2.5.4": {
+    "title": "Motion Actuation",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation"
+  },
+  "2.5.5": {
+    "title": "Target Size (Enhanced)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced"
+  },
+  "2.5.6": {
+    "title": "Concurrent Input Mechanisms",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/concurrent-input-mechanisms"
+  },
+  "2.5.7": {
+    "title": "Dragging Movements",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements"
+  },
+  "2.5.8": {
+    "title": "Target Size (Minimum)",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum"
+  },
+  "3.1.1": {
+    "title": "Language of Page",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page"
+  },
+  "3.1.2": {
+    "title": "Language of Parts",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts"
+  },
+  "3.1.3": {
+    "title": "Unusual Words",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/unusual-words"
+  },
+  "3.1.4": {
+    "title": "Abbreviations",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/abbreviations"
+  },
+  "3.1.5": {
+    "title": "Reading Level",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/reading-level"
+  },
+  "3.1.6": {
+    "title": "Pronunciation",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/pronunciation"
+  },
+  "3.2.1": {
+    "title": "On Focus",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/on-focus"
+  },
+  "3.2.2": {
+    "title": "On Input",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/on-input"
+  },
+  "3.2.3": {
+    "title": "Consistent Navigation",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation"
+  },
+  "3.2.4": {
+    "title": "Consistent Identification",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification"
+  },
+  "3.2.5": {
+    "title": "Change on Request",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/change-on-request"
+  },
+  "3.2.6": {
+    "title": "Consistent Help",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help"
+  },
+  "3.3.1": {
+    "title": "Error Identification",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification"
+  },
+  "3.3.2": {
+    "title": "Labels or Instructions",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions"
+  },
+  "3.3.3": {
+    "title": "Error Suggestion",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion"
+  },
+  "3.3.4": {
+    "title": "Error Prevention (Legal, Financial, Data)",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data"
+  },
+  "3.3.5": {
+    "title": "Help",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/help"
+  },
+  "3.3.6": {
+    "title": "Error Prevention (All)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-all"
+  },
+  "3.3.7": {
+    "title": "Redundant Entry",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry"
+  },
+  "3.3.8": {
+    "title": "Accessible Authentication (Minimum)",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum"
+  },
+  "3.3.9": {
+    "title": "Accessible Authentication (Enhanced)",
+    "level": "AAA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced"
+  },
+  "4.1.2": {
+    "title": "Name, Role, Value",
+    "level": "A",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value"
+  },
+  "4.1.3": {
+    "title": "Status Messages",
+    "level": "AA",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages"
+  }
+}
