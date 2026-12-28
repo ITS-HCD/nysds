@@ -166,9 +166,8 @@ export class NysBreadcrumbs extends NysElement {
   /**
    * Accessible label for the `<nav>` landmark. Defaults to "Breadcrumb" if not set.
    * Override when multiple crumbs exist on the same page.
-   * @default "Breadcrumb"
    */
-  @property({ type: String }) ariaLabel = "Breadcrumb";
+  @property({ type: String }) ariaLabel = "";
 
   /**
    * Controls the visual size of the breadcrumb text and spacing: `sm` for dense layouts, `md` (default) for standard use.

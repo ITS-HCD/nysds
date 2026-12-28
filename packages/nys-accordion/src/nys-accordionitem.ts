@@ -103,10 +103,7 @@ export class NysAccordionItem extends NysElement {
   /** Whether the content panel is visible. Toggle via click or keyboard. */
   @property({ type: Boolean, reflect: true }) expanded = false;
 
-  /**
-   * Adds border styling. Set by parent `nys-accordion`, not directly.
-   * @internal
-   */
+  /** Adds border styling. Set by parent `nys-accordion`, not directly. */
   @property({ type: Boolean, reflect: true }) bordered = false;
 
   /**

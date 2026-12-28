@@ -1,10 +1,8 @@
-// url=<FIGMA_{{uppercase componentName}}>
+import figma, { html } from "@figma/code-connect/html";
 
-import figma from "figma";
-
-// TODO: Read props here, e.g. const label = figma.selectedInstance.getString("Label");
-
-export default {
-  id: "nys-{{componentName}}",
-  example: figma.code`<nys-{{componentName}}></nys-{{componentName}}>`,
-};
+figma.connect("<FIGMA_{{uppercase componentName}}>", {
+  props: {
+    // TODO: Add props here
+  },
+  example: () => html` <nys-{{componentName}}></nys-{{componentName}}> `,
+});

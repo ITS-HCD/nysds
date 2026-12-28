@@ -1,6 +1,4 @@
 :host {
-  display: block;
-
   /* Global Modal Styles */
   --_nys-modal-width: 439px;
   --_nys-modal-min-width: 320px;
@@ -48,10 +46,6 @@
       sans-serif
     )
   );
-}
-
-:host([hidden]) {
-  display: none;
 }
 
 /*** CSS & Slot resets ***/

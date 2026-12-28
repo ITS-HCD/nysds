@@ -29,7 +29,6 @@ export const Basic: Story = {
     size: "md",
     preheading: "",
     heading: "Heading",
-    headingLevel: "h2",
     subheading: "",
     description: "A short description of the card's subject.",
     inset: false,
@@ -38,10 +37,6 @@ export const Basic: Story = {
   },
   argTypes: {
     size: { control: { type: "select" }, options: ["sm", "md", "lg"] },
-    headingLevel: {
-      control: { type: "select" },
-      options: ["h1", "h2", "h3", "h4", "h5", "h6"],
-    },
   },
   render: (args) => {
     return html`
@@ -50,7 +45,6 @@ export const Basic: Story = {
           size=${args.size}
           preheading=${args.preheading}
           heading=${args.heading}
-          headingLevel=${args.headingLevel}
           subheading=${args.subheading}
           description=${args.description}
           ?inset=${args.inset}

@@ -1,30 +1,78 @@
-// url=<FIGMA_ACCORDION>
+import figma, { html } from "@figma/code-connect/html";
 
-import figma from "figma";
+// Bordered - No Slot - SingleSelect
+figma.connect("<FIGMA_ACCORDIONITEM1>", {
+  props: {
+    heading: figma.string("Heading"),
+    expanded: figma.boolean("Expanded"),
+  },
+  example: (props) => html`
+    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
+      <p>
+        This is example accordion content. Customize the content inside the
+        slot.
+      </p>
+    </nys-accordionitem>
+  `,
+});
 
-function _fcc_renderHtmlAttribute(name: string, value: any) {
-  if (typeof value === "undefined") return "";
-  if (typeof value === "boolean") return value ? name : "";
-  if (["string", "number", "bigint"].includes(typeof value)) {
-    const text = value
-      .toString()
-      .replaceAll("\n", "\\n")
-      .replaceAll('"', '\\"');
-    return `${name}="${text}"`;
-  }
-  if (value.$type === "identifier") return `${name}="${value.$value}"`;
-  return `${name}="Code Connect Error: Unsupported type '${typeof value}' for attribute"`;
-}
+// No Bordered - No Slot - SingleSelect
+figma.connect("<FIGMA_ACCORDIONITEM2>", {
+  props: {
+    heading: figma.string("Heading"),
+    expanded: figma.boolean("Expanded"),
+  },
+  example: (props) => html`
+    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
+      <p>
+        This is example accordion content. Customize the content inside the
+        slot.
+      </p>
+    </nys-accordionitem>
+  `,
+});
 
-const singleSelect = figma.selectedInstance.getBoolean("Single Select");
-const bordered = figma.selectedInstance.getBoolean("Bordered");
+// Bordered - Slot - SingleSelect
+figma.connect("<FIGMA_ACCORDIONITEM3>", {
+  props: {
+    heading: figma.string("Heading"),
+    expanded: figma.boolean("Expanded"),
+  },
+  example: (props) => html`
+    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
+      <p>
+        This is example accordion content. Customize the content inside the
+        slot.
+      </p>
+    </nys-accordionitem>
+  `,
+});
 
-export default {
-  id: "nys-accordion",
-  example: figma.code`
+// No Bordered - Slot - SingleSelect
+figma.connect("<FIGMA_ACCORDIONITEM4>", {
+  props: {
+    heading: figma.string("Heading"),
+    expanded: figma.boolean("Expanded"),
+  },
+  example: (props) => html`
+    <nys-accordionitem heading="${props.heading}" expanded=${props.expanded}>
+      <p>
+        This is example accordion content. Customize the content inside the
+        slot.
+      </p>
+    </nys-accordionitem>
+  `,
+});
+
+figma.connect("<FIGMA_ACCORDION>", {
+  props: {
+    singleSelect: figma.boolean("Single Select"),
+    bordered: figma.boolean("Bordered"),
+  },
+  example: (props) => html`
     <nys-accordion
-      ${_fcc_renderHtmlAttribute("singleSelect", singleSelect)}
-      ${_fcc_renderHtmlAttribute("bordered", bordered)}
+      singleSelect=${props.singleSelect}
+      bordered=${props.bordered}
     >
       <nys-accordionitem id="accordion1" heading="Accordion One">
         <p>This is the content of accordion one.</p>
@@ -37,4 +85,4 @@ export default {
       </nys-accordionitem>
     </nys-accordion>
   `,
-};
+});

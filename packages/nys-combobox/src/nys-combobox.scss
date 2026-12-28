@@ -1,6 +1,4 @@
 :host {
-  display: block;
-
   /* Anything that can be overridden should be defined here */
 
   /* Global Combobox Styles */
@@ -97,10 +95,6 @@
     --nys-font-letterspacing-ui-md,
     var(--nys-font-letterspacing-400, 0.044px)
   );
-}
-
-:host([hidden]) {
-  display: none;
 }
 
 :host([width="sm"]) {

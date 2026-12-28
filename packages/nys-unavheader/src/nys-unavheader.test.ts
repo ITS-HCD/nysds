@@ -587,60 +587,28 @@ describe("nys-unavheader", () => {
     (el as any)._handleSearch = originalHandleSearch;
   });
 
-  it("has no fallback when translate is shown without a translateKey: no link, no Localize call, only the event and disclaimer", async () => {
+  it("renders Smartling subdomain links when no translateKey is provided", async () => {
     const el = await fixture<NysUnavHeader>(
       html`<nys-unavheader></nys-unavheader>`,
     );
 
     el.languages = [
-      { code: "en", label: "English", nativeText: "English" },
-      {
-        code: "es",
-        label: "Español",
-        nativeText: "Spanish",
-        disclaimer: "Disclaimer text",
-      },
+      { code: "en", label: "English" },
+      { code: "es", label: "Español" },
     ];
     await el.updateComplete;
-
-    expect(el.hideTranslate).to.be.false;
 
     const langButtons = el.shadowRoot?.querySelectorAll(
       ".nys-unavheader__languagelink",
     ) as NodeListOf<HTMLElement & { href: string }>;
 
-    // No translateKey and no per-language url: options are plain buttons,
-    // never links to another URL.
-    expect(langButtons[0].href).to.equal("");
-    expect(langButtons[1].href).to.equal("");
+    // No translateKey: every option is a real link to its Smartling subdomain,
+    // preserving whatever path/query/hash the current page already has
+    const esUrl = new URL(window.location.href);
+    esUrl.hostname = `es.${window.location.hostname}`;
 
-    // Even if Localize happens to be on the page, this header must not drive
-    // it without its own key.
-    const calls: string[] = [];
-    (window as any).Localize = {
-      initialize: () => {},
-      hideWidget: () => {},
-      setLanguage: (code: string) => calls.push(code),
-    };
-
-    let detail: any = null;
-    el.addEventListener("nys-language-select", (e: Event) => {
-      detail = (e as CustomEvent).detail;
-    });
-
-    const locationBefore = window.location.href;
-
-    langButtons[1].dispatchEvent(
-      new MouseEvent("click", { bubbles: true, composed: true }),
-    );
-    await el.updateComplete;
-
-    expect(calls).to.deep.equal([]);
-    expect(window.location.href).to.equal(locationBefore);
-    // The event still fires so consumers can run custom translation logic
-    expect(detail?.language?.code).to.equal("es");
-    // ...and the disclaimer still shows for a non-English language
-    expect(disclaimerIn(el)?.innerHTML).to.contain("Disclaimer text");
+    expect(langButtons[0].href).to.equal(window.location.href);
+    expect(langButtons[1].href).to.equal(esUrl.toString());
   });
 
   it("dispatches nys-language-select with correct detail on click, and does not navigate when the event is prevented", async () => {
@@ -664,8 +632,8 @@ describe("nys-unavheader", () => {
       ".nys-unavheader__languagelink",
     ) as NodeListOf<HTMLElement>;
 
-    // Click Español (index 1). Preventing nys-language-select also cancels
-    // the click itself, so an option with its own url wouldn't navigate.
+    // Click Español (index 1). preventDefault() on the click stops the
+    // option's own href from navigating the test page.
     const click = new MouseEvent("click", {
       bubbles: true,
       composed: true,

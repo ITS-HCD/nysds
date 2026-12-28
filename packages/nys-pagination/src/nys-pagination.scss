@@ -1,6 +1,4 @@
 :host {
-  display: block;
-
   /* Anything that can be overridden should be defined here */
 
   /* Global Pagination Styles */
@@ -24,10 +22,6 @@
       sans-serif
     )
   );
-}
-
-:host([hidden]) {
-  display: none;
 }
 
 .nys-pagination {

@@ -1,8 +1,5 @@
-// url=<FIGMA_UNAVFOOTER>
+import figma, { html } from "@figma/code-connect/html";
 
-import figma from "figma";
-
-export default {
-  id: "nys-unavfooter",
-  example: figma.code`<nys-unavfooter></nys-unavfooter>`,
-};
+figma.connect("<FIGMA_UNAVFOOTER>", {
+  example: () => html`<nys-unavfooter></nys-unavfooter>`,
+});

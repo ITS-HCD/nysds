@@ -1,6 +1,4 @@
 :host {
-  display: block;
-
   /* Anything that can be overridden should be defined here */
 
   /* Global Accordion Styles */
@@ -54,10 +52,6 @@
       sans-serif
     )
   );
-}
-
-:host([hidden]) {
-  display: none;
 }
 
 /* CSS Resets */

@@ -1,6 +1,4 @@
 :host {
-  display: inline-block;
-
   /* Global Avatar Styles */
 
   --_nys-avatar-border-radius: var(--nys-radius-round, 1776px);
@@ -14,10 +12,6 @@
   --_nys-avatar-outline-color: var(--nys-color-focus, #004dd1);
   --_nys-avatar-outline-width: var(--nys-border-width-md, 2px);
   --_nys-avatar-outline-offset: var(--nys-space-2px, 2px);
-}
-
-:host([hidden]) {
-  display: none;
 }
 
 .nys-avatar {

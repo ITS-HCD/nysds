@@ -26,6 +26,7 @@ type Story = StoryObj;
 export const Basic: Story = {
   args: {
     for: "my-trigger-id",
+    showDropdown: false,
     label: "",
     href: "/profile",
     disabled: false,
@@ -42,6 +43,7 @@ export const Basic: Story = {
         <nys-dropdownmenu
           id="my-dropdownmenu"
           for=${args.for}
+          ?showDropdown=${args.showDropdown}
           label=${args.label}
         >
           <nys-dropdownmenuitem

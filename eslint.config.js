@@ -6,8 +6,7 @@ import typescriptPlugin from "@typescript-eslint/eslint-plugin";
 export default [
   {
     // .visual/base holds a worktree of the base branch for visual regression.
-    // Figma Code Connect templates run inside Figma, not in the library.
-    ignores: ["**/*.js", ".visual/**", "**/*.figma.ts", "**/*.figma.batch.ts"],
+    ignores: ["**/*.js", ".visual/**"],
   },
   {
     files: ["src/**/*.ts", "packages/**/*.ts", ".storybook/**/*.ts"],

@@ -41,6 +41,7 @@ export const Basic: Story = {
     disabled: false,
     value: "bronx",
     other: false,
+    showOtherError: false,
     labelledby: "",
     hideLabel: false,
   },
@@ -68,6 +69,7 @@ export const Basic: Story = {
           ?checked=${args.checked}
           ?disabled=${args.disabled}
           ?other=${args.other}
+          ?showOtherError=${args.showOtherError}
           labelledby=${args.labelledby}
           ?hideLabel=${args.hideLabel}
         ></nys-radiobutton>

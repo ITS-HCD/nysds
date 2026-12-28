@@ -1,6 +1,4 @@
 :host {
-  display: inline-flex;
-
   /* Anything that can be overridden should be defined here */
 
   /* Global Badge Styles */
@@ -32,10 +30,6 @@
 
   /* Prefix Font Size */
   --_nys-badge-prefix-font-weight: var(--nys-font-weight-regular, 400);
-}
-
-:host([hidden]) {
-  display: none;
 }
 
 /* Sizes */

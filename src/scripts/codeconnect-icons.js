@@ -31,10 +31,10 @@ function extractFigmaData() {
 
   // 4) Build the "Code Connect" lines
   const codeConnectLines = [];
-  codeConnectLines.push("--- Entries for nys-icon.figma.batch.json ---\n");
+  codeConnectLines.push("--- Code Connect lines ---\n");
   topLevelItems.forEach((item) => {
     codeConnectLines.push(
-      `{ "url": "<FIGMA_ICONS_${item.name.toUpperCase()}>", "name": "${item.name}" },`,
+      `figma.connect("<FIGMA_ICONS_${item.name.toUpperCase()}>", { example: () => html\`${item.name}\` });`,
     );
   });
   const codeConnectLinesOutput = codeConnectLines.join("\n");

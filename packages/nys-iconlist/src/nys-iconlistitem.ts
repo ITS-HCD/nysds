@@ -34,7 +34,6 @@ export class NysIconlistitem extends NysElement {
    * Draws a rule below the item. Set by the parent `<nys-iconlist divider>`; not intended to be
    * set directly.
    * @default false
-   * @internal
    */
   @property({ type: Boolean, reflect: true }) divider = false;
 
@@ -42,7 +41,6 @@ export class NysIconlistitem extends NysElement {
    * Adjusts colors for dark backgrounds. Set by the parent `<nys-iconlist inverted>`; not intended to be
    * set directly.
    * @default false
-   * @internal
    */
   @property({ type: Boolean, reflect: true }) inverted = false;
 

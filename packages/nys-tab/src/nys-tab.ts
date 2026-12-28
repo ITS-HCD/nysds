@@ -101,9 +101,8 @@ export class NysTab extends NysElement {
   @property({ type: String }) label = "";
 
   /**
-   * Whether this tab is the currently active tab. Set it on one tab to choose
-   * which tab opens first; otherwise the first tab opens. After that,
-   * `<nys-tabgroup>` updates it as users switch tabs.
+   * Whether this tab is the currently active tab.
+   * Managed by `<nys-tabgroup>`; reflected for CSS attribute selectors.
    *
    * @attr selected
    */
