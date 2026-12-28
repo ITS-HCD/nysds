@@ -18,7 +18,7 @@ export type NysAccordionitemToggleEvent =
   CustomEvent<NysAccordionitemToggleDetail>;
 
 /** Used when neither the item nor the accordion sets a level. */
-type NysAccordionHeadingLevel = "h1" | "h3" | "h4" | "h5" | "h6";
+type NysAccordionHeadingLevel = "h2" | "h3" | "h4" | "h5" | "h6";
 
 /** Level used when neither the item nor its parent accordion specifies one. */
 const DEFAULT_ACCORDION_HEADING_LEVEL: NysAccordionHeadingLevel = "h3";
@@ -237,7 +237,7 @@ export class NysAccordionItem extends NysElement {
     </button>`;
 
     return html`
-      <div class="nys-accordionitem">
+      <div class="nys-accordionitem">test
         ${this._renderHeading(trigger)}
         <!-- Plain container on purpose: aria-expanded already conveys the
              state, so no region role or extra ARIA is needed. -->
