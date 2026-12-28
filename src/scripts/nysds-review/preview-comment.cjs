@@ -8,7 +8,7 @@ const fs = require("fs");
 const MARKER = "<!-- nysds-preview -->";
 
 /** Comment body after a build; previewUrl is empty when nothing was deployed. */
-function deployedBody({ manifestPath, previewUrl, sha }) {
+function deployedBody({ manifestPath, previewUrl, sha, testingIssueUrl }) {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   // The deploy's landing page links every review tool: the story list,
   // the accessibility scan, the visual regression report and the code review.
@@ -33,6 +33,9 @@ This PR changes no components with stories, so there are no story pages to test.
     "",
     `${manifest.pages.length} stories to test, one per page. Use the bar at the bottom of each page to move to the previous or next story.`,
     "",
+    ...(testingIssueUrl
+      ? [`**Manual accessibility tests:** ${testingIssueUrl}`, ""]
+      : []),
     "| Component | Stories | Why it's included |",
     "| --- | --- | --- |",
     ...rows,
