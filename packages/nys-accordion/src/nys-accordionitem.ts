@@ -237,7 +237,7 @@ export class NysAccordionItem extends NysElement {
     </button>`;
 
     return html`
-      <div class="nys-accordionitem">test
+      <div class="nys-accordionitem">
         ${this._renderHeading(trigger)}
         <!-- Plain container on purpose: aria-expanded already conveys the
              state, so no region role or extra ARIA is needed. -->
