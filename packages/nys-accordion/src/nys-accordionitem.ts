@@ -18,7 +18,7 @@ export type NysAccordionitemToggleEvent =
   CustomEvent<NysAccordionitemToggleDetail>;
 
 /** Used when neither the item nor the accordion sets a level. */
-type NysAccordionHeadingLevel = "h2" | "h3" | "h4" | "h5" | "h6";
+type NysAccordionHeadingLevel = "h1" | "h3" | "h4" | "h5" | "h6";
 
 /** Level used when neither the item nor its parent accordion specifies one. */
 const DEFAULT_ACCORDION_HEADING_LEVEL: NysAccordionHeadingLevel = "h3";
