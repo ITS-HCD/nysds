@@ -3934,17 +3934,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -3952,6 +3941,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -4334,15 +4333,6 @@
               "fieldName": "form"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -4350,6 +4340,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             },
             {
               "name": "tile",
@@ -4532,27 +4530,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string"
@@ -4612,6 +4589,26 @@
               "default": "\"md\"",
               "description": "Checkbox size for all children: `sm` (24px) or `md` (32px, default).",
               "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
               "reflects": true
             },
             {
@@ -4922,24 +4919,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "label",
               "type": {
                 "text": "string"
@@ -4992,6 +4971,23 @@
               "default": "\"md\"",
               "description": "Checkbox size for all children: `sm` (24px) or `md` (32px, default).",
               "fieldName": "size"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -5251,17 +5247,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -5269,6 +5254,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true. Never overwritten by internal validation.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -5760,15 +5755,6 @@
               "fieldName": "inverted"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -5776,6 +5762,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true. Never overwritten by internal validation.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -6000,27 +5994,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Show error state.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "string | null"
@@ -6113,6 +6086,26 @@
             },
             {
               "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "value",
               "type": {
                 "text": "string | Date | undefined"
@@ -6156,7 +6149,8 @@
                 "text": "boolean"
               },
               "privacy": "private",
-              "default": "false"
+              "default": "false",
+              "description": "Set when the user types a new date.\nOn blur, fires nys-change once, then resets.\nSetting `value` in code does not set it."
             },
             {
               "kind": "method",
@@ -6229,6 +6223,11 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "privacy": "public"
             },
             {
               "kind": "method",
@@ -6599,24 +6598,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Show error state.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "form",
               "type": {
                 "text": "string | null"
@@ -6696,6 +6677,23 @@
               "default": "false",
               "description": "Dark background mode.",
               "fieldName": "inverted"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             },
             {
               "name": "value",
@@ -7909,27 +7907,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "dropzone",
               "type": {
                 "text": "boolean"
@@ -7958,6 +7935,26 @@
               "default": "false",
               "description": "Adjusts colors for dark backgrounds.",
               "attribute": "inverted",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
               "reflects": true
             },
             {
@@ -8418,24 +8415,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "dropzone",
               "type": {
                 "text": "boolean"
@@ -8461,6 +8440,23 @@
               "default": "false",
               "description": "Adjusts colors for dark backgrounds.",
               "fieldName": "inverted"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -12790,27 +12786,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string"
@@ -12870,6 +12845,26 @@
               "default": "\"md\"",
               "description": "Radio size for all children: `sm` (24px) or `md` (32px, default).",
               "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
               "reflects": true
             },
             {
@@ -13018,19 +13013,6 @@
             },
             {
               "kind": "method",
-              "name": "_handleKeyDown",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
               "name": "_updateGroupTabIndex",
               "privacy": "private"
             },
@@ -13096,6 +13078,19 @@
                 }
               ],
               "description": "Event Handlers\n--------------------------------------------------------------------------"
+            },
+            {
+              "kind": "method",
+              "name": "_handleKeyDown",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -13299,24 +13294,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "label",
               "type": {
                 "text": "string"
@@ -13369,6 +13346,23 @@
               "default": "\"md\"",
               "description": "Radio size for all children: `sm` (24px) or `md` (32px, default).",
               "fieldName": "size"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -16103,17 +16097,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -16121,6 +16104,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -16462,15 +16455,6 @@
               "fieldName": "resize"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -16478,6 +16462,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             },
             {
               "name": "ariaLabel",
@@ -16863,17 +16855,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -16881,6 +16862,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -17306,15 +17297,6 @@
               "fieldName": "autocomplete"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -17322,6 +17304,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
