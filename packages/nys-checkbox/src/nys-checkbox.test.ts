@@ -721,7 +721,7 @@ describe("nys-checkbox", () => {
     expect(focused).to.not.include("second");
   });
 
-  it("clears showError when a checkbox is selected (not required)", async () => {
+  it("keeps a manual showError when a checkbox is selected (not required)", async () => {
     const el = await fixture<NysCheckboxgroup>(html`
       <nys-checkboxgroup
         showError
@@ -743,6 +743,36 @@ describe("nys-checkbox", () => {
         detail: { name: "x" },
       }),
     );
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+
+    expect(el.showError).to.be.true;
+  });
+
+  it("clears a component-set error once a checkbox is selected (required)", async () => {
+    const el = await fixture<NysCheckboxgroup>(html`
+      <nys-checkboxgroup required>
+        <nys-checkbox name="x" value="a" label="A"></nys-checkbox>
+      </nys-checkboxgroup>
+    `);
+    await el.updateComplete;
+
+    el.dispatchEvent(new Event("invalid", { cancelable: true }));
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(el.showError).to.be.true;
+
+    const checkbox = el.querySelector("nys-checkbox") as NysCheckbox;
+    (checkbox as any).checked = true;
+    await checkbox.updateComplete;
+    checkbox.dispatchEvent(
+      new CustomEvent("nys-change", {
+        bubbles: true,
+        composed: true,
+        detail: { name: "x" },
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 0));
     await el.updateComplete;
 
     expect(el.showError).to.be.false;

@@ -33,8 +33,6 @@ export const Basic: Story = {
     disabled: false,
     required: false,
     optional: false,
-    showError: false,
-    errorMessage: "",
     tooltip: "",
     type: "date",
     label: "Schedule an appointment",
@@ -43,6 +41,8 @@ export const Basic: Story = {
     minDate: "",
     maxDate: "",
     inverted: false,
+    errorMessage: "",
+    showError: false,
   },
   argTypes: {
     width: { control: { type: "select" }, options: ["md", "lg", "full"] },
@@ -58,8 +58,6 @@ export const Basic: Story = {
         ?disabled=${args.disabled}
         ?required=${args.required}
         ?optional=${args.optional}
-        ?showError=${args.showError}
-        errorMessage=${args.errorMessage}
         tooltip=${args.tooltip}
         type=${args.type}
         label=${args.label}
@@ -68,6 +66,8 @@ export const Basic: Story = {
         minDate=${args.minDate}
         maxDate=${args.maxDate}
         ?inverted=${args.inverted}
+        errorMessage=${args.errorMessage}
+        ?showError=${args.showError}
       ></nys-datepicker>
     `;
   },
