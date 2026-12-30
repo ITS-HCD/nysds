@@ -45,6 +45,28 @@ Each component's accessibility tests live in its package, in `packages/nys-{name
 
 - [Accessibility test data](src/a11y/ACCESSIBILITY-TESTS.md): the file format and rules
 - [Accessibility testing for each release](src/a11y/ACCESSIBILITY-RELEASE-SCOPING.md): how a release's tests are chosen and recorded
+## Local Development
+
+This repository is an npm workspaces monorepo orchestrated with [Turborepo](https://turbo.build/):
+
+- `packages/*`: individual web components (`packages/nys-*`), design tokens (`packages/tokens`), styles (`packages/styles`), framework wrappers (`packages/react`, `packages/angular`, `packages/vue`), `packages/codegen`, and `packages/mcp-server`.
+- `framework-examples/*`: sample apps used to verify framework integrations.
+
+### Setup
+
+```sh
+npm install
+```
+
+### Common Commands
+
+- **Storybook (port 6006):** `npm run storybook` (or `npm run storybook:build:all` to build all packages first)
+- **Tests (root-level):** `npm run test` (runs Web Test Runner across the repo; note that `npm run test` wraps `wtr --node-resolve || true`, and running `wtr` per package can exit non-zero if `pretest` Playwright browsers aren't installed or if a package has no matching test files)
+- **Build all packages & wrappers:** `npm run build:all` (or `npm run build:packages` for component packages only)
+- **Generators:**
+  - Scaffold a new component: `npm run gen:new-comp`
+  - Regenerate Storybook stories / Custom Elements Manifest: `npm run gen:stories`
+- **Lint:** `npm run lint` (or `npm run lint:fix`)
 
 ## How we prioritize
 
