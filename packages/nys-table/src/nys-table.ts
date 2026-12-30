@@ -151,11 +151,28 @@ function adoptLightStyles() {
 export class NysTable extends NysElement {
   static styles = unsafeCSS(styles);
 
+  /** Unique identifier. Auto-generated if not provided. */
   @property({ type: String, reflect: true }) id = "";
+
+  /** Name for the table, reflected as an attribute. Not used for form submission. */
   @property({ type: String, reflect: true }) name = "";
+
+  /** Shades alternating rows so wide tables are easier to scan. */
   @property({ type: Boolean, reflect: true }) striped = false;
+
+  /**
+   * Lets users sort rows by clicking a column header. Clicking again reverses
+   * the order. The sorted header gets `aria-sort` so screen readers announce it.
+   */
   @property({ type: Boolean, reflect: true }) sortable = false;
+
+  /** Adds borders around the table and its cells. */
   @property({ type: Boolean, reflect: true }) bordered = false;
+
+  /**
+   * URL of a downloadable copy of the table (for example, a CSV). When set, a
+   * "Download" button appears below the table, labelled with the table's caption.
+   */
   @property({ type: String, reflect: true }) download = "";
 
   @state() private _sortColumn: number | null = null;

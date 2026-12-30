@@ -77,3 +77,8 @@
   letter-spacing: var(--_nys-iconlistitem-letter-spacing);
   color: var(--_nys-iconlistitem-color);
 }
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+:host([hidden]) {
+  display: none;
+}

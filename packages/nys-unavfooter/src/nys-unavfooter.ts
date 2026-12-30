@@ -149,7 +149,7 @@ export class NysUnavFooter extends NysElement {
    *
    * @default "New York State"
    */
-  @property({ type: String }) landmarkLabel = DEFAULT_LANDMARK_LABEL;
+  @property({ type: String }) landmarkLabel: string = DEFAULT_LANDMARK_LABEL;
 
   /** The published CTA, or `null` when nothing is published (or the feed failed). */
   @state() private _cta: FeedCta | null = null;

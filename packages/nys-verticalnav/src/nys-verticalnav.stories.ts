@@ -19,7 +19,7 @@ const meta: Meta = {
       inlineStories: true,
       description: {
         component:
-          'Vertical navigation component with responsive desktop/mobile behavior.\n\nRenders as a side navigation on desktop and collapses into a\n`<nys-accordion>` on tablet and mobile. The default slot accepts a\n`<ul>` of links with optional section headings (`<h2>` to `<h6>`) or\n`<nys-verticalnavgroup>` elements. Use the `heading` slot to replace the\ngenerated heading and the `footer` slot for additional content below the\nnavigation.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysVerticalnav heading="Freshwater Fishing" headingLevel="h2">\n  <ul>\n    <li>\n      <a href="/">Home</a>\n    </li>\n    <li>\n      <a href="/services">Services</a>\n    </li>\n    <li>\n      <h3>Freshwater Fishing Regulations</h3>\n      <ul>\n        <li>\n          <a href="">Places to Fish</a>\n        </li>\n        <li>\n          <a href="">Learn to Fish</a>\n        </li>\n        <li>\n          <a href="">Ice Fishing</a>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</NysVerticalnav>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-verticalnav heading="Freshwater Fishing" [headingLevel]="h2">\n  <ul>\n    <li>\n      <a href="/">Home</a>\n    </li>\n    <li>\n      <a href="/services">Services</a>\n    </li>\n    <li>\n      <h3>Freshwater Fishing Regulations</h3>\n      <ul>\n        <li>\n          <a href>Places to Fish</a>\n        </li>\n        <li>\n          <a href>Learn to Fish</a>\n        </li>\n        <li>\n          <a href>Ice Fishing</a>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</nys-verticalnav>\n```',
+          'Vertical navigation component with responsive desktop/mobile behavior.\n\nRenders as a side navigation on desktop and collapses into a\n`<nys-accordion>` on tablet and mobile. The default slot accepts a\n`<ul>` of links with optional section headings (`<h2>` to `<h6>`) or\n`<nys-verticalnavgroup>` elements. Use the `heading` slot to replace the\ngenerated heading and the `footer` slot for additional content below the\nnavigation.\n\n### Frameworks\n\n**React** (`@nysds/react`)\n\n```jsx\n<NysVerticalnav heading="Freshwater Fishing" headingLevel="h2">\n  <ul>\n    <li>\n      <a href="/">Home</a>\n    </li>\n    <li>\n      <a href="/services">Services</a>\n    </li>\n    <li>\n      <h3>Freshwater Fishing Regulations</h3>\n      <ul>\n        <li>\n          <a href="">Places to Fish</a>\n        </li>\n        <li>\n          <a href="">Learn to Fish</a>\n        </li>\n        <li>\n          <a href="">Ice Fishing</a>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</NysVerticalnav>\n```\n\n**Angular** (`@nysds/angular`)\n\n```html\n<nys-verticalnav heading="Freshwater Fishing" headingLevel="h2">\n  <ul>\n    <li>\n      <a href="/">Home</a>\n    </li>\n    <li>\n      <a href="/services">Services</a>\n    </li>\n    <li>\n      <h3>Freshwater Fishing Regulations</h3>\n      <ul>\n        <li>\n          <a href>Places to Fish</a>\n        </li>\n        <li>\n          <a href>Learn to Fish</a>\n        </li>\n        <li>\n          <a href>Ice Fishing</a>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</nys-verticalnav>\n```',
       },
     },
   },
@@ -32,14 +32,21 @@ export const Basic: Story = {
   args: {
     heading: "Freshwater Fishing",
     hideHeading: false,
+    headingLevel: "h2",
     expanded: false,
+  },
+  argTypes: {
+    headingLevel: {
+      control: { type: "select" },
+      options: ["h1", "h2", "h3", "h4", "h5", "h6"],
+    },
   },
   render: (args) => {
     return html`
       <nys-verticalnav
-        headingLevel="h2"
         heading=${args.heading}
         ?hideHeading=${args.hideHeading}
+        headingLevel=${args.headingLevel}
         ?expanded=${args.expanded}
       >
         <ul>

@@ -1,7 +1,10 @@
-import figma, { html } from "@figma/code-connect/html";
+// url=<FIGMA_VERTICALNAV>
 
-figma.connect("<FIGMA_VERTICALNAV>", {
-  example: () => html`
+import figma from "figma";
+
+export default {
+  id: "nys-verticalnav",
+  example: figma.code`
     <nys-verticalnav header="Page navigation" headerLevel="h2">
       <ul>
         <li><a href="/">Link text</a></li>
@@ -24,4 +27,4 @@ figma.connect("<FIGMA_VERTICALNAV>", {
       </ul>
     </nys-verticalnav>
   `,
-});
+};

@@ -187,6 +187,7 @@ function renderAngularWrapper(component, warnings) {
 
   const typeImports = new Set();
   const bodyLines = [];
+  let usesNullableNumber = false;
 
   const overrideModifier = accessor ? "override " : "";
   bodyLines.push(
@@ -233,23 +234,30 @@ function renderAngularWrapper(component, warnings) {
     } else if (prop.type === "number") {
       coreImports.add("numberAttribute");
       decorator = "@Input({ transform: numberAttribute })";
+    } else if (prop.type === "number | null") {
+      // Attributes are strings (min="0") and Signal Forms sends undefined;
+      // convert both to the element's number | null.
+      coreImports.add("numberAttribute");
+      usesNullableNumber = true;
+      decorator = "@Input({ transform: nullableNumberAttribute })";
     }
     bodyLines.push(``);
     bodyLines.push(...docComment(prop.description, "  "));
 
-    // Generate defensive setter logic for Signal Forms compatibility.
-    // pattern: ignore empty arrays (formField metadata), null, undefined.
-    // min/max: normalize undefined to null for (number | undefined) values.
+    // Signal Forms (Angular 21+): [formField] sets any input named pattern
+    // using its own type (RegExp[]), which doesn't match the element's string,
+    // so templates fail to compile (TS2322). The setter accepts both; the
+    // getter is unchanged. (min/max are handled by nullableNumberAttribute.)
+    let setterType = type;
     let setterBody = `this.el.nativeElement.${prop.name} = v;`;
     if (prop.name === "pattern") {
-      setterBody = `if (v && v !== "" && (!Array.isArray(v) || v.length > 0)) { this.el.nativeElement.${prop.name} = v; }`;
-    } else if ((prop.name === "min" || prop.name === "max" || prop.name === "maxlength" || prop.name === "minlength") && type.includes("null")) {
-      // Normalize undefined to null for nullable numeric props
-      setterBody = `this.el.nativeElement.${prop.name} = v ?? null;`;
+      // Only pass string patterns to the element; Signal Forms checks RegExps itself.
+      setterType = `${type} | readonly RegExp[] | null | undefined`;
+      setterBody = `if (typeof v === "string" && v !== "") { this.el.nativeElement.${prop.name} = v; }`;
     }
 
     bodyLines.push(
-      `  ${decorator} set ${prop.name}(v: ${type}) { ${setterBody} }`
+      `  ${decorator} set ${prop.name}(v: ${setterType}) { ${setterBody} }`
     );
     bodyLines.push(
       `  get ${prop.name}(): ${type} { return this.el.nativeElement.${prop.name}; }`
@@ -312,6 +320,13 @@ function renderAngularWrapper(component, warnings) {
   lines.push(`import type { ${allTypeImports.join(", ")} } from "${packageName}";`);
   if (accessor) {
     lines.push(`import { ${accessor.className} } from "${accessor.file}";`);
+  }
+  if (usesNullableNumber) {
+    lines.push(``);
+    lines.push(`/** numberAttribute, but null, undefined and "" stay null ("not set"). */`);
+    lines.push(
+      `function nullableNumberAttribute(v: unknown): number | null { return v == null || v === "" ? null : numberAttribute(v); }`
+    );
   }
   lines.push(``);
   lines.push(`@Component({`);

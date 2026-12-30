@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Alert Styles */
   --_nys-alert-border-width: var(--nys-border-width-lg, 4px);
   --_nys-alert-border-radius: var(--nys-radius-md, 4px);
@@ -57,6 +59,10 @@
 
   /* Action Statement */
   --_nys-alert-gap--actions: var(--nys-space-150, 12px);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 /* Main alert container */

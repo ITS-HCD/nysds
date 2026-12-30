@@ -1,4 +1,6 @@
 :host {
+  display: block;
+
   /* Global Select Styles */
   --_nys-select-width: 100%;
   --_nys-select-height: var(--nys-size-500, 40px);
@@ -42,6 +44,10 @@
   --_nys-select-border-color--disabled: var(--nys-color-neutral-200, #bec0c1);
   --_nys-select-border-default: var(--nys-border-width-sm, 1px) solid
     var(--nys-color-neutral-400, #909395);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 :host([inverted]) {

@@ -162,6 +162,7 @@ For pages with a sidebar (like a stepper), use the grid system within `<main>`:
 
 ### Layout rules
 - Use the grid: `nys-grid-container` > `nys-grid-row` > nys-grid-col-{N}. Requires `nysds-full.min.css`.
+- Use `nys-desktop:nys-grid-col-auto` for side nav columns. `col-2` is too narrow and the nav overflows.
 - Put each side nav in its own `<aside>` before `<main>` in the HTML. Reading and tab order then match its position above the content on mobile and tablet.
 - Add `nys-order-first` to each `<aside>` so the mobile order follows the HTML. Add `nys-desktop:nys-order-last` to the `nys-onthispage` `<aside>` to move it to the right on desktop.
 - Place `nys-onthispage` directly in the `<aside>`. A wrapper `<div>` breaks sticky. **Don't add `position: sticky`**.
@@ -234,7 +235,7 @@ Vertical nav left, on this page right. On mobile, both stack above `<main>` in H
  
 <div class="nys-grid-container">
   <div class="nys-grid-row nys-grid-gap">
-    <aside class="nys-desktop:nys-grid-col-2 nys-order-first">
+    <aside class="nys-desktop:nys-grid-col-auto nys-order-first">
       <nys-verticalnav heading="Freshwater Fishing" headingLevel="h2">
         <ul>
           <li><a href="/fishing">Overview</a></li>
@@ -244,7 +245,7 @@ Vertical nav left, on this page right. On mobile, both stack above `<main>` in H
       </nys-verticalnav>
     </aside>
  
-    <aside class="nys-desktop:nys-grid-col-2 nys-order-first nys-desktop:nys-order-last">
+    <aside class="nys-desktop:nys-grid-col-auto nys-order-first nys-desktop:nys-order-last">
       <nys-onthispage offset="24"></nys-onthispage>
     </aside>
  

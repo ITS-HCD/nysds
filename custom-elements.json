@@ -291,17 +291,6 @@
               "reflects": true
             },
             {
-              "kind": "field",
-              "name": "bordered",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adds border styling. Set by parent `nys-accordion`, not directly.",
-              "attribute": "bordered",
-              "reflects": true
-            },
-            {
               "kind": "method",
               "name": "_resolveHeadingLevel",
               "privacy": "private",
@@ -395,15 +384,6 @@
               "default": "false",
               "description": "Whether the content panel is visible. Toggle via click or keyboard.",
               "fieldName": "expanded"
-            },
-            {
-              "name": "bordered",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adds border styling. Set by parent `nys-accordion`, not directly.",
-              "fieldName": "bordered"
             }
           ],
           "superclass": {
@@ -1470,6 +1450,16 @@
           "kind": "class",
           "description": "A compact label for status, counts, or categorization. Supports semantic intents with auto-selected icons.\n\nUse badges to highlight metadata like status (\"Approved\"), counts (\"3 new\"), or categories.\nSet `intent` to apply semantic meaning. Add `prefixIcon` or `suffixIcon` as boolean for default icons,\nor pass icon name strings for custom icons.",
           "name": "NysBadge",
+          "slots": [
+            {
+              "description": "Icon before the label. Overrides `prefixIcon` when filled.",
+              "name": "prefix-icon"
+            },
+            {
+              "description": "Icon after the label. Overrides `suffixIcon` when filled.",
+              "name": "suffix-icon"
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -1578,6 +1568,24 @@
             },
             {
               "kind": "field",
+              "name": "_hasPrefixSlot",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_hasSuffixSlot",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "DEFAULT_ICONS",
               "type": {
                 "text": "Record<string, string>"
@@ -1629,6 +1637,32 @@
                 }
               ],
               "description": "Resolves which icon should be rendered."
+            },
+            {
+              "kind": "method",
+              "name": "_onPrefixSlotChange",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_onSuffixSlotChange",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
             }
           ],
           "attributes": [
@@ -1797,6 +1831,16 @@
               "lang": "html"
             },
             {
+              "title": "Slotted Icons",
+              "code": "<nys-badge label=\"Slotted icons\">\n<nys-icon size=\"24\" color=\"#db117d\" slot=\"prefix-icon\" name=\"chevron_left\"></nys-icon>\n<nys-icon size=\"24\" color=\"#db117d\" slot=\"suffix-icon\" name=\"chevron_right\"></nys-icon>\n</nys-badge>",
+              "lang": "html"
+            },
+            {
+              "title": "Slotted External Library Icons",
+              "code": "<nys-badge label=\"Favorite\" intent=\"success\">\n<nys-icon size=\"16\" library=\"fa\" slot=\"prefix-icon\" name=\"heart\"></nys-icon>\n</nys-badge>\n<script data-scope=\"module\">\nregisterIconLibrary(\"fa\", {\nresolver: (name) =>\n`https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/${name}.svg`,\nmutator: (svg) => {\nsvg.setAttribute(\"fill\", \"currentColor\");\n},\n});\n</script>",
+              "lang": "html"
+            },
+            {
               "title": "Size Small",
               "code": "<nys-badge label=\"Small\" size=\"sm\"></nys-badge>",
               "lang": "html"
@@ -1897,7 +1941,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "\"\"",
+              "default": "\"Breadcrumb\"",
               "description": "Accessible label for the `<nav>` landmark. Defaults to \"Breadcrumb\" if not set.\nOverride when multiple crumbs exist on the same page.",
               "attribute": "ariaLabel"
             },
@@ -2192,7 +2236,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "\"\"",
+              "default": "\"Breadcrumb\"",
               "description": "Accessible label for the `<nav>` landmark. Defaults to \"Breadcrumb\" if not set.\nOverride when multiple crumbs exist on the same page.",
               "fieldName": "ariaLabel"
             },
@@ -3267,7 +3311,7 @@
               "kind": "field",
               "name": "headingLevel",
               "type": {
-                "text": "HeadingLevel"
+                "text": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\""
               },
               "default": "\"h2\"",
               "description": "Heading level used for the card heading (`h1` through `h6`).",
@@ -3546,7 +3590,7 @@
             {
               "name": "headingLevel",
               "type": {
-                "text": "HeadingLevel"
+                "text": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\""
               },
               "default": "\"h2\"",
               "description": "Heading level used for the card heading (`h1` through `h6`).",
@@ -3890,17 +3934,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -3908,6 +3941,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -4290,15 +4333,6 @@
               "fieldName": "form"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -4306,6 +4340,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             },
             {
               "name": "tile",
@@ -4488,27 +4530,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string"
@@ -4568,6 +4589,26 @@
               "default": "\"md\"",
               "description": "Checkbox size for all children: `sm` (24px) or `md` (32px, default).",
               "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
               "reflects": true
             },
             {
@@ -4878,24 +4919,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "label",
               "type": {
                 "text": "string"
@@ -4948,6 +4971,23 @@
               "default": "\"md\"",
               "description": "Checkbox size for all children: `sm` (24px) or `md` (32px, default).",
               "fieldName": "size"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -5207,17 +5247,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -5225,6 +5254,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true. Never overwritten by internal validation.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -5716,15 +5755,6 @@
               "fieldName": "inverted"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -5732,6 +5762,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true. Never overwritten by internal validation.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -5956,27 +5994,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Show error state.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "string | null"
@@ -6069,6 +6086,26 @@
             },
             {
               "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "value",
               "type": {
                 "text": "string | Date | undefined"
@@ -6112,7 +6149,8 @@
                 "text": "boolean"
               },
               "privacy": "private",
-              "default": "false"
+              "default": "false",
+              "description": "Set when the user types a new date.\nOn blur, fires nys-change once, then resets.\nSetting `value` in code does not set it."
             },
             {
               "kind": "method",
@@ -6185,6 +6223,11 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "privacy": "public"
             },
             {
               "kind": "method",
@@ -6555,24 +6598,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Show error state.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "form",
               "type": {
                 "text": "string | null"
@@ -6652,6 +6677,23 @@
               "default": "false",
               "description": "Dark background mode.",
               "fieldName": "inverted"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             },
             {
               "name": "value",
@@ -6937,17 +6979,9 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "`id` of the element that opens the menu, such as a `<nys-button>`. The menu\nadds `aria-haspopup` and `aria-expanded` to it and opens on click or keyboard.",
               "attribute": "for",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "showDropdown",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "showDropdown"
             },
             {
               "kind": "field",
@@ -6963,7 +6997,7 @@
               "kind": "field",
               "name": "position",
               "type": {
-                "text": "Position | null"
+                "text": "\"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\" | null"
               },
               "default": "null",
               "description": "Preferred position relative to trigger.",
@@ -7280,15 +7314,8 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "`id` of the element that opens the menu, such as a `<nys-button>`. The menu\nadds `aria-haspopup` and `aria-expanded` to it and opens on click or keyboard.",
               "fieldName": "for"
-            },
-            {
-              "name": "showDropdown",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "showDropdown"
             },
             {
               "name": "label",
@@ -7302,7 +7329,7 @@
             {
               "name": "position",
               "type": {
-                "text": "Position | null"
+                "text": "\"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\" | null"
               },
               "default": "null",
               "description": "Preferred position relative to trigger.",
@@ -7880,27 +7907,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "dropzone",
               "type": {
                 "text": "boolean"
@@ -7929,6 +7935,26 @@
               "default": "false",
               "description": "Adjusts colors for dark backgrounds.",
               "attribute": "inverted",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
               "reflects": true
             },
             {
@@ -8389,24 +8415,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "dropzone",
               "type": {
                 "text": "boolean"
@@ -8432,6 +8440,23 @@
               "default": "false",
               "description": "Adjusts colors for dark backgrounds.",
               "fieldName": "inverted"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -10318,28 +10343,6 @@
               "attribute": "icon"
             },
             {
-              "kind": "field",
-              "name": "divider",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Draws a rule below the item. Set by the parent `<nys-iconlist divider>`; not intended to be\nset directly.",
-              "attribute": "divider",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "inverted",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adjusts colors for dark backgrounds. Set by the parent `<nys-iconlist inverted>`; not intended to be\nset directly.",
-              "attribute": "inverted",
-              "reflects": true
-            },
-            {
               "kind": "method",
               "name": "_handleSecondarySlotChange",
               "privacy": "private",
@@ -10362,24 +10365,6 @@
               "default": "\"\"",
               "description": "NYSDS icon name passed to `<nys-icon>`.",
               "fieldName": "icon"
-            },
-            {
-              "name": "divider",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Draws a rule below the item. Set by the parent `<nys-iconlist divider>`; not intended to be\nset directly.",
-              "fieldName": "divider"
-            },
-            {
-              "name": "inverted",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Adjusts colors for dark backgrounds. Set by the parent `<nys-iconlist inverted>`; not intended to be\nset directly.",
-              "fieldName": "inverted"
             }
           ],
           "superclass": {
@@ -11065,7 +11050,7 @@
               "kind": "field",
               "name": "headingTracker",
               "type": {
-                "text": "HeadingTag"
+                "text": "\"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\""
               },
               "default": "\"h2\"",
               "description": "Heading level to track and link. `h1` is excluded.",
@@ -11127,7 +11112,7 @@
               "kind": "field",
               "name": "hashBehavior",
               "type": {
-                "text": "HashBehavior"
+                "text": "\"none\" | \"hash\" | \"replace\""
               },
               "default": "\"none\"",
               "description": "`hash` pushes history, `replace` updates the URL silently, `none` leaves it alone.",
@@ -11321,7 +11306,7 @@
             {
               "name": "headingTracker",
               "type": {
-                "text": "HeadingTag"
+                "text": "\"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\""
               },
               "default": "\"h2\"",
               "description": "Heading level to track and link. `h1` is excluded.",
@@ -11375,7 +11360,7 @@
             {
               "name": "hashBehavior",
               "type": {
-                "text": "HashBehavior"
+                "text": "\"none\" | \"hash\" | \"replace\""
               },
               "default": "\"none\"",
               "description": "`hash` pushes history, `replace` updates the URL silently, `none` leaves it alone.",
@@ -12306,17 +12291,9 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Renders an additional free-text input when selected (\"Other\" option).",
               "attribute": "other",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "showOtherError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "showOtherError"
             },
             {
               "kind": "field",
@@ -12654,15 +12631,8 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Renders an additional free-text input when selected (\"Other\" option).",
               "fieldName": "other"
-            },
-            {
-              "name": "showOtherError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "showOtherError"
             },
             {
               "name": "labelledby",
@@ -12816,27 +12786,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "attribute": "errorMessage"
-            },
-            {
-              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string"
@@ -12896,6 +12845,26 @@
               "default": "\"md\"",
               "description": "Radio size for all children: `sm` (24px) or `md` (32px, default).",
               "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
               "reflects": true
             },
             {
@@ -13044,19 +13013,6 @@
             },
             {
               "kind": "method",
-              "name": "_handleKeyDown",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
               "name": "_updateGroupTabIndex",
               "privacy": "private"
             },
@@ -13122,6 +13078,19 @@
                 }
               ],
               "description": "Event Handlers\n--------------------------------------------------------------------------"
+            },
+            {
+              "kind": "method",
+              "name": "_handleKeyDown",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -13325,24 +13294,6 @@
               "fieldName": "optional"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true.",
-              "fieldName": "showError"
-            },
-            {
-              "name": "errorMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "Error message text. Shown only when `showError` is true.",
-              "fieldName": "errorMessage"
-            },
-            {
               "name": "label",
               "type": {
                 "text": "string"
@@ -13395,6 +13346,23 @@
               "default": "\"md\"",
               "description": "Radio size for all children: `sm` (24px) or `md` (32px, default).",
               "fieldName": "size"
+            },
+            {
+              "name": "errorMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Error message text. Shown only when `showError` is true.",
+              "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -13783,6 +13751,36 @@
             },
             {
               "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string | null | undefined"
+              },
+              "description": "Adds an empty-value first option and starts on it instead of the first\nslotted option. The attribute's text labels that option\n(`placeholder=\"Choose one\"`); a bare `placeholder` attribute leaves it\nblank. With `required`, leaving the option selected fails validation.",
+              "attribute": "placeholder",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "_hasPlaceholder",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "description": "True while a placeholder option is rendered, including a blank one.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_placeholderToggled",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Set in willUpdate when the placeholder option is added or removed after first render."
+            },
+            {
+              "kind": "field",
               "name": "tooltip",
               "type": {
                 "text": "string"
@@ -13858,6 +13856,17 @@
               "kind": "method",
               "name": "_handleSlotChange",
               "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_getDefaultValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The value a native `<select>` resets to: the option marked `selected` in\nmarkup, else the first enabled option (the placeholder option, when rendered)."
             },
             {
               "kind": "method",
@@ -14048,6 +14057,14 @@
               "fieldName": "optional"
             },
             {
+              "name": "placeholder",
+              "type": {
+                "text": "string | null | undefined"
+              },
+              "description": "Adds an empty-value first option and starts on it instead of the first\nslotted option. The attribute's text labels that option\n(`placeholder=\"Choose one\"`); a bare `placeholder` attribute leaves it\nblank. With `required`, leaving the option selected fails validation.",
+              "fieldName": "placeholder"
+            },
+            {
               "name": "tooltip",
               "type": {
                 "text": "string"
@@ -14121,6 +14138,16 @@
               "lang": "html"
             },
             {
+              "title": "Placeholder",
+              "code": "<nys-select label=\"Select your favorite borough\" id=\"borough\" placeholder required>\n<option value=\"bronx\" label=\"The Bronx\"></option>\n<option value=\"brooklyn\" label=\"Brooklyn\"></option>\n<option value=\"manhattan\" label=\"Manhattan\"></option>\n<option value=\"staten_island\" label=\"Staten Island\"></option>\n<option value=\"queens\" label=\"Queens\"></option>\n</nys-select>",
+              "lang": "html"
+            },
+            {
+              "title": "Custom placeholder",
+              "code": "<nys-select label=\"Select your favorite borough\" id=\"borough\" placeholder=\"Choose...\" required>\n<option value=\"bronx\" label=\"The Bronx\"></option>\n<option value=\"brooklyn\" label=\"Brooklyn\"></option>\n<option value=\"manhattan\" label=\"Manhattan\"></option>\n<option value=\"staten_island\" label=\"Staten Island\"></option>\n<option value=\"queens\" label=\"Queens\"></option>\n</nys-select>",
+              "lang": "html"
+            },
+            {
               "title": "Option Group",
               "code": "<nys-select\nlabel=\"Which New York State service are you contacting us about?\"\ndescription=\"This is for demo purposes and the list might not be exhaustive.\"\n>\n<optgroup label=\"Transportation Services\">\n<option value=\"mta\">MTA / Public Transit</option>\n<option value=\"dmv\">Department of Motor Vehicles (DMV)</option>\n<option value=\"highway\">Highway Maintenance</option>\n</optgroup>\n<optgroup label=\"Health & Human Services\">\n<option value=\"medicaid\">Medicaid / Health Insurance</option>\n<option value=\"mental-health\">Mental Health Support</option>\n<option value=\"child-family\">Child and Family Services</option>\n</optgroup>\n<optgroup label=\"Public Safety\">\n<option value=\"state-police\">State Police</option>\n<option value=\"emergency-management\">Emergency Management</option>\n<option value=\"fire-safety\">Fire Safety</option>\n</optgroup>\n<optgroup label=\"Environment & Energy\">\n<option value=\"environmental-conservation\">\nEnvironmental Conservation\n</option>\n<option value=\"clean-energy\">Clean Energy Programs</option>\n<option value=\"waste-management\">Waste Management</option>\n</optgroup>\n</nys-select>",
               "lang": "html"
@@ -14173,6 +14200,8 @@
           "usage": [
             "Use when a user needs to select a single item from a dropdown list.",
             "Use the `<option>` element to define options and the native `<optgroup>` to group them.",
+            "Like a native `<select>`, the first enabled option is selected by default. Mark an option `selected` to start on a different one.",
+            "Use `placeholder` when there is no sensible default and the user must make a choice, such as nationality. It adds an empty first option, labeled with the attribute's text (`placeholder=\"Choose one\"`) or left blank when used as a bare attribute. Pair it with `required` so the empty option fails validation.",
             "Don't use when users need to select multiple items. Use a checkbox group instead.",
             "Don't use the custom `<nys-option>` element. It will be deprecated in the 2.0 release.",
             "Don't use `<nys-select multiple>`. Use a checkbox group instead."
@@ -14261,7 +14290,15 @@
             {
               "kind": "method",
               "name": "_handleClick",
-              "privacy": "private"
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
             }
           ],
           "attributes": [
@@ -14799,7 +14836,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Whether this tab is the currently active tab.\nManaged by `<nys-tabgroup>`; reflected for CSS attribute selectors.",
+              "description": "Whether this tab is the currently active tab. Set it on one tab to choose\nwhich tab opens first; otherwise the first tab opens. After that,\n`<nys-tabgroup>` updates it as users switch tabs.",
               "attribute": "selected",
               "reflects": true
             },
@@ -14920,7 +14957,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Whether this tab is the currently active tab.\nManaged by `<nys-tabgroup>`; reflected for CSS attribute selectors.",
+              "description": "Whether this tab is the currently active tab. Set it on one tab to choose\nwhich tab opens first; otherwise the first tab opens. After that,\n`<nys-tabgroup>` updates it as users switch tabs.",
               "fieldName": "selected",
               "attribute": "selected"
             },
@@ -15394,6 +15431,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Unique identifier. Auto-generated if not provided.",
               "attribute": "id",
               "reflects": true
             },
@@ -15404,6 +15442,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Name for the table, reflected as an attribute. Not used for form submission.",
               "attribute": "name",
               "reflects": true
             },
@@ -15414,6 +15453,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Shades alternating rows so wide tables are easier to scan.",
               "attribute": "striped",
               "reflects": true
             },
@@ -15424,6 +15464,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Lets users sort rows by clicking a column header. Clicking again reverses\nthe order. The sorted header gets `aria-sort` so screen readers announce it.",
               "attribute": "sortable",
               "reflects": true
             },
@@ -15434,6 +15475,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Adds borders around the table and its cells.",
               "attribute": "bordered",
               "reflects": true
             },
@@ -15444,6 +15486,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "URL of a downloadable copy of the table (for example, a CSV). When set, a\n\"Download\" button appears below the table, labelled with the table's caption.",
               "attribute": "download",
               "reflects": true
             },
@@ -15718,6 +15761,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Unique identifier. Auto-generated if not provided.",
               "fieldName": "id"
             },
             {
@@ -15726,6 +15770,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Name for the table, reflected as an attribute. Not used for form submission.",
               "fieldName": "name"
             },
             {
@@ -15734,6 +15779,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Shades alternating rows so wide tables are easier to scan.",
               "fieldName": "striped"
             },
             {
@@ -15742,6 +15788,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Lets users sort rows by clicking a column header. Clicking again reverses\nthe order. The sorted header gets `aria-sort` so screen readers announce it.",
               "fieldName": "sortable"
             },
             {
@@ -15750,6 +15797,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Adds borders around the table and its cells.",
               "fieldName": "bordered"
             },
             {
@@ -15758,6 +15806,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "URL of a downloadable copy of the table (for example, a CSV). When set, a\n\"Download\" button appears below the table, labelled with the table's caption.",
               "fieldName": "download"
             }
           ],
@@ -16048,17 +16097,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -16066,6 +16104,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -16407,15 +16455,6 @@
               "fieldName": "resize"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -16423,6 +16462,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             },
             {
               "name": "ariaLabel",
@@ -16808,17 +16855,6 @@
             },
             {
               "kind": "field",
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "attribute": "showError",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -16826,6 +16862,16 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "attribute": "errorMessage"
+            },
+            {
+              "kind": "field",
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "attribute": "showError",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -17251,15 +17297,6 @@
               "fieldName": "autocomplete"
             },
             {
-              "name": "showError",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows error message when true. Set by validation or manually.",
-              "fieldName": "showError"
-            },
-            {
               "name": "errorMessage",
               "type": {
                 "text": "string"
@@ -17267,6 +17304,14 @@
               "default": "\"\"",
               "description": "Error message text. Shown only when `showError` is true.",
               "fieldName": "errorMessage"
+            },
+            {
+              "name": "showError",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows error message when true. Set by validation or manually.\nNote: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts",
+              "fieldName": "showError"
             }
           ],
           "superclass": {
@@ -17939,8 +17984,11 @@
             {
               "kind": "field",
               "name": "position",
-              "description": "Preferred position relative to trigger. Auto-adjusts if space is insufficient.",
-              "default": "null (auto-positioned based on available space)",
+              "description": "Preferred position relative to trigger. Auto-adjusts if space is insufficient.\nWhen unset, the tooltip is placed on whichever side has the most space.",
+              "type": {
+                "text": "\"top\" | \"bottom\" | \"left\" | \"right\" | null"
+              },
+              "default": "null",
               "attribute": "position",
               "reflects": true
             },
@@ -18191,8 +18239,11 @@
             },
             {
               "name": "position",
-              "description": "Preferred position relative to trigger. Auto-adjusts if space is insufficient.",
-              "default": "null (auto-positioned based on available space)",
+              "description": "Preferred position relative to trigger. Auto-adjusts if space is insufficient.\nWhen unset, the tooltip is placed on whichever side has the most space.",
+              "type": {
+                "text": "\"top\" | \"bottom\" | \"left\" | \"right\" | null"
+              },
+              "default": "null",
               "fieldName": "position"
             }
           ],
@@ -18310,12 +18361,12 @@
             {
               "kind": "field",
               "name": "landmarkLabel",
-              "default": "\"New York State\"",
-              "description": "Accessible name for the `contentinfo` landmark this footer renders.\nDefaults to `\"New York State\"`.\n\nA page pairing this footer with `nys-globalfooter` carries two `contentinfo`\nlandmarks; distinct names are what keep landmark navigation useful instead of\nannouncing \"content information\" twice. Override only when your wording is\nclearer for your audience — and keep it distinct from the agency footer's\nname, which comes from that footer's visible heading.\n\nA blank value falls back to the default rather than leaving the landmark\nunnamed.",
-              "attribute": "landmarkLabel",
               "type": {
                 "text": "string"
-              }
+              },
+              "default": "\"New York State\"",
+              "description": "Accessible name for the `contentinfo` landmark this footer renders.\nDefaults to `\"New York State\"`.\n\nA page pairing this footer with `nys-globalfooter` carries two `contentinfo`\nlandmarks; distinct names are what keep landmark navigation useful instead of\nannouncing \"content information\" twice. Override only when your wording is\nclearer for your audience — and keep it distinct from the agency footer's\nname, which comes from that footer's visible heading.\n\nA blank value falls back to the default rather than leaving the landmark\nunnamed.",
+              "attribute": "landmarkLabel"
             },
             {
               "kind": "field",
@@ -18394,7 +18445,10 @@
           "attributes": [
             {
               "name": "landmarkLabel",
-              "default": "DEFAULT_LANDMARK_LABEL",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"New York State\"",
               "description": "Accessible name for the `contentinfo` landmark this footer renders.\nDefaults to `\"New York State\"`.\n\nA page pairing this footer with `nys-globalfooter` carries two `contentinfo`\nlandmarks; distinct names are what keep landmark navigation useful instead of\nannouncing \"content information\" twice. Override only when your wording is\nclearer for your audience — and keep it distinct from the agency footer's\nname, which comes from that footer's visible heading.\n\nA blank value falls back to the default rather than leaving the landmark\nunnamed.",
               "fieldName": "landmarkLabel"
             }
@@ -18620,12 +18674,12 @@
             {
               "kind": "field",
               "name": "landmarkLabel",
-              "default": "\"New York State\"",
-              "description": "Accessible name for the `banner` landmark this header renders.\nDefaults to `\"New York State\"`.\n\nA page pairing this header with `nys-globalheader` carries two `banner`\nlandmarks; distinct names are what keep landmark navigation useful instead of\nannouncing \"banner, banner\". Override only when your wording is clearer for\nyour audience — and keep it distinct from the agency header's name, which\ncomes from that header's visible title.\n\nA blank value falls back to the default rather than leaving the landmark\nunnamed.",
-              "attribute": "landmarkLabel",
               "type": {
                 "text": "string"
-              }
+              },
+              "default": "\"New York State\"",
+              "description": "Accessible name for the `banner` landmark this header renders.\nDefaults to `\"New York State\"`.\n\nA page pairing this header with `nys-globalheader` carries two `banner`\nlandmarks; distinct names are what keep landmark navigation useful instead of\nannouncing \"banner, banner\". Override only when your wording is clearer for\nyour audience — and keep it distinct from the agency header's name, which\ncomes from that header's visible title.\n\nA blank value falls back to the default rather than leaving the landmark\nunnamed.",
+              "attribute": "landmarkLabel"
             },
             {
               "kind": "field",
@@ -18634,7 +18688,7 @@
                 "text": "Language[]"
               },
               "default": "[ { code: \"en\", label: \"English\", nativeText: \"English\" }, { code: \"es\", label: \"Español\", nativeText: \"Spanish\", disclaimer: `Las traducciones automáticas no son perfectas y no pretenden reemplazar a los traductores humanos. Es posible que algunas páginas o parte del contenido no estén traducidos de forma precisa debido a las limitaciones del software de traducción. <a href=\"https://ny.gov/web-translation-services\">Lea la exención de responsabilidad completa</a>`, }, { code: \"zh-cn\", label: \"中文\", nativeText: \"Chinese\", disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href=\"https://ny.gov/web-translation-services\">閱讀完整的免責聲明</a>`, }, { code: \"zh-hk\", label: \"繁體中文\", nativeText: \"Traditional Chinese\", disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href=\"https://ny.gov/web-translation-services\">閱讀完整的免責聲明</a>`, }, { code: \"yi\", label: \"יידיש\", nativeText: \"Yiddish\", disclaimer: `קיין איין אויטאמאטישע איבערזעצונג איז נישט אינגאנצן פארלעסליך, און עס איז נישט געמאכט צו ערזעצן א מענטשליכע איבערזעצער. טייל בלעטער אדער אינהאלט זענען מעגליך נישט פונקטליך איבערגעזעצט צוליב די באגרעניצטע מעגליכקייטן פון די איבערזעצונג טעכנאלאגיע. <a href=\"https://ny.gov/web-translation-services\">לייענט די פולע אויסקלארונג</a>`, }, { code: \"ru\", label: \"Русский\", nativeText: \"Russian\", disclaimer: `Автоматический перевод не является безупречным и не может заменить переводчика-человека. Некоторые страницы или их содержимое могут быть переведены неточно из-за ограничений программного обеспечения для перевода. <a href=\"https://ny.gov/web-translation-services\">Ознакомьтесь с полным текстом отказа от ответственности</a>`, }, { code: \"bn\", label: \"বাংলা\", nativeText: \"Bengali\", disclaimer: `কোন স্বয়ংক্রিয় অনুবাদ নিখুঁत নয়, না এর উদ্দেশ্য মানুষ অনুবাদকদের প্রতিস্থাপন করা। অনুবাদ সফ্টওয়্যারের সীমাবদ্ধতার কারণে কিছু পৃষ্ঠা বা বিষয়বস্তু সঠিকভাবে অনুবাদ নাও করা হতে পারে। <a href=\"https://ny.gov/web-translation-services\">اসম্পূর্ণ দায়-পরিত্যাগকারী বিজ্ঞপ্তিটি পড়ুন</a>`, }, { code: \"ko\", label: \"한국어\", nativeText: \"Korean\", disclaimer: `자동 번역은 완벽하지 않으며, 번역가를 대체하기 위해 의도된 것도 아닙니다. 번역 소프트웨어의 한계로 인해 일부 페이지 또는 내용이 정확하게 번역되지 않을 수 있습니다 <a href=\"https://ny.gov/web-translation-services\">면책 조항 전문 읽기</a>`, }, { code: \"ht\", label: \"Kreyòl Ayisyen\", nativeText: \"Haitian Creole\", disclaimer: `Okenn tradiksyon otomatik pa pafè, ni pa gen entansyon pou ranplase tradiktè imen. Gen kèk paj oswa kontni ki ka pa tradui avèk presizyon akòz limit nan lojisyèl tradiksyon an. <a href=\"https://ny.gov/web-translation-services\">Li Tout Avi sou Dechaj Responsabilite a</a>`, }, { code: \"it\", label: \"Italiano\", nativeText: \"Italian\", disclaimer: `Nessuna traduzione automatica è perfetta, né è destinata a sostituire i traduttori umani. Alcune pagine o contenuti potrebbero non essere tradotti accuratamente a causa delle limitazioni del software di traduzione. <a href=\"https://ny.gov/web-translation-services\">Leggere l’intera liberatoria</a>`, }, { code: \"ar\", label: \"العربية\", nativeText: \"Arabic\", disclaimer: `الترجمة الآلية لا تكون مثالية بأي حال من الأحوال، ولا يقصد بها أن تحل محل المترجمين من بني البشر. قد تكون ترجمة بعض المحتويات أو الصفحات غير دقيقة بسبب محددات برمجية الترجمة. <a href=\"https://ny.gov/web-translation-services\">اقرأ بيان إخلاء المسؤولية بالكامل</a>`, }, { code: \"pl\", label: \"Polski\", nativeText: \"Polish\", disclaimer: `Żadne tłumaczenie automatyczne nie jest doskonałe, ani też nie ma na celu zastąpienia tłumaczeń wykonywanych przez ludzi. Niektóre strony lub treści mogą być niedokładnie przetłumaczone z powodu ograniczeń oprogramowania do wykonywania tłumaczeń <a href=\"https://ny.gov/web-translation-services\">Przeczytaj pełną klauzulę wyłączenia odpowiedzialności</a>`, }, { code: \"fr\", label: \"Français\", nativeText: \"French\", disclaimer: `Aucune traduction automatique n'est parfaite, ni n'est destinée à remplacer les traducteurs humains. Certaines pages ou du contenu peuvent ne pas être traduits exactement en raison des limitations du logiciel de traduction. <a href=\"https://ny.gov/web-translation-services\">Lire entièrement la clause de non-responsabilité</a>`, }, { code: \"ur\", label: \"اردو\", nativeText: \"Urdu\", disclaimer: `کوئی بھی خود کار ترجمہ بالکل درست نہیں ہوتا ہے، نہ ہی اس کا مقصد انسانی ترجمہ نگاروں کی جگہ لینا ہوتا ہے۔ ممکن ہے کہ ترجمہ سافٹ ویئر کی محدود صلاحیتوں کی وجہ سے کچھ صفحات یا مواد کا ترجمہ بالکل درست نہ ہو پائے۔ <a href=\"https://ny.gov/web-translation-services\">مکمل براءت نامہ پڑھیں</a>`, }, ]",
-              "description": "The list of languages this site can be translated to, default to use Localize",
+              "description": "The list of languages this site can be translated to, default to use Localize.\nEach entry is `{ code, label, nativeText, disclaimer? }`.",
               "attribute": "languages"
             },
             {
@@ -18740,44 +18794,6 @@
             },
             {
               "kind": "method",
-              "name": "_stripLanguagePrefix",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "hostname",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ],
-              "description": "Removes a leading language-code subdomain label (e.g. \"es.\") if present."
-            },
-            {
-              "kind": "method",
-              "name": "_smartlingUrl",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "languageCode",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ],
-              "description": "Builds the Smartling redirect URL for `languageCode`, preserving path/query/hash."
-            },
-            {
-              "kind": "method",
               "name": "_languageHref",
               "privacy": "private",
               "return": {
@@ -18793,7 +18809,7 @@
                   }
                 }
               ],
-              "description": "The navigation target for a language option's `href`, or `undefined` when\nthe option isn't a link — Localize handles that case via `setLanguage`\nfrom a click on a plain button instead.\n\nAn explicit per-language `url` always wins, even with a `translateKey`\nconfigured. Otherwise: no `translateKey` means Localize can't run at all,\nso every option is a Smartling subdomain link."
+              "description": "The navigation target for a language option's `href`, or `undefined` when\nthe option isn't a link — Localize handles that case via `setLanguage`\nfrom a click on a plain button instead.\n\nOnly an explicit per-language `url` makes an option a link, and it always\nwins, even with a `translateKey` configured. There is no other fallback."
             },
             {
               "kind": "method",
@@ -19070,7 +19086,7 @@
               "type": {
                 "text": "NysUnavheaderLanguageSelectEvent"
               },
-              "description": "Fired when a language is selected. Detail: `{language: {code, label, url?}}`. Cancelable; `preventDefault()` overrides the default Smartling redirect.",
+              "description": "Fired when a language is selected. Detail: `{language: {code, label, url?}}`. Cancelable; `preventDefault()` overrides the default behavior (Localize translation, or navigation to the language's own `url`).",
               "name": "nys-language-select"
             },
             {
@@ -19120,7 +19136,10 @@
             },
             {
               "name": "landmarkLabel",
-              "default": "DEFAULT_LANDMARK_LABEL",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"New York State\"",
               "description": "Accessible name for the `banner` landmark this header renders.\nDefaults to `\"New York State\"`.\n\nA page pairing this header with `nys-globalheader` carries two `banner`\nlandmarks; distinct names are what keep landmark navigation useful instead of\nannouncing \"banner, banner\". Override only when your wording is clearer for\nyour audience — and keep it distinct from the agency header's name, which\ncomes from that header's visible title.\n\nA blank value falls back to the default rather than leaving the landmark\nunnamed.",
               "fieldName": "landmarkLabel"
             },
@@ -19129,8 +19148,8 @@
               "type": {
                 "text": "Language[]"
               },
-              "default": "[ { code: \"en\", label: \"English\", nativeText: \"English\" }, { code: \"es\", label: \"Español\", nativeText: \"Spanish\", disclaimer: `Las traducciones automáticas no son perfectas y no pretenden reemplazar a los traductores humanos. Es posible que algunas páginas o parte del contenido no estén traducidos de forma precisa debido a las limitaciones del software de traducción. <a href=\"https://ny.gov/web-translation-services\">Lea la exención de responsabilidad completa</a>`, }, { code: \"zh-cn\", label: \"中文\", nativeText: \"Chinese\", disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href=\"https://ny.gov/web-translation-services\">閱讀完整的免責聲明</a>`, }, { code: \"zh-hk\", label: \"繁體中文\", nativeText: \"Traditional Chinese\", disclaimer: `自動翻譯並不完美、也不是為了取代人工翻譯。由於翻譯軟體限制、某些頁面或內容可能無法準確翻譯。<a href=\"https://ny.gov/web-translation-services\">閱讀完整的免責聲明</a>`, }, { code: \"yi\", label: \"יידיש\", nativeText: \"Yiddish\", disclaimer: `קיין איין אויטאמאטישע איבערזעצונג איז נישט אינגאנצן פארלעסליך, און עס איז נישט געמאכט צו ערזעצן א מענטשליכע איבערזעצער. טייל בלעטער אדער אינהאלט זענען מעגליך נישט פונקטליך איבערגעזעצט צוליב די באגרעניצטע מעגליכקייטן פון די איבערזעצונג טעכנאלאגיע. <a href=\"https://ny.gov/web-translation-services\">לייענט די פולע אויסקלארונג</a>`, }, { code: \"ru\", label: \"Русский\", nativeText: \"Russian\", disclaimer: `Автоматический перевод не является безупречным и не может заменить переводчика-человека. Некоторые страницы или их содержимое могут быть переведены неточно из-за ограничений программного обеспечения для перевода. <a href=\"https://ny.gov/web-translation-services\">Ознакомьтесь с полным текстом отказа от ответственности</a>`, }, { code: \"bn\", label: \"বাংলা\", nativeText: \"Bengali\", disclaimer: `কোন স্বয়ংক্রিয় অনুবাদ নিখুঁत নয়, না এর উদ্দেশ্য মানুষ অনুবাদকদের প্রতিস্থাপন করা। অনুবাদ সফ্টওয়্যারের সীমাবদ্ধতার কারণে কিছু পৃষ্ঠা বা বিষয়বস্তু সঠিকভাবে অনুবাদ নাও করা হতে পারে। <a href=\"https://ny.gov/web-translation-services\">اসম্পূর্ণ দায়-পরিত্যাগকারী বিজ্ঞপ্তিটি পড়ুন</a>`, }, { code: \"ko\", label: \"한국어\", nativeText: \"Korean\", disclaimer: `자동 번역은 완벽하지 않으며, 번역가를 대체하기 위해 의도된 것도 아닙니다. 번역 소프트웨어의 한계로 인해 일부 페이지 또는 내용이 정확하게 번역되지 않을 수 있습니다 <a href=\"https://ny.gov/web-translation-services\">면책 조항 전문 읽기</a>`, }, { code: \"ht\", label: \"Kreyòl Ayisyen\", nativeText: \"Haitian Creole\", disclaimer: `Okenn tradiksyon otomatik pa pafè, ni pa gen entansyon pou ranplase tradiktè imen. Gen kèk paj oswa kontni ki ka pa tradui avèk presizyon akòz limit nan lojisyèl tradiksyon an. <a href=\"https://ny.gov/web-translation-services\">Li Tout Avi sou Dechaj Responsabilite a</a>`, }, { code: \"it\", label: \"Italiano\", nativeText: \"Italian\", disclaimer: `Nessuna traduzione automatica è perfetta, né è destinata a sostituire i traduttori umani. Alcune pagine o contenuti potrebbero non essere tradotti accuratamente a causa delle limitazioni del software di traduzione. <a href=\"https://ny.gov/web-translation-services\">Leggere l’intera liberatoria</a>`, }, { code: \"ar\", label: \"العربية\", nativeText: \"Arabic\", disclaimer: `الترجمة الآلية لا تكون مثالية بأي حال من الأحوال، ولا يقصد بها أن تحل محل المترجمين من بني البشر. قد تكون ترجمة بعض المحتويات أو الصفحات غير دقيقة بسبب محددات برمجية الترجمة. <a href=\"https://ny.gov/web-translation-services\">اقرأ بيان إخلاء المسؤولية بالكامل</a>`, }, { code: \"pl\", label: \"Polski\", nativeText: \"Polish\", disclaimer: `Żadne tłumaczenie automatyczne nie jest doskonałe, ani też nie ma na celu zastąpienia tłumaczeń wykonywanych przez ludzi. Niektóre strony lub treści mogą być niedokładnie przetłumaczone z powodu ograniczeń oprogramowania do wykonywania tłumaczeń <a href=\"https://ny.gov/web-translation-services\">Przeczytaj pełną klauzulę wyłączenia odpowiedzialności</a>`, }, { code: \"fr\", label: \"Français\", nativeText: \"French\", disclaimer: `Aucune traduction automatique n'est parfaite, ni n'est destinée à remplacer les traducteurs humains. Certaines pages ou du contenu peuvent ne pas être traduits exactement en raison des limitations du logiciel de traduction. <a href=\"https://ny.gov/web-translation-services\">Lire entièrement la clause de non-responsabilité</a>`, }, { code: \"ur\", label: \"اردو\", nativeText: \"Urdu\", disclaimer: `کوئی بھی خود کار ترجمہ بالکل درست نہیں ہوتا ہے، نہ ہی اس کا مقصد انسانی ترجمہ نگاروں کی جگہ لینا ہوتا ہے۔ ممکن ہے کہ ترجمہ سافٹ ویئر کی محدود صلاحیتوں کی وجہ سے کچھ صفحات یا مواد کا ترجمہ بالکل درست نہ ہو پائے۔ <a href=\"https://ny.gov/web-translation-services\">مکمل براءت نامہ پڑھیں</a>`, }, ]",
-              "description": "The list of languages this site can be translated to, default to use Localize",
+              "default": "English, Spanish, Chinese, Traditional Chinese, Yiddish, Russian, Bengali, Korean, Haitian Creole, Italian, Arabic, Polish, French, Urdu",
+              "description": "The list of languages this site can be translated to, default to use Localize.\nEach entry is `{ code, label, nativeText, disclaimer? }`.",
               "fieldName": "languages"
             }
           ],
@@ -19145,11 +19164,6 @@
             {
               "title": "Basic",
               "code": "<nys-unavheader translateKey=\"MY_TRANSLATE_KEY\"></nys-unavheader>",
-              "lang": "html"
-            },
-            {
-              "title": "Basic - Smartling",
-              "code": "<nys-unavheader></nys-unavheader>",
               "lang": "html"
             },
             {
@@ -19174,12 +19188,12 @@
             },
             {
               "title": "Custom Language List",
-              "code": "<nys-unavheader id=\"my-header\"></nys-unavheader>\n<script>\nconst header = document.querySelector('#my-header');\nheader.languages = [\n{ code: 'en', label: 'English' },\n{ code: 'es', label: 'Español' , url: '\"https://ny.gov/?lang=es\"'},\n{ code: 'fr', label: 'Français', url: '\"https://ny.gov/?lang=fr\"'},\n];\n</script>",
+              "code": "<nys-unavheader id=\"my-header\"></nys-unavheader>\n<script>\nconst header = document.querySelector('#my-header');\nheader.languages = [\n{ code: 'en', label: 'English' },\n{ code: 'es', label: 'Español' , url: '\"https://ny.gov/?ljs=es\"'},\n{ code: 'fr', label: 'Français', url: '\"https://ny.gov/?ljs=fr\"'},\n];\n</script>",
               "lang": "html"
             },
             {
               "title": "Custom Language List JS",
-              "code": "<nys-unavheader id=\"my-header2\"></nys-unavheader>\n<script>\ndocument.querySelector('#my-header2').addEventListener('nys-language-select', (event) => {\nevent.preventDefault();\nconst selectedLanguage = event.detail.language.label;\n});\n</script>",
+              "code": "<nys-unavheader id=\"my-header2\"></nys-unavheader>\n<script>\ndocument.querySelector('#my-header2').addEventListener('nys-language-select', (event) => {\nevent.preventDefault();\nconst selectedLanguage = event.detail.language.label;\nalert(`You selected ${selectedLanguage}. You can handle the language change here.`);\n});\n</script>",
               "lang": "html"
             }
           ],
@@ -19305,7 +19319,7 @@
               "kind": "field",
               "name": "headingLevel",
               "type": {
-                "text": "HeadingLevel"
+                "text": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\""
               },
               "default": "\"h2\"",
               "description": "Heading level used for the navigation heading (`h1` through `h6`).",
@@ -19468,7 +19482,7 @@
             {
               "name": "headingLevel",
               "type": {
-                "text": "HeadingLevel"
+                "text": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\""
               },
               "default": "\"h2\"",
               "description": "Heading level used for the navigation heading (`h1` through `h6`).",
@@ -19591,6 +19605,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Unique identifier. Generated automatically if not provided.",
               "attribute": "id",
               "reflects": true
             },
@@ -19601,6 +19616,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Text shown on the toggle button.",
               "attribute": "label"
             },
             {
@@ -19610,6 +19626,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Opens the group by default.",
               "attribute": "expanded",
               "reflects": true
             },
@@ -19620,17 +19637,8 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Prevents the group from being toggled.",
               "attribute": "disabled",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "active",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "active",
               "reflects": true
             },
             {
@@ -19662,6 +19670,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Unique identifier. Generated automatically if not provided.",
               "fieldName": "id"
             },
             {
@@ -19670,6 +19679,7 @@
                 "text": "string"
               },
               "default": "\"\"",
+              "description": "Text shown on the toggle button.",
               "fieldName": "label"
             },
             {
@@ -19678,6 +19688,7 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Opens the group by default.",
               "fieldName": "expanded"
             },
             {
@@ -19686,15 +19697,8 @@
                 "text": "boolean"
               },
               "default": "false",
+              "description": "Prevents the group from being toggled.",
               "fieldName": "disabled"
-            },
-            {
-              "name": "active",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "active"
             }
           ],
           "superclass": {
@@ -19756,7 +19760,7 @@
                 "text": "string"
               },
               "default": "\"\"",
-              "description": "Full YouTube URL — required. Component will not render if invalid.",
+              "description": "Unique identifier. Auto-generated if not provided.",
               "attribute": "id",
               "reflects": true
             },
@@ -19767,7 +19771,7 @@
                 "text": "string"
               },
               "default": "\"\"",
-              "description": "Title text for the thumbnail of the video",
+              "description": "Title text for the thumbnail of the video. Also used as the iframe accessible label.",
               "attribute": "titleText",
               "reflects": true
             },
@@ -19788,7 +19792,7 @@
                 "text": "\"full\" | \"md\" | \"sm\" | \"\""
               },
               "default": "\"\"",
-              "description": "Largest size for the video player.\nIf not set, size is determined automatically by viewport width.",
+              "description": "Locks the player to a specific size. If unset, size responds to viewport width.",
               "attribute": "size",
               "reflects": true
             },
@@ -19799,6 +19803,7 @@
                 "text": "\"lazy\" | \"eager\""
               },
               "default": "\"lazy\"",
+              "description": "Controls iframe loading behavior after play is triggered.",
               "attribute": "loading"
             },
             {
@@ -19808,7 +19813,7 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "Time in seconds where playback begins. *",
+              "description": "Time in seconds where playback begins.",
               "attribute": "starttime"
             },
             {
@@ -19818,7 +19823,7 @@
                 "text": "string | null"
               },
               "default": "null",
-              "description": "Custom thumbnail image path.\nFalls back to YouTube's auto-generated thumbnail if not provided.",
+              "description": "Custom thumbnail URL. Defaults to YouTube's `maxresdefault.jpg.`",
               "attribute": "thumbnail"
             },
             {
@@ -19828,7 +19833,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Triggers autoplay when the iframe loads",
+              "description": "Loads and plays the video immediately, muted.",
               "attribute": "autoplay"
             },
             {
@@ -19838,7 +19843,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Prevents the video from being played",
+              "description": "Disables playback interaction.",
               "attribute": "disabled",
               "reflects": true
             },
@@ -19929,7 +19934,7 @@
                 "text": "string"
               },
               "default": "\"\"",
-              "description": "Full YouTube URL — required. Component will not render if invalid.",
+              "description": "Unique identifier. Auto-generated if not provided.",
               "fieldName": "id"
             },
             {
@@ -19938,7 +19943,7 @@
                 "text": "string"
               },
               "default": "\"\"",
-              "description": "Title text for the thumbnail of the video",
+              "description": "Title text for the thumbnail of the video. Also used as the iframe accessible label.",
               "fieldName": "titleText"
             },
             {
@@ -19956,7 +19961,7 @@
                 "text": "\"full\" | \"md\" | \"sm\" | \"\""
               },
               "default": "\"\"",
-              "description": "Largest size for the video player.\nIf not set, size is determined automatically by viewport width.",
+              "description": "Locks the player to a specific size. If unset, size responds to viewport width.",
               "fieldName": "size"
             },
             {
@@ -19965,6 +19970,7 @@
                 "text": "\"lazy\" | \"eager\""
               },
               "default": "\"lazy\"",
+              "description": "Controls iframe loading behavior after play is triggered.",
               "fieldName": "loading"
             },
             {
@@ -19973,7 +19979,7 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "Time in seconds where playback begins. *",
+              "description": "Time in seconds where playback begins.",
               "fieldName": "starttime"
             },
             {
@@ -19982,7 +19988,7 @@
                 "text": "string | null"
               },
               "default": "null",
-              "description": "Custom thumbnail image path.\nFalls back to YouTube's auto-generated thumbnail if not provided.",
+              "description": "Custom thumbnail URL. Defaults to YouTube's `maxresdefault.jpg.`",
               "fieldName": "thumbnail"
             },
             {
@@ -19991,7 +19997,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Triggers autoplay when the iframe loads",
+              "description": "Loads and plays the video immediately, muted.",
               "fieldName": "autoplay"
             },
             {
@@ -20000,7 +20006,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Prevents the video from being played",
+              "description": "Disables playback interaction.",
               "fieldName": "disabled"
             }
           ],

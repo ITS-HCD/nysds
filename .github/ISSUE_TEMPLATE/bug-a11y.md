@@ -10,6 +10,18 @@ type: Bug
 
 ## Findings
 
+### Severity
+
+{{ADD ONE LABEL: Urgent (A/AA failure that blocks a task, no workaround — blocks release), High (AA failure with a workaround), Low (minor AA issue or AAA failure), Backlog (best practice)}}
+
+### WCAG success criterion
+
+{{E.G. 2.4.3 FOCUS ORDER, IF KNOWN}}
+
+### Found in
+
+{{LINK TO THE "A11Y TESTING" ISSUE AND THE TEST NAME, IF FOUND DURING RELEASE TESTING}}
+
 ### Assistive Technology
 
 {{AT NAME FROM CORE/FULL LIST}}

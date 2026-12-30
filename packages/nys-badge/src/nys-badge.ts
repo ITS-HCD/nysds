@@ -1,5 +1,5 @@
 import { html, unsafeCSS } from "lit";
-import { property } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { NysElement } from "@nysds/internals";
 // This element is rendered inside this component's shadow DOM (prefix/suffix
 // icons), so it must be registered whenever nys-badge is used. Importing it
@@ -17,6 +17,9 @@ import styles from "./nys-badge.scss?inline";
  *
  * @summary Compact label for status, counts, or categorization with semantic styling.
  * @element nys-badge
+ *
+ * @slot prefix-icon - Icon before the label. Overrides `prefixIcon` when filled.
+ * @slot suffix-icon - Icon after the label. Overrides `suffixIcon` when filled.
  *
  * @usage
  * - Indicate the status of an item, such as "new", "updated", or "beta".
@@ -99,6 +102,30 @@ import styles from "./nys-badge.scss?inline";
  * <nys-badge label="Custom suffixIcon" suffixIcon="check"></nys-badge>
  * ```
  *
+ * @example Slotted Icons
+ * ```html
+ * <nys-badge label="Slotted icons">
+ *   <nys-icon size="24" color="#db117d" slot="prefix-icon" name="chevron_left"></nys-icon>
+ *   <nys-icon size="24" color="#db117d" slot="suffix-icon" name="chevron_right"></nys-icon>
+ * </nys-badge>
+ * ```
+ *
+ * @example Slotted External Library Icons
+ * ```html
+ * <nys-badge label="Favorite" intent="success">
+ *   <nys-icon size="16" library="fa" slot="prefix-icon" name="heart"></nys-icon>
+ * </nys-badge>
+ * <script data-scope="module">
+ * registerIconLibrary("fa", {
+ *   resolver: (name) =>
+ *     `https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/${name}.svg`,
+ *   mutator: (svg) => {
+ *     svg.setAttribute("fill", "currentColor");
+ *   },
+ * });
+ * </script>
+ * ```
+ *
  * @example Size Small
  * ```html
  * <nys-badge label="Small" size="sm"></nys-badge>
@@ -172,6 +199,9 @@ export class NysBadge extends NysElement {
   @property({ type: String })
   suffixIcon: string | boolean | null = null;
 
+  @state() private _hasPrefixSlot = false;
+  @state() private _hasSuffixSlot = false;
+
   /**
    * Lifecycle methods
    * --------------------------------------------------------------------------
@@ -238,6 +268,16 @@ export class NysBadge extends NysElement {
     return null;
   }
 
+  private _onPrefixSlotChange(e: Event) {
+    const slot = e.target as HTMLSlotElement;
+    this._hasPrefixSlot = slot.assignedElements({ flatten: true }).length > 0;
+  }
+
+  private _onSuffixSlotChange(e: Event) {
+    const slot = e.target as HTMLSlotElement;
+    this._hasSuffixSlot = slot.assignedElements({ flatten: true }).length > 0;
+  }
+
   render() {
     const prefixIconName = this.resolveIcon(this.prefixIcon);
     const suffixIconName = this.resolveIcon(this.suffixIcon);
@@ -245,9 +285,15 @@ export class NysBadge extends NysElement {
 
     return html`
       <mark class="nys-badge">
-        ${prefixIconName
-          ? html`<nys-icon size="16" name=${prefixIconName}></nys-icon>`
-          : ""}
+        <slot
+          name="prefix-icon"
+          @slotchange=${this._onPrefixSlotChange}
+          ?hidden=${!prefixIconName && !this._hasPrefixSlot}
+        >
+          ${prefixIconName
+            ? html`<nys-icon size="16" name=${prefixIconName}></nys-icon>`
+            : ""}
+        </slot>
         ${this.prefixLabel
           ? html`<div class="nys-badge__prefix">${this.prefixLabel}</div>`
           : ""}
@@ -265,9 +311,15 @@ export class NysBadge extends NysElement {
             : ""}
         </div>
 
-        ${suffixIconName
-          ? html`<nys-icon size="16" name=${suffixIconName}></nys-icon>`
-          : ""}
+        <slot
+          name="suffix-icon"
+          @slotchange=${this._onSuffixSlotChange}
+          ?hidden=${!suffixIconName && !this._hasSuffixSlot}
+        >
+          ${suffixIconName
+            ? html`<nys-icon size="16" name=${suffixIconName}></nys-icon>`
+            : ""}
+        </slot>
       </mark>
     `;
   }

@@ -260,8 +260,20 @@ test("angular plugin writes typed proxies, a barrel, and the module", () => {
     textinput,
     /@Input\({ transform: numberAttribute }\) set step\(v: number\)/,
   );
-  // number | null props get a plain @Input.
-  assert.match(textinput, /@Input\(\) set maxlength\(v: number \| null\)/);
+  // number | null props convert strings to numbers but keep null/"" as null.
+  assert.match(
+    textinput,
+    /@Input\({ transform: nullableNumberAttribute }\) set maxlength\(v: number \| null\)/,
+  );
+  assert.match(
+    textinput,
+    /function nullableNumberAttribute\(v: unknown\): number \| null/,
+  );
+  // pattern also accepts Signal Forms' RegExp[] (only strings reach the element).
+  assert.match(
+    textinput,
+    /set pattern\(v: string \| readonly RegExp\[\] \| null \| undefined\)/,
+  );
   assert.match(
     textinput,
     /readonly nysInput = output<NysTextinputInputEvent>\(\);/,
@@ -337,7 +349,7 @@ test("angular plugin generates plain wrappers from today's manifest", () => {
 test("deps plugin rewrites dependencies, peer range, and exports", (t) => {
   const dir = tmp("nysds-deps-");
   const rootPackageJson = path.join(dir, "root-package.json");
-  fs.writeFileSync(rootPackageJson, JSON.stringify({ version: "1.24.2" }));
+  fs.writeFileSync(rootPackageJson, JSON.stringify({ version: "1.25.0" }));
 
   const reactPkgPath = path.join(dir, "react-package.json");
   fs.writeFileSync(
@@ -373,8 +385,8 @@ test("deps plugin rewrites dependencies, peer range, and exports", (t) => {
 
   const pkg = JSON.parse(fs.readFileSync(reactPkgPath, "utf8"));
   assert.equal(pkg.dependencies["@lit/react"], "^1.0.8", "kept as written");
-  assert.equal(pkg.dependencies["@nysds/nys-textinput"], "1.24.2");
-  assert.equal(pkg.dependencies["@nysds/nys-accordion"], "1.24.2");
+  assert.equal(pkg.dependencies["@nysds/nys-textinput"], "1.25.0");
+  assert.equal(pkg.dependencies["@nysds/nys-accordion"], "1.25.0");
   assert.equal(pkg.dependencies["@nysds/nys-removed"], undefined, "stale gone");
   assert.equal(
     pkg.peerDependencies["@nysds/components"],

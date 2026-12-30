@@ -39,6 +39,12 @@ Before submitting a contribution, you’ll just need to create a GitHub account 
 - Submit a pull request
 - Link your pull request to the issue you created
 
+### Updating accessibility tests
+
+Each component's accessibility tests live in its package, in `packages/nys-{name}/src/nys-{name}.a11y.json`. When you change how a component behaves, update its tests in the same pull request, and run `npm run a11y:check`.
+
+- [Accessibility test data](src/a11y/ACCESSIBILITY-TESTS.md): the file format and rules
+- [Accessibility testing for each release](src/a11y/ACCESSIBILITY-RELEASE-SCOPING.md): how a release's tests are chosen and recorded
 ## Local Development
 
 This repository is an npm workspaces monorepo orchestrated with [Turborepo](https://turbo.build/):

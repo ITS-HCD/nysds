@@ -1,7 +1,10 @@
-import figma, { html } from "@figma/code-connect/html";
+// url=<FIGMA_ONTHISPAGE>
 
-figma.connect("<FIGMA_ONTHISPAGE>", {
-  example: () => html`
+import figma from "figma";
+
+export default {
+  id: "nys-onthispage",
+  example: figma.code`
     <nys-onthispage></nys-onthispage>
 
     <main>
@@ -17,4 +20,4 @@ figma.connect("<FIGMA_ONTHISPAGE>", {
       <p>Section content.</p>
     </main>
   `,
-});
+};

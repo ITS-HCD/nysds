@@ -246,3 +246,8 @@
   overflow: hidden;
   border: 0;
 }
+
+/* An author-level display overrides the browser's [hidden] rule; restore it. */
+:host([hidden]) {
+  display: none;
+}

@@ -8,12 +8,12 @@ import {
   dispatchNysFocusBlur,
 } from "@nysds/internals";
 import "./nys-checkboxgroup";
-// These internal elements are rendered inside this component's shadow DOM, so
-// they must be registered whenever nys-checkbox is used. Importing them here
-// (intentional side effect) guarantees the visible label and error message —
-// which the accessible name/error association depends on — always render.
-// nys-icon renders the checked-state checkmark; nys-textinput renders the
-// "other" free-text field.
+/*
+ * These elements are used inside nys-checkbox's shadow DOM, so they need
+ * to be registered whenever nys-checkbox is used. The label and error
+ * message support accessibility, nys-icon renders the checkmark, and
+ * nys-textinput provides the "other" text field.
+ */
 import "@nysds/nys-label";
 import "@nysds/nys-errormessage";
 import "@nysds/nys-icon";
@@ -149,11 +149,15 @@ export class NysCheckbox extends NysFormControlElement {
   /** Form `id` to associate with when checkbox is outside form element. */
   @property({ type: String, reflect: true }) form: string | null = null;
 
-  /** Shows error message when true. */
-  @property({ type: Boolean, reflect: true }) showError = false;
-
   /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   /**
    * Set by the parent `nys-checkboxgroup` (via property) when all checkboxes
@@ -329,7 +333,7 @@ export class NysCheckbox extends NysFormControlElement {
     if (!input) return;
 
     // Toggle the HTML <div> tag error message
-    this.showError = !!message;
+    this.setComponentError(!!message);
     // Store component-owned validation text separately; a consumer-supplied
     // errorMessage always wins via resolvedErrorMessage() and is never
     // overwritten.
@@ -402,7 +406,7 @@ export class NysCheckbox extends NysFormControlElement {
   private _handleInvalid(event: Event) {
     event.preventDefault();
 
-    this.showError = true;
+    this.setComponentError(true);
     this._validate(); // Make sure validation message appears
 
     const input = this.shadowRoot?.querySelector("input");

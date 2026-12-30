@@ -30,18 +30,17 @@ export const Basic: Story = {
     name: "",
     required: true,
     optional: false,
-    showError: false,
-    errorMessage: "",
     label: "Select borough",
     description: "",
     tile: false,
     tooltip: "",
     size: "md",
+    errorMessage: "",
+    showError: false,
     checked: false,
     disabled: false,
     value: "bronx",
     other: false,
-    showOtherError: false,
     labelledby: "",
     hideLabel: false,
   },
@@ -54,13 +53,13 @@ export const Basic: Story = {
         name=${args.name}
         ?required=${args.required}
         ?optional=${args.optional}
-        ?showError=${args.showError}
-        errorMessage=${args.errorMessage}
         label=${args.label}
         description=${args.description}
         ?tile=${args.tile}
         tooltip=${args.tooltip}
         size=${args.size}
+        errorMessage=${args.errorMessage}
+        ?showError=${args.showError}
       >
         <nys-radiobutton
           name="borough"
@@ -69,7 +68,6 @@ export const Basic: Story = {
           ?checked=${args.checked}
           ?disabled=${args.disabled}
           ?other=${args.other}
-          ?showOtherError=${args.showOtherError}
           labelledby=${args.labelledby}
           ?hideLabel=${args.hideLabel}
         ></nys-radiobutton>
