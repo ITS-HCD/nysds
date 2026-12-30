@@ -21,7 +21,7 @@ Files are plain JSON: double-quoted keys and strings, no comments, and no traili
 ```json
 {
   "watch": ["nys-accordion", "nys-icon"],
-  "lastTested": { "version": "1.24.0", "date": "2026-11-20" },
+  "lastTested": { "version": "1.25.0", "date": "2026-11-20" },
   "keyboard": [
     {
       "id": "kb-1",

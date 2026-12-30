@@ -11,7 +11,7 @@
 //
 // Output shape:
 // {
-//   version: "1.24.1",              // @nysds/components version
+//   version: "1.25.0",              // @nysds/components version
 //   categories: { keyboard: "Keyboard navigation", ... },  // page order
 //   checklistGroups: ["blindness", ...],                   // page order
 //   statuses: ["pass", "fail", "todo"],
