@@ -84,8 +84,15 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean, reflect: true }) optional = false;
-  @property({ type: Boolean, reflect: true }) showError = false;
+  /** Error message text. Shown only when `showError` is true. */
   @property({ type: String }) errorMessage = "";
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and setComponentError() helper for this property
+   * are found in packages/internals/src/form-control-mixin.ts
+   */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
   /** Accessible label used only when no visible `label` is provided. */
   @property({ type: String }) ariaLabel = "";
   @property({ type: String, reflect: true }) form: string | null = null;
@@ -117,8 +124,13 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
    * warns about it (see https://lit.dev/msg/change-in-update).
    */
   willUpdate(changedProperties: Map<string | number | symbol, unknown>) {
-    if (changedProperties.has("value")) {
-      // e.g. this._displayLabel = this._labelFor(this.value);
+    if (changedProperties.has("required") || changedProperties.has("value")) {
+      const isMissing = this.required && !this.value;
+      this.internalValidationMessage = isMissing
+        ? "This field is required"
+        : "";
+      // Hides only an error the component showed itself, never a user-set one.
+      if (!isMissing) this.setComponentError(false);
     }
   }
 
@@ -128,7 +140,7 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
    * properties here — derive them in `willUpdate` instead.
    */
   updated(changedProperties: Map<string | number | symbol, unknown>) {
-    if (changedProperties.has("value")) {
+    if (changedProperties.has("required") || changedProperties.has("value")) {
       this._setValue();
     }
   }
@@ -138,6 +150,9 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
    * --------------------------------------------------------------------------
    * Shared helpers from NysFormControlElement (see nys-textinput for full usage):
    *   this.setFormValue(value)                       — push value to the owning form
+   *   this.setComponentError(show)                   — show/hide the error from internal
+   *                                                    validation; never set showError directly
+   *   this.resolvedErrorMessage()                    — errorMessage, else validation text
    *   this.setValidityFromState(flags, msg, anchor)  — set validity + aria-invalid
    *   this.clearValidity()                           — clear validity + aria-invalid
    *   this.checkValidity() / this.reportValidity()
@@ -155,10 +170,12 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
   private _manageRequire() {
     const input = this.shadowRoot?.querySelector("input");
     if (!input) return;
-    const message = this.errorMessage || "This field is required.";
-    const isInvalid = this.required && !this.value;
-    if (isInvalid) {
-      this.setValidityFromState({ valueMissing: true }, message, input);
+    if (this.required && !this.value) {
+      this.setValidityFromState(
+        { valueMissing: true },
+        this.resolvedErrorMessage(),
+        input,
+      );
     } else {
       this.clearValidity();
     }
@@ -166,9 +183,16 @@ export class Nys{{capitalize componentName}} extends {{#if (ne formControl "none
 
   private _handleInvalid = (event: Event) => {
     event.preventDefault();
-    this._manageRequire();
+    this.setComponentError(true);
     this.shadowRoot?.querySelector("input")?.focus();
   };
+
+  // Called automatically when the parent form is reset
+  public formResetCallback() {
+    this.value = "";
+    super.formResetCallback(); // clears showError, validation text, and validity
+    this.requestUpdate("value"); // re-check `required`, even if value was already ""
+  }
   {{else}}
   /**
    * Lifecycle methods

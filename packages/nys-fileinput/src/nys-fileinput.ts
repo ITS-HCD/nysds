@@ -9,10 +9,11 @@ import {
 } from "@nysds/internals";
 import { validateFileHeader } from "./validateFileHeader";
 import "./nys-fileitem";
-// These internal elements are rendered inside this component's shadow DOM, so
-// they must be registered whenever nys-fileinput is used. Importing them here
-// (intentional side effect) guarantees the visible label and error message —
-// which the accessible name/error association depends on — always render.
+/*
+ * These elements are used inside nys-fileinput's shadow DOM, so they
+ * need to be registered whenever nys-fileinput is used. The label and
+ * error message support accessibility.
+ */
 import "@nysds/nys-label";
 import "@nysds/nys-errormessage";
 // @ts-ignore: SCSS module imported via bundler as inline
@@ -188,12 +189,6 @@ export class NysFileinput extends NysFormControlElement {
   /** Shows "Optional" flag. */
   @property({ type: Boolean, reflect: true }) optional = false;
 
-  /** Shows error message when true. */
-  @property({ type: Boolean, reflect: true }) showError = false;
-
-  /** Error message text. Shown only when `showError` is true. */
-  @property({ type: String }) errorMessage = "";
-
   /** Enables drag-and-drop zone UI. */
   @property({ type: Boolean }) dropzone = false;
 
@@ -205,6 +200,16 @@ export class NysFileinput extends NysFormControlElement {
 
   /** Adjusts colors for dark backgrounds. */
   @property({ type: Boolean, reflect: true }) inverted = false;
+
+  /** Error message text. Shown only when `showError` is true. */
+  @property({ type: String }) errorMessage = "";
+
+  /**
+   * Shows error message when true. Set by validation or manually.
+   * Note: the getter, setter, and componentError helpers for this property is found in packages/internal/src/form-control-mixin.ts
+   * */
+  @property({ type: Boolean, reflect: true, noAccessor: true })
+  declare showError: boolean;
 
   // Source of truth for the current selection (file + progress + status).
   // The public `files`/`value` accessors below read from and write to this.
@@ -495,8 +500,7 @@ export class NysFileinput extends NysFormControlElement {
     // always wins at render time via resolvedErrorMessage().
     this.internalValidationMessage = message;
 
-    // Toggle the component-level error message UI
-    this.showError = showComponentError;
+    this.setComponentError(showComponentError);
 
     if (message) {
       this.setValidityFromState(

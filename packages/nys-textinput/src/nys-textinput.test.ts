@@ -397,7 +397,7 @@ describe("nys-textinput", () => {
     expect(el.value).to.equal("");
     expect(input.value).to.equal("");
     expect(el.showError).to.be.false;
-    // A consumer-set errorMessage survives reset; only the component's own
+    // A user-set errorMessage survives reset; only the component's own
     // validation text is cleared.
     expect(el.errorMessage).to.equal("Error");
     expect((el as any).showPassword).to.be.false;
@@ -686,7 +686,7 @@ describe("nys-textinput", () => {
     expect(inputCount).to.equal(0);
   });
 
-  it("keeps a consumer-set errorMessage through blur validation", async () => {
+  it("keeps a user-set errorMessage through blur validation", async () => {
     const el = await fixture<NysTextinput>(
       html`<nys-textinput
         pattern="\\d+"
@@ -760,6 +760,27 @@ describe("nys-textinput", () => {
     (el as any).value = null;
     await el.updateComplete;
     expect(new FormData(form).get("test-field")).to.equal(null);
+  });
+
+  // -------------------------------------------------------------------------
+  // Manual Error Validation set by user
+  // -------------------------------------------------------------------------
+  it("keeps a user-set error visible after blur", async () => {
+    const el = await fixture<NysTextinput>(
+      html`<nys-textinput
+        label="License number"
+        errorMessage="Enter a license number."
+        showError
+      ></nys-textinput>`,
+    );
+    const input = el.shadowRoot!.querySelector("input")!;
+    const error = el.shadowRoot!.querySelector("nys-errormessage")!;
+
+    input.dispatchEvent(new Event("blur"));
+    await el.updateComplete;
+
+    expect(el.showError).to.be.true;
+    expect(error.hasAttribute("showError")).to.be.true;
   });
 
   // -------------------------------------------------------------------------
