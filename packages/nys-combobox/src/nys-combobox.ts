@@ -668,7 +668,10 @@ export class NysCombobox extends NysFormControlElement {
       case "Enter":
         event.preventDefault();
         if (this._isOpen && this._highlightedIndex >= 0) {
-          this._selectOption(this._filteredOptions[this._highlightedIndex]);
+          const option = this._filteredOptions[this._highlightedIndex];
+          if (option && !option.disabled) {
+            this._selectOption(option);
+          }
         }
         break;
 
@@ -676,13 +679,16 @@ export class NysCombobox extends NysFormControlElement {
         event.preventDefault();
         this._closeDropdown();
         this._filterText = this._selectedLabel;
+        this._filterOptions("");
         break;
 
       case "Tab":
         if (this._isOpen) {
           this._closeDropdown();
           this._filterText = this._selectedLabel;
+          this._filterOptions("");
         }
+
         break;
     }
   }
@@ -977,7 +983,9 @@ export class NysCombobox extends NysFormControlElement {
                 ? html`
                     <nys-button
                       class="nys-combobox__clear"
-                      label="Clear selection"
+                      label=${this.label
+                        ? `Clear selection for ${this.label}`
+                        : "Clear selection"}
                       variant="ghost"
                       size="sm"
                       circle
