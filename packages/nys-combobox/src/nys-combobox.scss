@@ -165,8 +165,9 @@
   outline-style: solid;
   padding: var(--_nys-combobox-padding);
   padding-inline-end: calc(
-    var(--nys-size-400, 32px) + var(--nys-space-100, 8px)
+    var(--nys-size-400, 32px) + var(--nys-space-400, 32px)
   );
+  text-overflow: ellipsis;
 
   /* Space for toggle button */
   width: 100%;
@@ -180,9 +181,9 @@
 }
 
 /* Add extra padding when clear button is visible */
-.nys-combobox__input:not(:placeholder-shown) {
+.nys-combobox__input-wrapper:has(.nys-combobox__clear) .nys-combobox__input {
   padding-inline-end: calc(
-    var(--nys-size-400, 32px) * 2 + var(--nys-space-100, 8px)
+    var(--nys-size-400, 32px) * 2 + var(--nys-space-600, 48px)
   );
 }
 
